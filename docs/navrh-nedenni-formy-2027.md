@@ -169,6 +169,7 @@ Navrhované etapy varianty A:
 
 | Verze | Změna |
 |---|---|
+| 1.2 | Stav E2: oddíl „Studium při práci a pro dospělé“ na stránce školy (oddíl 9). |
 | 1.1 | Rozhodnutí vlastníka (varianta A, název oddílu, bez odkazu z denního oboru) a stav E1 (oddíl 9). |
 | 1.0 | Inventura zdrojů a návrh rozsahu (E0, #593). |
 
@@ -182,5 +183,10 @@ a dalších 4 škol z pole `skoly` se vydá 176 nabídek). Protějšek ve 2. kol
 kombinovaná 60, distanční 20, večerní 3; zkrácených 43. Ostatní části výstupu se sestavením nezměnily (otisky zdrojů
 souhlasí). Web pole zatím nečte.
 
-**E2:** oddíl „Studium při práci a pro dospělé“ na stránce školy, sloučení s oddílem nástaveb z #425; bez odkazu
-ze stránky denního oboru (rozhodnutí vlastníka).
+**E2 (28. 11. 2026):** stránka školy ukazuje pod seznamem oborů oddíl „Studium při práci a pro dospělé“ (kotva
+`#studium-pri-praci`). Nedenní nabídky z pole `nedenni` mají v řádku obor a zaměření, formu slovy, délku, místa,
+přihlášky a přijaté v 1. kole a místa ve 2. kole, je-li nabídka ve 2. kole vypsaná; poměry ani obtížnost se nezobrazují
+(slovník ukazatelů, platnost pro nedenní nabídky). Dřívější oddíl nástaveb z #425 je v oddílu jako pododdíl „Nástavby
+pro absolventy s výučním listem“ (kotva `#nastavby` zůstává) se stejnými údaji jako dřív. Poznámka pod oddílem oborů
+odkazuje na nový oddíl. Odkaz ze stránky denního oboru se nedělá (rozhodnutí vlastníka). Data čte
+`nedenniNabidkySkoly` v `src/lib/obory-bez-jpz.ts`, test je v `tests/obory-bez-jpz-stranky.test.mjs`.

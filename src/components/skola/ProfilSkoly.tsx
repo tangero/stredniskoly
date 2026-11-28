@@ -415,19 +415,49 @@ export function ProfilSkoly({ data, skola, odkazy }: ProfilSkolyProps) {
           <Karta><p className="text-slate-700">Škola v 1. kole {rok} nevypsala obor s jednotnou přijímací zkouškou, který bychom měli v datech.</p></Karta>
         )}
 
-        {data.nedenniNastavby.length > 0 && (
-          <div id="nastavby" className="space-y-2 rounded-2xl border border-slate-200 bg-white p-5">
-            <h3 className="text-[18px] font-bold text-[#16325c]">Studium pro absolventy s výučním listem</h3>
-            <p className="text-[15px] text-slate-600">Škola nabízí také nástavbu, po které se skládá maturita, v dálkové, kombinované nebo distanční formě. Je určená těm, kdo už mají výuční list; přijímání jde mimo jednotnou zkoušku a v přehledu oborů výše ji proto nehledejte.</p>
-            <ul className="divide-y divide-slate-100">
-              {data.nedenniNastavby.map(n => (
-                <li key={`${n.obor}-${n.forma}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
-                  <span className="font-semibold text-slate-900">{n.obor}</span>
-                  <span className="text-[14px] text-slate-700">{n.forma} studium{n.delka !== null ? ` · ${delkaSlovy(n.delka)}` : ''}{n.kapacita !== null ? ` · ${pocetMist(n.kapacita, cislo)}` : ''}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-[13px] text-slate-500">Zdroj: výsledky 1. kola {rok}, CERMAT.</p>
+        {/* Studium při práci a pro dospělé (projekt #593, E2): nedenní nabídky a nástavby po vyučení (#425) v jednom oddílu. */}
+        {(data.nedenniNabidky.length > 0 || data.nedenniNastavby.length > 0) && (
+          <div id="studium-pri-praci" className="space-y-2 rounded-2xl border border-slate-200 bg-white p-5">
+            <h3 className="text-[18px] font-bold text-[#16325c]">Studium při práci a pro dospělé</h3>
+            <p className="text-[15px] text-slate-600">Obory, které škola nabízí i jinak než denně, třeba při zaměstnání: v dálkové formě, tedy samostudiem s pravidelnými konzultacemi ve škole, nebo v kombinované, distanční či večerní formě. V přehledu oborů výše je nehledejte. Počty jsou z 1. kola {rok} a nesrovnávejte je s denním studiem: hlásí se jiní uchazeči, často dospělí.</p>
+            {data.nedenniNabidky.length > 0 && (
+              <>
+                <ul className="divide-y divide-slate-100">
+                  {data.nedenniNabidky.map((n, i) => (
+                    <li key={`${n.obor}-${n.zamereni}-${n.forma}-${n.delka}-${i}`} className="py-2">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                        <span className="font-semibold text-slate-900">{n.obor}{n.zamereni ? <span className="font-normal text-slate-600">, {n.zamereni}</span> : null}</span>
+                        <span className="text-[14px] text-slate-700">{n.forma} forma{n.delka !== null ? ` · ${delkaSlovy(n.delka)}` : ''}</span>
+                      </div>
+                      <p className="text-[13px] text-slate-600">
+                        {[
+                          n.kapacita !== null ? pocetMist(n.kapacita, cislo) : null,
+                          n.prihlasky !== null ? `${cislo(n.prihlasky)} ${sklon(n.prihlasky, 'přihláška', 'přihlášky', 'přihlášek')}` : null,
+                          n.prijati !== null ? `přijato ${cislo(n.prijati)}` : null,
+                        ].filter(Boolean).join(', ')}{n.kapacita !== null || n.prihlasky !== null || n.prijati !== null ? ` v 1. kole ${rok}` : ''}
+                        {n.kapacita2 !== null ? ` · 2. kolo: ${pocetMist(n.kapacita2, cislo)}` : ''}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-[13px] text-slate-500">Jeden uchazeč si podává přihlášky až na tři obory, proto se přihlášky za různé obory nesčítají.</p>
+              </>
+            )}
+            {data.nedenniNastavby.length > 0 && (
+              <div id="nastavby" className="space-y-2 pt-2">
+                <h4 className="text-[16px] font-bold text-[#16325c]">Nástavby pro absolventy s výučním listem</h4>
+                <p className="text-[15px] text-slate-600">Škola nabízí také nástavbu, po které se skládá maturita, v dálkové, kombinované nebo distanční formě. Je určená těm, kdo už mají výuční list; přijímání jde mimo jednotnou zkoušku a v přehledu oborů výše ji proto nehledejte.</p>
+                <ul className="divide-y divide-slate-100">
+                  {data.nedenniNastavby.map(n => (
+                    <li key={`${n.obor}-${n.forma}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
+                      <span className="font-semibold text-slate-900">{n.obor}</span>
+                      <span className="text-[14px] text-slate-700">{n.forma} studium{n.delka !== null ? ` · ${delkaSlovy(n.delka)}` : ''}{n.kapacita !== null ? ` · ${pocetMist(n.kapacita, cislo)}` : ''}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p className="text-[13px] text-slate-500">Zdroj: výsledky 1. a 2. kola {rok}, CERMAT.</p>
           </div>
         )}
 
@@ -489,7 +519,7 @@ export function ProfilSkoly({ data, skola, odkazy }: ProfilSkolyProps) {
             )}
           </Dukaz>
         )}
-        <Zdroj>Nabídka oborů pro další přijímací řízení se zveřejňuje až po uzávěrce škol; údaje o oborech jsou z 1. kola {rok}, CERMAT{data.platnostDat ? `, stav k ${formatDatumCz(data.platnostDat)}` : ''}, a týkají se denní formy studia; obory v dálkové nebo kombinované formě v tomto přehledu zatím neukazujeme{data.nedenniNastavby.length > 0 ? ', nedenní nástavby jsou vypsané zvlášť' : ''}.</Zdroj>
+        <Zdroj>Nabídka oborů pro další přijímací řízení se zveřejňuje až po uzávěrce škol; údaje o oborech jsou z 1. kola {rok}, CERMAT{data.platnostDat ? `, stav k ${formatDatumCz(data.platnostDat)}` : ''}, a týkají se denní formy studia{data.nedenniNabidky.length > 0 || data.nedenniNastavby.length > 0 ? '; obory v jiné než denní formě jsou vypsané zvlášť v oddílu Studium při práci a pro dospělé' : ''}.</Zdroj>
       </Oddil>
 
       {/* 2 · Jak si škola vede */}

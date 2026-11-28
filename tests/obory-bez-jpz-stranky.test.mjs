@@ -435,3 +435,24 @@ test('stránka školy nese nedenní nástavby školy (#425): Strážnice má dá
   const jinaProfil = await getProfilSkoly('600014231', bezNastaveb.skola.nazev, bezNastaveb.jpz, new Set(bezNastaveb.jpz.map(p => p.id)), bezNastaveb.bez);
   assert.ok(jinaProfil.nedenniNastavby.every(n => n.forma !== 'denní'));
 });
+
+test('stránka školy nese nedenní nabídky školy (#593, E2): všechny z dat, jen povolené ukazatele, formy slovy', async () => {
+  for (const redizo of ['600004856', ...new Set(DATA.nedenni.map(n => n.redizo).filter(r => VE_KATALOGU.has(r)).slice(0, 5))]) {
+    const { skola, jpz, bez } = await programySkoly(redizo);
+    const profil = await getProfilSkoly(redizo, skola.nazev, jpz, new Set(jpz.map(p => p.id)), bez);
+    const zDat = DATA.nedenni.filter(n => n.redizo === redizo);
+    assert.equal(profil.nedenniNabidky.length, zDat.length, redizo);
+    for (const n of profil.nedenniNabidky) {
+      assert.ok(['dálková', 'kombinovaná', 'distanční', 'večerní'].includes(n.forma), `${redizo}: ${n.forma}`);
+      assert.deepEqual(Object.keys(n).sort(), ['delka', 'forma', 'kapacita', 'kapacita2', 'obor', 'prihlasky', 'prijati', 'zamereni']);
+    }
+  }
+  const { skola, jpz, bez } = await programySkoly('600004856');
+  const profil = await getProfilSkoly('600004856', skola.nazev, jpz, new Set(jpz.map(p => p.id)), bez);
+  // Dvě zaměření téhož dálkového oboru zůstávají dva řádky, seřazené podle zaměření; 2. kolo nese jen místa.
+  assert.deepEqual(profil.nedenniNabidky.map(n => n.zamereni), [...profil.nedenniNabidky.map(n => n.zamereni)].sort((a, b) => a.localeCompare(b, 'cs')));
+  assert.ok(profil.nedenniNabidky.every(n => n.obor === 'Technologie potravin' && n.forma === 'dálková' && n.kapacita === 15 && n.kapacita2 === 15));
+  const bezNedennich = await programySkoly('600014231');
+  const jina = await getProfilSkoly('600014231', bezNedennich.skola.nazev, bezNedennich.jpz, new Set(bezNedennich.jpz.map(p => p.id)), bezNedennich.bez);
+  assert.equal(jina.nedenniNabidky.length, DATA.nedenni.filter(n => n.redizo === '600014231').length);
+});
