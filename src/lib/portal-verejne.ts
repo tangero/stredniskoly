@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache';
 import { dotaz, jeDbNastavena } from './novinky-db';
+import { vytvorChraneneCteniDb } from './db-ochrana';
 import { verejniSpravci, type VerejnySpravce } from './portal-ucty';
 import { TAG_SPRAVCI } from './portal-api';
 
@@ -19,14 +20,15 @@ const nactiSpravce = unstable_cache(
   { tags: [TAG_SPRAVCI], revalidate: 43200 },
 );
 
+const ctiSpravce = vytvorChraneneCteniDb<Record<string, VerejnySpravce>>({
+  jeDbNastavena,
+  nacti: nactiSpravce,
+  zaloha: () => ({}),
+  zpravaChyby: '❌ Portál: veřejní správci nejdou načíst',
+});
+
 export async function vsichniVerejniSpravci(): Promise<Record<string, VerejnySpravce>> {
-  if (!jeDbNastavena()) return {};
-  try {
-    return await nactiSpravce();
-  } catch (e) {
-    console.error('❌ Portál: veřejní správci nejdou načíst', e);
-    return {};
-  }
+  return ctiSpravce();
 }
 
 export async function spravceProfilu(redizo: string): Promise<VerejnySpravce | null> {

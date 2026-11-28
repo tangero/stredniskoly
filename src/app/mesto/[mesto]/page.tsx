@@ -24,11 +24,10 @@ interface Props {
   params: Promise<{ mesto: string }>;
 }
 
-// Stránka nese veletrh ve městě (VeletrhVMeste). Akce končí půlnocí, ne
-// změnou dat, takže značka `veletrhy` nestačí: bez časové revalidace by
-// proběhlá akce visela až do dalšího nasazení. Klientské skrytí schová
-// blok až po poslední zobrazené akci. Hodina jako na /veletrhy.
-export const revalidate = 3600;
+// Stránka nese veletrh ve městě (VeletrhVMeste). Proběhlé akce skrývá na
+// klientovi VeletrhSkryvani a schválení změny shazuje značku `veletrhy`;
+// dvanáctihodinová revalidace (stejně jako u stránky školy) průběžně čistí HTML.
+export const revalidate = 43200;
 
 export async function generateStaticParams() {
   return MESTA.map(m => ({ mesto: m.slug }));

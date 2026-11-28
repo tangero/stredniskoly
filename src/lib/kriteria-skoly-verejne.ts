@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache';
 import { dotaz, jeDbNastavena } from './novinky-db';
+import { vytvorChraneneCteniDb } from './db-ochrana';
 import { TAG_KRITERIA } from './portal-api';
 import type { ZaznamKriteriiSkoly } from './kriteria-skoly-vyber';
 
@@ -28,12 +29,13 @@ const nactiZaznamy = unstable_cache(
   { tags: [TAG_KRITERIA], revalidate: 43200 },
 );
 
+const ctiKriteria = vytvorChraneneCteniDb<ZaznamKriteriiSkoly[]>({
+  jeDbNastavena,
+  nacti: nactiZaznamy,
+  zaloha: () => [],
+  zpravaChyby: '❌ Portál: kritéria škol nejdou načíst',
+});
+
 export async function vsechnaKriteriaSkol(): Promise<ZaznamKriteriiSkoly[]> {
-  if (!jeDbNastavena()) return [];
-  try {
-    return await nactiZaznamy();
-  } catch (e) {
-    console.error('❌ Portál: kritéria škol nejdou načíst', e);
-    return [];
-  }
+  return ctiKriteria();
 }

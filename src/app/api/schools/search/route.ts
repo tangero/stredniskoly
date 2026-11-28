@@ -10,6 +10,10 @@ import { zrizovatelPodleRedizo } from '@/lib/simulator-filter';
 
 type SchoolsData = Record<string, School[]>;
 
+const CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+};
+
 // Cache pro schools data
 let schoolsCache: SchoolsData | null = null;
 let krajeCache: Array<{ kod: string; nazev: string }> | null = null;
@@ -184,7 +188,7 @@ export async function GET(request: NextRequest) {
       krajeCache = Array.from(krajMap, ([kod, nazev]) => ({ kod, nazev }))
         .sort((a, b) => a.nazev.localeCompare(b.nazev, 'cs'));
     }
-    if (params.get('krajeOnly') === '1') return NextResponse.json({ kraje: krajeCache });
+    if (params.get('krajeOnly') === '1') return NextResponse.json({ kraje: krajeCache }, { headers: CACHE_HEADERS });
 
     const results = uniqueSchoolIndex(Array.from(await getResultsForYear(2026)), ([id]) => id);
     const applications = uniqueSchoolIndex(await getSchools2026Data(), s => s.id);
@@ -235,7 +239,7 @@ export async function GET(request: NextRequest) {
       });
       const znamy = (id: string) => index.has(normalizeSchoolKey(id)) || legacyIndex.has(normalizeSchoolKey(id)) || bezJpzIndex.has(normalizeSchoolKey(id));
       return NextResponse.json({ schools: found, kraje: krajeCache, total: found.length,
-        missingIds: ids.filter(id => !znamy(id)), catalogYear: 2026 });
+        missingIds: ids.filter(id => !znamy(id)), catalogYear: 2026 }, { headers: CACHE_HEADERS });
     }
     const query = normalizeText((params.get('search') || '').trim());
     const duration = params.get('delkaStudia');
@@ -252,7 +256,7 @@ export async function GET(request: NextRequest) {
       // Údaje 1. kola jdou po celém id nabídky (pojistka platí pro zaměření, ne pro celý obor školy).
       const bezJpz = (await getSimulatorBezJpz()).map(p => serializeBezJpz(p));
       return NextResponse.json({ schools: [...filtered.map(s => serialize(s)), ...bezJpz], mesta, kraje: krajeCache,
-        total: filtered.length + bezJpz.length, catalogYear: 2026 });
+        total: filtered.length + bezJpz.length, catalogYear: 2026 }, { headers: CACHE_HEADERS });
     }
     // Učební obory a ostatní nabídky bez JPZ (etapa 3c-3) do hledání textem: bez výsledků jednotné zkoušky,
     // s odkazem na stránku oboru a druhem oboru. Stejný tvar odpovědi, chybějící údaje jsou null.
@@ -273,7 +277,7 @@ export async function GET(request: NextRequest) {
       })),
     ].sort((a, b) => a.razeni.localeCompare(b.razeni, 'cs') || a.id.localeCompare(b.id, 'cs'));
     return NextResponse.json({ schools: vse.slice(offset, offset + limit).map(x => x.json()),
-      mesta, kraje: krajeCache, total: vse.length, catalogYear: 2026 });
+      mesta, kraje: krajeCache, total: vse.length, catalogYear: 2026 }, { headers: CACHE_HEADERS });
   } catch (error) {
     console.error('Error searching schools:', error);
     return NextResponse.json({ error: 'Školy se nepodařilo načíst.' }, { status: 500 });

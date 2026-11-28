@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useMemo, useSyncExternalStore } from 'reac
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { krajNames } from '@/types/school';
+import { vsechnyKraje } from '@/lib/kraje.mjs';
 import { bezVyberu, ctiSurovyVyber, odebiratVyber, pocetZvazovanych } from '@/lib/vyber-zvazovanych';
 
 interface SearchResult {
@@ -40,6 +41,7 @@ const SEARCH_MIN_LENGTH = 3;
 const SEARCH_DEBOUNCE_MS = 450;
 const SEARCH_CACHE_TTL_MS = 5 * 60 * 1000;
 const SEARCH_CACHE_MAX_ITEMS = 100;
+const KRAJE: Kraj[] = vsechnyKraje();
 
 function normalizeText(text: string): string {
   return text
@@ -53,7 +55,6 @@ export function Header() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [searchMesta, setSearchMesta] = useState<NalezeneMesto[]>([]);
-  const [kraje, setKraje] = useState<Kraj[]>([]);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -76,18 +77,6 @@ export function Header() {
     // a hydratace sedí. Ukládají se obory, ne školy, takže i počet je v oborech.
     { href: '/simulator?vyber=1', label: pocetZvazovanych(vyber) ? `Zvažované obory (${pocetZvazovanych(vyber)})` : 'Zvažované obory' },
   ];
-
-  // Načíst seznam krajů
-  useEffect(() => {
-    fetch('/api/schools/search?krajeOnly=1')
-      .then(res => res.json())
-      .then(data => {
-        if (data.kraje) {
-          setKraje(data.kraje);
-        }
-      })
-      .catch(err => console.error('Chyba při načítání krajů:', err));
-  }, []);
 
   // Vyhledávání s debounce
   useEffect(() => {
@@ -159,13 +148,13 @@ export function Header() {
   const matchedKraje = useMemo(() => {
     if (!searchQuery || searchQuery.length < SEARCH_MIN_LENGTH) return [];
     const q = normalizeText(searchQuery);
-    return kraje
+    return KRAJE
       .filter(k => {
         const nazev = normalizeText(k.nazev);
         return nazev.includes(q);
       })
       .slice(0, 3);
-  }, [searchQuery, kraje]);
+  }, [searchQuery]);
 
   // Zvýraznění hledaného textu
   const highlightMatch = (text: string, query: string) => {
