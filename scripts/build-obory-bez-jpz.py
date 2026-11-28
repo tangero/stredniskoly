@@ -11,7 +11,10 @@ Rozsah (návrh `docs/navrh-obory-bez-jpz-2027.md`, oddíl 1 a 10.6):
 - nedenní nezkrácené nástavby L/5x (68× L/51 a 4× L/52; konají JPZ, bez výsledků bodů) s příznakem `pokracovani` (jen „kam dál po výučním listu“),
 - protějšek z roku 2025 (stejné párování jako u oborů se zkouškou, `match_obory_2025_2026.py`),
 - 2. kolo 2026 (klíč `build-druhe-kolo.py`),
-- domovy mládeže a internáty (druh H22, H21) podle REDIZO; bez osobních údajů.
+- domovy mládeže a internáty (druh H22, H21) podle REDIZO; bez osobních údajů,
+- ostatní nedenní nabídky (dálková, kombinovaná, distanční, večerní, i zkrácené) se základními počty
+  1. a 2. kola pro oddíl „Studium při práci a pro dospělé“ na stránce školy (projekt #593, etapa E1,
+  návrh `docs/navrh-nedenni-formy-2027.md`); jen u škol, které mají na webu stránku.
 
 Čte jen místní soubory, na síť se nedotazuje.
 
@@ -97,6 +100,73 @@ def vybrat_nabidky(radky: list[dict]) -> tuple[list[dict], list[dict]]:
         elif NASTAVBA.search(str(r["KKOV"] or "")):
             nastavby.append(r)
     return denni, nastavby
+
+
+def vybrat_nedenni(radky: list[dict]) -> list[dict]:
+    """Nedenní nabídky mimo nástavby z `vybrat_nabidky` (dálková, kombinovaná, distanční, večerní; i zkrácené).
+
+    Nástavby L/5x se ukazují jako „kam dál“ dál samostatně (#425), aby se žádná nabídka nevydala dvakrát."""
+    _, nastavby = vybrat_nabidky(radky)
+    uz = {r["ID_SOF"] for r in nastavby}
+    return [r for r in radky if not je_denni(r) and r["ID_SOF"] not in uz]
+
+
+def zaznam_nedenni(r: dict) -> dict:
+    """Jen údaje, které ukáže oddíl na stránce školy (varianta A návrhu #593): bez bodů, pásem a ukazatelů."""
+    return {
+        "id_sof": str(r["ID_SOF"]),
+        "redizo": str(r["REDIZO"]),
+        "kkov": str(r["KKOV"]),
+        "kategorie": kategorie(str(r["KKOV"] or "")),
+        "obor": str(r["OBOR - NÁZEV"] or ""),
+        "zamereni": str(r["ZAMĚŘENÍ OBORU"] or ""),
+        "forma": str(r["FORMA VZDĚLÁVÁNÍ"] or ""),
+        "delka": cislo(r["DÉLKA STUDIA"]),
+        "zkracene": not je_nezkracene(r),
+        "jpz": r["POVINNOST JPZ"] == 1,
+        "jazyk": str(r["JAZYK STUDIA"] or ""),
+        "maturitni_status": str(r["MATURITNÍ STATUS"] or ""),
+        "kapacita": cislo(r["KAPACITA"]),
+        "prihlasky": cislo(r["PŘIHLÁŠKY CELKEM"]),
+        "prijati": cislo(r["PŘIJATÍ"]),
+    }
+
+
+def nedenni_nabidky(kolo1: list[dict], kolo2: list[dict], dk, se_strankou: set[str]) -> tuple[list[dict], dict]:
+    """Nedenní nabídky 1. kola s protějškem 2. kola (párování `dk.sparuj`; klíč nese formu i zkrácení).
+
+    Vydá jen nabídky škol, které mají na webu stránku (`se_strankou`); vyřazené jen spočítá."""
+    vsechny_nedenni = [r for r in kolo1 if not je_denni(r)]
+    m2, _ = dk.sparuj(vsechny_nedenni, kolo2)
+    dk.vypis_rozpory_id_so(dk.rozpory_id_so(vsechny_nedenni, m2), "nedenní nabídky 2026")
+    vystup, vyrazene = [], []
+    for r in vybrat_nedenni(kolo1):
+        if str(r["REDIZO"]) not in se_strankou:
+            vyrazene.append(r)
+            continue
+        n = zaznam_nedenni(r)
+        d = m2.get(dk.parovaci_klic(r))
+        n["kolo_2"] = None if d is None else {
+            "id_sof": str(d["ID_SOF"]),
+            "kapacita": cislo(d["KAPACITA"]),
+            "prihlasky": cislo(d["PŘIHLÁŠKY CELKEM"]),
+            "prijati": cislo(d["PŘIJATÍ"]),
+        }
+        vystup.append(n)
+    vystup.sort(key=lambda n: (n["redizo"], n["kkov"], n["zamereni"], n["forma"], n["id_sof"]))
+    souhrn = {
+        "vydano": len(vystup),
+        "podle_formy": dict(sorted(Counter(n["forma"] for n in vystup).items())),
+        "s_2_kolem": sum(1 for n in vystup if n["kolo_2"]),
+        "vyrazeno_bez_stranky": {"nabidek": len(vyrazene), "skol": len({str(r["REDIZO"]) for r in vyrazene})},
+    }
+    return vystup, souhrn
+
+
+def skoly_se_strankou(nabidky: list[dict], skoly: dict[str, dict]) -> set[str]:
+    """RED IZO škol se stránkou na webu: katalog, nebo škola mimo katalog s denní nabídkou bez JPZ (etapa 3b)."""
+    katalog = {str(r.get("redizo")) for r in json.loads(KATALOG.read_text(encoding="utf-8")).get("2026", [])}
+    return katalog | {n["redizo"] for n in nabidky if n["redizo"] in skoly}
 
 
 def priority(r: dict, predpona: str) -> list[int | None]:
@@ -400,13 +470,15 @@ def sestavit() -> dict:
     parovani = spojit_s_rokem_2025(nabidky, r25_denni, imp, par)
     for n in nabidky_nastavby:
         n["rok_2025"] = None
-    kolo2 = spojit_s_druhym_kolem(nabidky, denni, nacti(KOLO2_2026), dk)
+    radky_kolo2 = nacti(KOLO2_2026)
+    kolo2 = spojit_s_druhym_kolem(nabidky, denni, radky_kolo2, dk)
     for n in nabidky_nastavby:
         n["kolo_2"] = None
     skupiny_kohorty = doplnit_kohorty(nabidky, r25_denni, souhrny)
 
     domovy = domovy_mladeze(REJSTRIK)
     skoly = skoly_nabidek(REJSTRIK, {n["redizo"] for n in nabidky + nabidky_nastavby})
+    nedenni, souhrn_nedenni = nedenni_nabidky(kolo1, radky_kolo2, dk, skoly_se_strankou(nabidky, skoly))
     return {
         "popis": "Nabídky bez jednotné přijímací zkoušky (issue #244). Web je čte od etapy 3a (stránka učebního oboru, obory školy), od 3b i školy, které katalog nevede (pole skoly).",
         "rok": 2026,
@@ -418,10 +490,12 @@ def sestavit() -> dict:
             "parovani_2025": dict(sorted(parovani.items())),
             "druhe_kolo": dict(sorted(kolo2.items())),
             "skol_s_domovem_nebo_internatem": len(domovy),
+            "nedenni": souhrn_nedenni,
         },
         "skupiny_kohorty": skupiny_kohorty,
         "nabidky": nabidky,
         "nastavby": nabidky_nastavby,
+        "nedenni": nedenni,
         "domovy": domovy,
         "skoly": skoly,
     }

@@ -1,7 +1,8 @@
 # Nedenní formy studia: inventura zdrojů a návrh rozsahu
 
-Verze 1.0 · 26. 11. 2026 · Etapa E0 projektu #593 (jen inventura a návrh, web se nemění).
-Rozsah zobrazení jde ke schválení vlastníkovi; do schválení se nic neimplementuje (tělo #593, oddíl Rozsah).
+Verze 1.1 · 28. 11. 2026 · Etapa E0 projektu #593 (inventura a návrh) a stav E1.
+Vlastník 28. 11. 2026 schválil variantu A s názvem oddílu „Studium při práci a pro dospělé“; odkaz ze stránky
+denního oboru na nedenní formu se nedělá, stačí stránka školy (otázka 3, oddíl 7). Stav etap je v oddílu 9.
 
 Navazuje na [obory bez jednotné zkoušky a nedenní formy](navrh-obory-bez-jpz-2027.md) (#209, #244), který
 v říjnu 2026 rozhodl nedenní formy plošně nepřidávat a ukázat jen nedenní nástavby. Tento dokument
@@ -168,4 +169,18 @@ Navrhované etapy varianty A:
 
 | Verze | Změna |
 |---|---|
+| 1.1 | Rozhodnutí vlastníka (varianta A, název oddílu, bez odkazu z denního oboru) a stav E1 (oddíl 9). |
 | 1.0 | Inventura zdrojů a návrh rozsahu (E0, #593). |
+
+## 9. Stav etap
+
+**E1 (28. 11. 2026):** `scripts/build-obory-bez-jpz.py` vydává v `src/data/obory-bez-jpz-2026.json` pole `nedenni`
+(181 nabídek mimo nástavby, tedy 253 bez 72) se souhrnem v `souhrn.nedenni`. Stránku školy má na webu i část škol,
+které katalog nevede (pole `skoly` z etapy 3b #244, škola s denní nabídkou bez zkoušky), proto se vyřazuje méně, než
+odhadoval oddíl 3.5: ze 141 škol s nedenní nabídkou nemají stránku 4, které mají 5 z 181 nabídek (u 133 škol z katalogu
+a dalších 4 škol z pole `skoly` se vydá 176 nabídek). Protějšek ve 2. kole má 81 z nich. Formy vydaných nabídek: dálková 93,
+kombinovaná 60, distanční 20, večerní 3; zkrácených 43. Ostatní části výstupu se sestavením nezměnily (otisky zdrojů
+souhlasí). Web pole zatím nečte.
+
+**E2:** oddíl „Studium při práci a pro dospělé“ na stránce školy, sloučení s oddílem nástaveb z #425; bez odkazu
+ze stránky denního oboru (rozhodnutí vlastníka).
