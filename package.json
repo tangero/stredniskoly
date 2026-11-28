@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/generate-sitemap.mjs && next build",
+    "build": "node scripts/compress-images.mjs && node scripts/generate-sitemap.mjs && next build",
+    "images:compress": "node scripts/compress-images.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "python3 -m unittest discover -s tests",

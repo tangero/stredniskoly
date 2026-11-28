@@ -113,6 +113,8 @@ export function Footer() {
                 alt="Logo Hlídač státu"
                 width="32"
                 height="32"
+                loading="lazy"
+                decoding="async"
                 className="rounded"
               />
             </a>

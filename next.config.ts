@@ -183,8 +183,12 @@ const nextConfig: NextConfig = {
   // Optimalizace pro produkci
   poweredByHeader: false, // Skrýt X-Powered-By header
 
-  // Komprese
+  // Komprese a optimalizace obrázků
   compress: true,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 2678400,
+  },
 
   // Rewrites pro strojově čitelné formáty stránek škol
   async rewrites() {
