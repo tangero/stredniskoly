@@ -12,7 +12,7 @@ import { zobrazeneObdobi, platnostObdobi } from '@/lib/stav-datovych-sad';
 import { createSlug } from '@/lib/utils';
 import opravyNabidky from '@/data/opravy-nabidky-skol.json';
 import { nazevSZamerenim, type OpravaNabidky } from '@/lib/opravy-nabidky';
-import { domovyMladeze, druhOboruBezJpz, nastavbyNedenni, obtiznostBezJpz, type DomovMladeze } from '@/lib/obory-bez-jpz';
+import { domovyMladeze, druhOboruBezJpz, nastavbyNedenni, nedenniNabidkySkoly, obtiznostBezJpz, type DomovMladeze } from '@/lib/obory-bez-jpz';
 import { zarazeniObtiznosti, soutezicichUchazecu, nazevOboruZKlice, type ZarazeniObtiznosti } from '@/lib/obor-profil';
 import {
   nazevSkupinyMaturity, proKohoObor, shrnutiMaturity, smerStupne, vzdalenostKm,
@@ -110,14 +110,25 @@ export interface RadekSoubehu {
   vyssiPriorita: number | null;
 }
 
-const FORMY_NASTAVEB: Record<string, string> = { dal: 'dálková', komb: 'kombinovaná', dist: 'distanční' };
+const FORMY_NASTAVEB: Record<string, string> = { dal: 'dálková', komb: 'kombinovaná', dist: 'distanční', vec: 'večerní' };
+
+/** Pořadí forem v oddílu „Studium při práci a pro dospělé“. */
+const PORADI_FOREM = ['dálková', 'kombinovaná', 'distanční', 'večerní'];
+/** Neznámá forma (nový kód v datech) jde na konec, ne před dálkovou. */
+const poradiFormy = (forma: string) => { const i = PORADI_FOREM.indexOf(forma); return i < 0 ? PORADI_FOREM.length : i; };
 
 export interface ProfilSkolyData {
   redizo: string;
   /** Domovy mládeže a internáty, které rejstřík škol MŠMT vede pod REDIZO školy (issue #244, etapa 3b). */
   domovy: DomovMladeze[];
-  /** Nedenní nástavby školy (dálková, kombinovaná, distanční) pro oddíl „Studium pro absolventy s výučním listem“ (#425). */
+  /** Nedenní nástavby školy (dálková, kombinovaná, distanční) pro pododdíl nástaveb v oddílu „Studium při práci a pro dospělé“ (#425, #593). */
   nedenniNastavby: { obor: string; forma: string; delka: number | null; kapacita: number | null }[];
+  /**
+   * Nedenní nabídky školy mimo nástavby pro oddíl „Studium při práci a pro dospělé“ (projekt #593, E2):
+   * jen místa, přihlášky a přijatí 1. kola a místa 2. kola za nabídku (slovník ukazatelů, platnost pro nedenní nabídky).
+   * U zkráceného studia (`zkracene`) nese `delka` délku oboru, ne délku zkráceného studia; stránka ji proto neukazuje.
+   */
+  nedenniNabidky: { obor: string; zamereni: string; forma: string; delka: number | null; zkracene: boolean; kapacita: number | null; prihlasky: number | null; prijati: number | null; kapacita2: number | null }[];
   rok: number | null;
   platnostDat: string | null;
   obory: OborSkoly[];
@@ -464,6 +475,13 @@ export async function getProfilSkoly(
     nedenniNastavby: (await nastavbyNedenni(redizo, '', '')).skoly
       .map(x => ({ obor: x.obor, forma: FORMY_NASTAVEB[x.forma] ?? x.forma, delka: x.delka, kapacita: x.kapacita }))
       .sort((a, b) => a.obor.localeCompare(b.obor, 'cs') || a.forma.localeCompare(b.forma, 'cs')),
+    nedenniNabidky: (await nedenniNabidkySkoly(redizo))
+      .map(x => ({
+        obor: x.obor, zamereni: x.zamereni, forma: FORMY_NASTAVEB[x.forma] ?? x.forma, delka: x.delka, zkracene: x.zkracene === true,
+        kapacita: x.kapacita, prihlasky: x.prihlasky, prijati: x.prijati, kapacita2: x.kolo_2?.kapacita ?? null,
+      }))
+      .sort((a, b) => a.obor.localeCompare(b.obor, 'cs') || a.zamereni.localeCompare(b.zamereni, 'cs')
+        || poradiFormy(a.forma) - poradiFormy(b.forma) || (a.delka ?? 0) - (b.delka ?? 0)),
     inspis,
     portal,
     web,
