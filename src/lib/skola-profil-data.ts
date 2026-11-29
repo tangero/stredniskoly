@@ -124,8 +124,9 @@ export interface ProfilSkolyData {
   /**
    * Nedenní nabídky školy mimo nástavby pro oddíl „Studium při práci a pro dospělé“ (projekt #593, E2):
    * jen místa, přihlášky a přijatí 1. kola a místa 2. kola za nabídku (slovník ukazatelů, platnost pro nedenní nabídky).
+   * U zkráceného studia (`zkracene`) nese `delka` délku oboru, ne délku zkráceného studia; stránka ji proto neukazuje.
    */
-  nedenniNabidky: { obor: string; zamereni: string; forma: string; delka: number | null; kapacita: number | null; prihlasky: number | null; prijati: number | null; kapacita2: number | null }[];
+  nedenniNabidky: { obor: string; zamereni: string; forma: string; delka: number | null; zkracene: boolean; kapacita: number | null; prihlasky: number | null; prijati: number | null; kapacita2: number | null }[];
   rok: number | null;
   platnostDat: string | null;
   obory: OborSkoly[];
@@ -474,7 +475,7 @@ export async function getProfilSkoly(
       .sort((a, b) => a.obor.localeCompare(b.obor, 'cs') || a.forma.localeCompare(b.forma, 'cs')),
     nedenniNabidky: (await nedenniNabidkySkoly(redizo))
       .map(x => ({
-        obor: x.obor, zamereni: x.zamereni, forma: FORMY_NASTAVEB[x.forma] ?? x.forma, delka: x.delka,
+        obor: x.obor, zamereni: x.zamereni, forma: FORMY_NASTAVEB[x.forma] ?? x.forma, delka: x.delka, zkracene: x.zkracene === true,
         kapacita: x.kapacita, prihlasky: x.prihlasky, prijati: x.prijati, kapacita2: x.kolo_2?.kapacita ?? null,
       }))
       .sort((a, b) => a.obor.localeCompare(b.obor, 'cs') || a.zamereni.localeCompare(b.zamereni, 'cs')

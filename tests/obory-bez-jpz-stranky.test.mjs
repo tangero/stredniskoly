@@ -444,7 +444,7 @@ test('stránka školy nese nedenní nabídky školy (#593, E2): všechny z dat, 
     assert.equal(profil.nedenniNabidky.length, zDat.length, redizo);
     for (const n of profil.nedenniNabidky) {
       assert.ok(['dálková', 'kombinovaná', 'distanční', 'večerní'].includes(n.forma), `${redizo}: ${n.forma}`);
-      assert.deepEqual(Object.keys(n).sort(), ['delka', 'forma', 'kapacita', 'kapacita2', 'obor', 'prihlasky', 'prijati', 'zamereni']);
+      assert.deepEqual(Object.keys(n).sort(), ['delka', 'forma', 'kapacita', 'kapacita2', 'obor', 'prihlasky', 'prijati', 'zamereni', 'zkracene']);
     }
   }
   const { skola, jpz, bez } = await programySkoly('600004856');
@@ -455,4 +455,21 @@ test('stránka školy nese nedenní nabídky školy (#593, E2): všechny z dat, 
   const bezNedennich = await programySkoly('600014231');
   const jina = await getProfilSkoly('600014231', bezNedennich.skola.nazev, bezNedennich.jpz, new Set(bezNedennich.jpz.map(p => p.id)), bezNedennich.bez);
   assert.equal(jina.nedenniNabidky.length, DATA.nedenni.filter(n => n.redizo === '600014231').length);
+});
+
+test('stránka školy nese u nedenní nabídky příznak zkráceného studia (#593, E2, review N1)', async () => {
+  // Elektrikář - silnoproud (600005381): zaměření „délka studia dva roky“, v datech délka oboru 4 roky a zkrácené studium.
+  const { skola, jpz, bez } = await programySkoly('600005381');
+  const profil = await getProfilSkoly('600005381', skola.nazev, jpz, new Set(jpz.map(p => p.id)), bez);
+  const elektrikar = profil.nedenniNabidky.find(n => n.obor === 'Elektrikář - silnoproud');
+  assert.ok(elektrikar, 'nabídka Elektrikář - silnoproud chybí');
+  assert.equal(elektrikar.zkracene, true);
+  const zDat = DATA.nedenni.filter(n => n.redizo === '600005381');
+  assert.equal(profil.nedenniNabidky.filter(n => n.zkracene).length, zDat.filter(n => n.zkracene).length);
+  const nezkracena = DATA.nedenni.find(n => !n.zkracene && VE_KATALOGU.has(n.redizo));
+  if (nezkracena) {
+    const p = await programySkoly(nezkracena.redizo);
+    const pr = await getProfilSkoly(nezkracena.redizo, p.skola.nazev, p.jpz, new Set(p.jpz.map(x => x.id)), p.bez);
+    assert.ok(pr.nedenniNabidky.some(n => n.zkracene === false));
+  }
 });

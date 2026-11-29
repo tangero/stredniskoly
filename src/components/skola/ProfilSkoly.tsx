@@ -427,7 +427,7 @@ export function ProfilSkoly({ data, skola, odkazy }: ProfilSkolyProps) {
                     <li key={`${n.obor}-${n.zamereni}-${n.forma}-${n.delka}-${i}`} className="py-2">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
                         <span className="font-semibold text-slate-900">{n.obor}{n.zamereni ? <span className="font-normal text-slate-600">, {n.zamereni}</span> : null}</span>
-                        <span className="text-[14px] text-slate-700">{n.forma} forma{n.delka !== null ? ` · ${delkaSlovy(n.delka)}` : ''}</span>
+                        <span className="text-[14px] text-slate-700">{n.forma} forma{n.zkracene ? ' · zkrácené studium' : n.delka !== null ? ` · ${delkaSlovy(n.delka)}` : ''}</span>
                       </div>
                       <p className="text-[13px] text-slate-600">
                         {[
@@ -441,6 +441,12 @@ export function ProfilSkoly({ data, skola, odkazy }: ProfilSkolyProps) {
                   ))}
                 </ul>
                 <p className="text-[13px] text-slate-500">Jeden uchazeč si podává přihlášky až na tři obory, proto se přihlášky za různé obory nesčítají.</p>
+                {data.nedenniNabidky.some(n => n.zkracene) && (
+                  <p className="text-[13px] text-slate-500">Zkrácené studium je pro ty, kdo už mají výuční list nebo maturitu z jiného oboru; trvá kratší dobu než běžné studium oboru, kolik přesně, uvádí škola.</p>
+                )}
+                {data.nedenniNabidky.some(n => n.kapacita2 !== null) && (
+                  <p className="text-[13px] text-slate-500">Když se obor v 1. kole nenaplní, škola může vypsat 2. kolo.</p>
+                )}
               </>
             )}
             {data.nedenniNastavby.length > 0 && (
@@ -457,7 +463,7 @@ export function ProfilSkoly({ data, skola, odkazy }: ProfilSkolyProps) {
                 </ul>
               </div>
             )}
-            <p className="text-[13px] text-slate-500">Zdroj: výsledky 1. a 2. kola {rok}, CERMAT.</p>
+            <p className="text-[13px] text-slate-500">Zdroj: výsledky {data.nedenniNabidky.some(n => n.kapacita2 !== null) ? '1. a 2. kola' : '1. kola'} {rok}, CERMAT.</p>
           </div>
         )}
 
