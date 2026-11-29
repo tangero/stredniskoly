@@ -2,7 +2,7 @@
 """Kontrola 4: nová síťová volání (pravidlo 7 v `CLAUDE.md`).
 
 Ve všech souborech kódu v `src/` a `scripts/` (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`,
-`.mts`, `.py`, `.sh`, bez testů) najde domény v adresách `http(s)://…` mimo komentáře
+`.mts`, `.py`, `.sh`, bez testů) najde domény v adresách `http(s)://…` a `ws(s)://…` mimo komentáře
 a docstringy a porovná je se seznamem `scripts/pravidla/povolene-servery.json`. Každá doména
 v seznamu má účel (volání, nebo jen odkaz) a odkaz na dokumentaci. Doména mimo seznam je nález:
 nový zdroj patří do `docs/zdroje-dat.md` a nové volání se přidává jen podle zadání.
@@ -34,7 +34,7 @@ SLOZKY = ("src", "scripts")
 PRIPONY = {".ts", ".tsx", ".mjs", ".js", ".jsx", ".cjs", ".mts", ".py", ".sh"}
 PRESKOCIT = {"node_modules", ".next", "__pycache__"}
 
-ADRESA = re.compile(r"https?://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})")
+ADRESA = re.compile(r"(?:https?|wss?)://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})")
 # Smyšlené domény (RFC 2606 a obdoba pro .cz) nikam nevolají: doména sama nebo její poddomény.
 SMYSLENE = ("example.cz", "example.com", "example.org", "test", "invalid", "example", "localhost")
 

@@ -52,12 +52,33 @@ Ukazatel se pak zavádí podle [slovníku ukazatelů](slovnik-ukazatelu.md). Ten
 
 Zdroj: `https://www.vibecoding.cz/api/active-promotion` (provozovatel webu Vibecoding.cz), aktuálně propagovaná akce pro banner Vibecoding (`src/components/VibecordingPromo.tsx`). Volá ho prohlížeč návštěvníka jedním dotazem `GET` při zobrazení stránky s bannerem; když je banner aspoň z poloviny vidět, odešle prohlížeč jedno hlášení zobrazení (`navigator.sendBeacon` na `impressionUrl` z odpovědi, s náhodným `view_id`, bez osobních údajů). Nic se neukládá ani necommituje. Kontrakt endpointu drží repozitář vibecoding-site. Při chybě nebo prázdné odpovědi se banner nezobrazí. Nejde o data pro rodiče: web z nich nic nepočítá, proto nejsou v registru datových sad ani ve slovníku ukazatelů.
 
-| Pole odpovědi | Otázka | Používáme |
+Rodiče se zdroj netýká; sloupec „Účel“ proto říká, k čemu pole slouží v banneru, ne na jakou otázku rodiče odpovídá.
+
+| Pole odpovědi | Účel | Používáme |
 |---|---|---|
-| `slug`, `title`, `isAd` a texty banneru | co banner ukáže | ano |
-| `clickUrl`, `externalUrl` | kam banner vede | ano |
-| `impressionUrl` | kam ohlásit zobrazení | ano |
+| `slug` | adresa stránky akce na vibecoding.cz | ano: odkaz `/akce/{slug}/`, když chybí `clickUrl` i `externalUrl`; bez `slug` i `isAd` se banner nezobrazí |
+| `title` | název akce nebo reklamy | ano: nadpis banneru a náhradní popisek obrázku |
+| `date` | termín akce (ISO) | ano, jen u akce; u reklamy (`isAd`) ne, protože nese jen dnešní datum kvůli kontraktu |
+| `time` | čas začátku | ne: banner ukazuje jen den, čas je na stránce akce |
+| `location` | místo konání | ano: když chybí `city`, město se vezme z poslední části adresy |
+| `city` | město konání | ano: vedle termínu |
+| `isAd` | slot je reklama, ne akce | ano: jiné vykreslení (kreativa, značka, bez termínu) |
+| `isOwn` | akce pořádaná Vibecodingem | ano: značka „Naše akce“, u cizí akce „Vystupuji“ a název přednášky |
 | `isInternal` | zda je placený odkaz interní | ano, jen pro `rel=sponsored`; v novém okně se odkaz otevírá vždy, protože vibecoding.cz je pro tento web cizí doména |
+| `isPaid` | akce je placená (workshop) | ano: jiné vykreslení banneru (značka „Workshop“, tlačítko „Detaily →“) |
+| `price` | plná cena | ne: banner cenu neuvádí, je na stránce akce |
+| `earlyBirdPrice`, `earlyBirdDeadline` | zvýhodněná cena a do kdy platí | ano, jen lhůta: „Early bird — do {den}“, dokud neuplynula; částku banner neuvádí |
+| `talkTitle` | název přednášky na cizí akci | ano: u cizí akce (`isOwn` = false) za názvem akce |
+| `externalUrl` | odkaz na akci mimo vibecoding.cz | ano: cíl odkazu, když chybí `clickUrl` |
+| `bannerDescription` | popis v banneru (u reklamy i skutečný termín) | ano |
+| `badgeLabel`, `ctaLabel` | vlastní značka a text tlačítka | ano: bez nich výchozí texty podle druhu banneru („Tip“, „Workshop“, „Naše akce“; „Více →“, „Detaily →“) |
+| `highlight` | zvýrazněná lhůta reklamy | ano, jen u reklamy |
+| `imageUrl`, `imageAlt` | kreativa reklamy a její popis | ano, jen u reklamy a jen z povolených cest `/promo-media/` a `/images/` |
+| `dateVariants` | další termíny téže akce | ano: jen jako „a další termíny“, jednotlivá data se nevypisují |
+| `clickUrl` | měřený proklik | ano: přednostní cíl odkazu, s parametry `site` a `surface` |
+| `impressionUrl` | kam ohlásit zobrazení | ano: jedno hlášení `sendBeacon` při zobrazení aspoň poloviny banneru |
+
+Pole, která odpověď nese navíc a komponenta je nezná, se nepoužívají; kontrakt drží repozitář vibecoding-site.
 
 **Co v repozitáři není.** Zdroj patří do soupisu i tehdy, když jeho soubor na disku neleží. Takových je několik:
 

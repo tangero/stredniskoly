@@ -273,6 +273,15 @@ class NoveSitoveVolani(unittest.TestCase):
             ("scripts/a.js", 1), ("scripts/d.sh", 2), ("scripts/e.cjs", 1), ("src/b.tsx", 1), ("src/b.tsx", 1),
             ("src/c.tsx", 1), ("src/f.mts", 1), ("src/g.jsx", 1)])
 
+    def test_websocket_adresa_je_nalez(self):
+        # review asistenta #592, N1: wss:// adresa je jediný síťový údaj na řádku
+        nalezy = self._hledej({
+            "src/a.ts": "new WebSocket('wss://ws.nova.cz/kanal');\n",
+            "src/b.ts": "const s = new WebSocket('ws://ws2.nova.cz');\n",
+        })
+        self.assertEqual(sorted(n.popis.split("doména ")[1].split(" ")[0] for n in nalezy),
+                         ["ws.nova.cz", "ws2.nova.cz"])
+
     def test_adresa_v_konstante_modulu_bez_volani_je_nalez(self):
         # review #592: adresa v jednom modulu, volání v jiném
         nalezy = self._hledej({
