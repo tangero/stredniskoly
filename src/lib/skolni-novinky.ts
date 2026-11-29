@@ -560,6 +560,28 @@ export function sestavNovinkySkolyZKybliku(
 }
 
 /**
+ * Snímek je omezený na `OKNO_POLOZEK` / `POCET_ZE_ZIVOTA` platných řádků na školu.
+ * Když z takto zaplněného seznamu mezitím některý řádek vypršel (`konec_platnosti`),
+ * chybí náhrada z řádků těsně za limitem; snímek už pro školu nestačí a je třeba
+ * ji přečíst znovu z databáze.
+ */
+export function snimekPotrebujeDoplnit(
+  snimek: SnimekKyblikuSkolnichNovinek,
+  redizo: string,
+  ted: Date = new Date(),
+): boolean {
+  const tedMs = ted.getTime();
+  const vyprselo = (r: RadekNovinkyKybliku) =>
+    r.konec_platnosti != null && new Date(r.konec_platnosti).getTime() <= tedMs;
+  const kPrijimackam = snimek.kPrijimackam[redizo] ?? [];
+  const zivot = snimek.zivot[redizo] ?? [];
+  return (
+    (kPrijimackam.length >= OKNO_POLOZEK && kPrijimackam.some(vyprselo)) ||
+    (zivot.length >= POCET_ZE_ZIVOTA && zivot.some(vyprselo))
+  );
+}
+
+/**
  * Ochrana fail-closed čtení pro jeden kyblík:
  * - bez DB vrací `null` (nenakonfigurováno),
  * - sloučí souběžná volání (singleflight),

@@ -6,6 +6,7 @@ import {
   kyblikSkolnichNovinek,
   nactiKyblikSkolnichNovinekZDb,
   sestavNovinkySkolyZKybliku,
+  snimekPotrebujeDoplnit,
   vytvorChranenyKyblik,
 } from '../src/lib/skolni-novinky.ts';
 import { nastavPoolProTesty } from '../src/lib/novinky-db.ts';
@@ -290,4 +291,54 @@ test('propojení tras a cache zachovává kontrakt F6/P4 (12h kyblíky, 60s CDN,
   const verejne = cti('src/lib/skolni-novinky-verejne.ts');
   assert.match(verejne, /PLATNOST_CACHE_NOVINEK_S = 43200/);
   assert.match(verejne, /revalidateTag\([^)]*\{\s*expire:\s*0\s*\}/);
+});
+
+test('snimekPotrebujeDoplnit: zaplněný seznam s vypršelou položkou vyžaduje čtení z DB', () => {
+  const radek = (i, konec) => ({
+    redizo: '600001111', id: `n${i}`, identita: `i${i}`, titulek: `t${i}`, url: 'https://skola.cz/',
+    publikovano: '2026-10-10T00:00:00.000Z', vytvoreno: '2026-10-10T00:00:00.000Z',
+    zobrazeni: 'seznam', tridy: [], terminy: [], duvod: null, konec_platnosti: konec,
+    souhrn: null, terminy_akce: null,
+  });
+  const ted = new Date('2026-11-01T10:00:00.000Z');
+  const sestav = (pocet, konecPrvni) => ({
+    prepinace: [], feedy: {}, kPrijimackam: {},
+    zivot: { '600001111': Array.from({ length: pocet }, (_, i) => radek(i, i === 0 ? konecPrvni : null)) },
+  });
+  // 6 zpráv ze života (limit), první vypršela: snímek nestačí
+  assert.equal(snimekPotrebujeDoplnit(sestav(6, '2026-10-30T00:00:00.000Z'), '600001111', ted), true);
+  // nic nevypršelo
+  assert.equal(snimekPotrebujeDoplnit(sestav(6, '2026-12-01T00:00:00.000Z'), '600001111', ted), false);
+  // pod limitem: za limitem nic nebylo, náhrada by se nenašla
+  assert.equal(snimekPotrebujeDoplnit(sestav(5, '2026-10-30T00:00:00.000Z'), '600001111', ted), false);
+});
+
+test('zneplatniCacheNovinek volá revalidační trasu s tokenem a bez tajemství jen varuje', async () => {
+  const { zneplatniCacheNovinek } = await import('../scripts/skolni-novinky-zapis.mjs');
+  const volani = [];
+  const fetchFn = async (url, init) => {
+    volani.push({ url, init });
+    return { ok: true, status: 200 };
+  };
+  const varovani = [];
+  const puvodni = console.warn;
+  console.warn = (...a) => varovani.push(a.join(' '));
+  try {
+    assert.equal(await zneplatniCacheNovinek({}, fetchFn), false);
+    assert.equal(volani.length, 0);
+    assert.equal(await zneplatniCacheNovinek({ CRON_SECRET: 'x', SITE_URL_REVALIDACE: 'https://t.example/' }, fetchFn), true);
+    assert.equal(volani[0].url, 'https://t.example/api/skoly/novinky/revalidace');
+    assert.equal(volani[0].init.method, 'POST');
+    assert.equal(volani[0].init.headers.authorization, 'Bearer x');
+    assert.equal(await zneplatniCacheNovinek({ CRON_SECRET: 'x' }, async () => ({ ok: false, status: 500 })), false);
+    assert.equal(
+      await zneplatniCacheNovinek({ CRON_SECRET: 'x' }, async () => {
+        throw new Error('síť');
+      }),
+      false,
+    );
+  } finally {
+    console.warn = puvodni;
+  }
+  assert.equal(varovani.length, 3);
 });

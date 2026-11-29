@@ -4,6 +4,8 @@ import {
   POCET_KYBLIKU_NOVINEK,
   kyblikSkolnichNovinek,
   nactiKyblikSkolnichNovinekZDb,
+  novinkySkoly,
+  snimekPotrebujeDoplnit,
   sestavNovinkySkolyZKybliku,
   vytvorChranenyKyblik,
   type NovinkySkoly,
@@ -25,7 +27,9 @@ import {
 // 1. Výpadek DB se necachuje (výjimka projde ven → 503 + no-store; 30s jistič
 //    je fail-closed a dál vyhazuje chybu, nikdy nevrací prázdný seznam).
 // 2. Platnost termínů a `konec_platnosti` se počítají živě v JS k `ted`.
-// 3. Změna přepínače v `/admin/skolni-novinky/akce` okamžitě zneplatní tag
+// 3. Zápis sklizně (`scripts/skolni-novinky-zapis.mjs`) volá po zápisu
+//    `/api/skoly/novinky/revalidace`; bez CRON_SECRET se jen varuje.
+// 4. Změna přepínače v `/admin/skolni-novinky/akce` okamžitě zneplatní tag
 //    příslušného kyblíku (`expire: 0`), takže se skrytí projeví do 60 s.
 // ============================================================================
 
@@ -65,6 +69,9 @@ export async function novinkySkolyVerejne(
   if (!kyblik) return null;
   const snimek = await kyblik.cti();
   if (snimek === null) return null;
+  // Zaplněný seznam s vypršelou položkou: náhrada z řádků za limitem ve snímku
+  // chybí, proto se škola přečte přímo z DB (vzácné, jen do vypršení kyblíku).
+  if (snimekPotrebujeDoplnit(snimek, redizo, ted)) return novinkySkoly(redizo, ted);
   return sestavNovinkySkolyZKybliku(snimek, redizo, ted);
 }
 

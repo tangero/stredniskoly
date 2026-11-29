@@ -28,6 +28,7 @@
 // ============================================================================
 
 import { readFileSync, writeFileSync } from 'fs';
+import { SITE_URL } from '../src/lib/site.mjs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { randomUUID } from 'crypto';
@@ -314,6 +315,36 @@ export async function zapisDavku(klient, davka) {
   );
 }
 
+/**
+ * Po zápisu dávky zneplatní 12h kyblíkovou cache novinek na webu
+ * (`/api/skoly/novinky/revalidace`). Bez toho by se automatické skrytí
+ * podezřelé položky projevilo až po vypršení kyblíku. Zápis už proběhl, takže
+ * selhání volání běh neshodí; jen vypíše varování (cache vyprší sama do 12 h).
+ */
+export async function zneplatniCacheNovinek(env = process.env, fetchFn = fetch) {
+  const tajemstvi = env.CRON_SECRET;
+  if (!tajemstvi) {
+    console.warn('Varování: CRON_SECRET není nastavený, cache novinek se nezneplatnila (vyprší do 12 h).');
+    return false;
+  }
+  const zaklad = (env.SITE_URL_REVALIDACE || SITE_URL).replace(/\/$/, '');
+  try {
+    const odpoved = await fetchFn(`${zaklad}/api/skoly/novinky/revalidace`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${tajemstvi}` },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!odpoved.ok) {
+      console.warn(`Varování: zneplatnění cache novinek vrátilo HTTP ${odpoved.status}.`);
+      return false;
+    }
+    return true;
+  } catch (chyba) {
+    console.warn('Varování: zneplatnění cache novinek selhalo:', chyba instanceof Error ? chyba.message : chyba);
+    return false;
+  }
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const exportKam = argv[argv.indexOf('--export-stav') + 1];
@@ -330,6 +361,7 @@ async function main() {
     if (argv.includes('--export-stav')) await exportStav(klient, exportKam);
     if (argv.includes('--davka')) {
       await zapisDavku(klient, JSON.parse(readFileSync(davkaZ, 'utf8')));
+      await zneplatniCacheNovinek();
     }
   } finally {
     klient.release();
