@@ -17,7 +17,7 @@ export async function nactiOtevrenaDataSkoly(slug: string): Promise<OtevrenaData
     get2026DataByRedizo(redizo), zobrazeneObdobi('cermat-vysledky'), zobrazeneObdobi('cermat-uchazeci-kolo1'), zobrazeneObdobi('cermat-maturita'),
   ]);
   const index = uniqueSchoolIndex(nabidky2026, row => row.id);
-  const programy = [...overview.programs].sort((a, b) => a.obor.localeCompare(b.obor, 'cs') || b.delka_studia - a.delka_studia || a.id.localeCompare(b.id));
+  const programy = overview.programs.toSorted((a, b) => a.obor.localeCompare(b.obor, 'cs') || b.delka_studia - a.delka_studia || a.id.localeCompare(b.id));
   const vypsane = new Set(programy.filter(p => index.get(normalizeSchoolKey(p.id))).map(p => p.id));
   // Učební obory jako na stránce školy (issue #244, etapa 3a), aby export tvrdil tentýž seznam oborů.
   const profil = await getProfilSkoly(redizo, overview.nazev, programy, vypsane, await getProgramyBezJpz(redizo, overview.nazev, overview.programs));

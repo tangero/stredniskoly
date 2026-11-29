@@ -101,7 +101,12 @@ const nextConfig: NextConfig = {
         source: '/:path*',
         headers: securityHeaders,
       },
-      // Cache headers pro velké JSON soubory (snížení bandwidth)
+      // Cache headers pro kořenové statické JSON soubory v public/ a detaily škol (snížení bandwidth;
+      // vzor bez lomítka se nedotkne přepisu /skola/:slug.json, který má vlastní ISR Cache-Control)
+      {
+        source: '/:file([^/]+\\.json)',
+        headers: cacheHeaders,
+      },
       {
         source: '/schools_data.json',
         headers: cacheHeaders,
@@ -178,8 +183,12 @@ const nextConfig: NextConfig = {
   // Optimalizace pro produkci
   poweredByHeader: false, // Skrýt X-Powered-By header
 
-  // Komprese
+  // Komprese a optimalizace obrázků
   compress: true,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 2678400,
+  },
 
   // Rewrites pro strojově čitelné formáty stránek škol a pro zkoušku
   // rozložení stránky města. beforeFiles běží dřív, než stránka /mesto/[mesto]

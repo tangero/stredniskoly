@@ -452,7 +452,7 @@ export function RegionSchoolsTable({ skoly, krajNazev, rok, rokDruhehoKola }: Pr
                 return (
                   <tr key={s.redizo} className="align-top hover:bg-slate-50">
                     <td className="px-3 py-2">
-                      <Link href={`/skola/${s.slug}`} className="font-semibold text-[#16325c] hover:underline">{s.nazev}</Link>
+                      <Link href={`/skola/${s.slug}`} prefetch={false} className="font-semibold text-[#16325c] hover:underline">{s.nazev}</Link>
                       <div className="text-xs text-slate-500">
                         {[jednaObec ? null : s.obec, x.typy, x.druheKolo && rokDruhehoKola ? `2. kolo ${rokDruhehoKola}` : null].filter(Boolean).join(' · ')}
                       </div>
@@ -498,7 +498,7 @@ export function RegionSchoolsTable({ skoly, krajNazev, rok, rokDruhehoKola }: Pr
               return (
                 <li key={s.redizo} className="px-3 py-2.5">
                   <div className="flex items-start justify-between gap-2">
-                    <Link href={`/skola/${s.slug}`} className="font-semibold leading-snug text-[#16325c] hover:underline">{s.nazev}</Link>
+                    <Link href={`/skola/${s.slug}`} prefetch={false} className="font-semibold leading-snug text-[#16325c] hover:underline">{s.nazev}</Link>
                     <span className="shrink-0"><OdznakObtiznosti zarazeni={x.nejtezsi} /></span>
                   </div>
                   <div className="mt-0.5 text-xs text-slate-500">

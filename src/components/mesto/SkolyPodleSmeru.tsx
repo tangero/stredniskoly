@@ -706,7 +706,7 @@ function SkolaView({ skola, rok }: { skola: KartaSkoly; rok: number | null }) {
         <th scope="colgroup" colSpan={2} className="block text-left font-normal md:table-cell md:px-5 md:pb-2.5 md:pt-3.5 md:align-middle">
           <span className="text-[17px] font-bold leading-snug text-[#16325c]">
             {skola.href ? (
-              <Link href={skola.href} className="hover:text-[#0062c4] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0074e4]">
+              <Link href={skola.href} prefetch={false} className="hover:text-[#0062c4] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0074e4]">
                 {skola.nazev}
               </Link>
             ) : skola.nazev}
@@ -732,7 +732,7 @@ function RadekView({ r, rok }: { r: RadekKarty; rok: number | null }) {
     <tr className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-[#eef2f6] px-4 py-3 md:table-row md:px-0 md:py-0 md:hover:bg-[#f5f8fc]">
       <td className="col-span-3 md:px-5 md:py-3 md:align-top">
         {r.href ? (
-          <Link href={r.href} className="text-[15px] font-semibold leading-snug text-slate-900 hover:text-[#0062c4] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0074e4]">
+          <Link href={r.href} prefetch={false} className="text-[15px] font-semibold leading-snug text-slate-900 hover:text-[#0062c4] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0074e4]">
             {r.obor}
           </Link>
         ) : (

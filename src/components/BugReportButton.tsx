@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 
 type FormState = 'idle' | 'open' | 'submitting' | 'success' | 'error';
@@ -16,6 +16,7 @@ export default function BugReportButton() {
   const [issueUrl, setIssueUrl] = useState('');
 
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const open = () => {
@@ -24,6 +25,9 @@ export default function BugReportButton() {
   };
 
   const close = useCallback(() => {
+    if (dialogRef.current?.open) {
+      dialogRef.current.close();
+    }
     setState('idle');
     setDescription('');
     setEmail('');
@@ -31,13 +35,18 @@ export default function BugReportButton() {
     buttonRef.current?.focus();
   }, []);
 
-  // Focus textarea when modal opens
-  useEffect(() => {
-    if (state === 'open') {
-      // Small delay so the DOM is ready
-      requestAnimationFrame(() => textareaRef.current?.focus());
+  const isModalOpen = state !== 'idle';
+
+  // Open native modal dialog in top layer and focus textarea
+  useLayoutEffect(() => {
+    if (!isModalOpen) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) {
+      dialog.showModal();
     }
-  }, [state]);
+    textareaRef.current?.focus();
+  }, [isModalOpen]);
 
   // Auto-close on success
   useEffect(() => {
@@ -45,16 +54,6 @@ export default function BugReportButton() {
       const timer = setTimeout(close, 3000);
       return () => clearTimeout(timer);
     }
-  }, [state, close]);
-
-  // Close on Escape
-  useEffect(() => {
-    if (state === 'idle') return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
   }, [state, close]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -100,8 +99,6 @@ export default function BugReportButton() {
     }
   };
 
-  const isModalOpen = state !== 'idle';
-
   return (
     <>
       {/* Floating button */}
@@ -132,17 +129,28 @@ export default function BugReportButton() {
 
       {/* Modal */}
       {isModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) close();
+        <dialog
+          ref={dialogRef}
+          {...({ closedby: 'any' } as Record<string, string>)}
+          onClose={close}
+          onClick={(event) => {
+            if ('closedBy' in HTMLDialogElement.prototype) return;
+            const dialog = event.currentTarget;
+            if (event.target !== dialog) return;
+            const rect = dialog.getBoundingClientRect();
+            const isDialogContent =
+              rect.top <= event.clientY &&
+              event.clientY <= rect.top + rect.height &&
+              rect.left <= event.clientX &&
+              event.clientX <= rect.left + rect.width;
+            if (!isDialogContent) {
+              dialog.close();
+            }
           }}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Nahlásit chybu"
+          aria-labelledby="bug-report-title"
+          className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border-0 bg-white p-6 text-left shadow-2xl backdrop:bg-black/50"
         >
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <h2 className="mb-4 text-lg font-bold text-gray-900">Nahlásit chybu</h2>
+          <h2 id="bug-report-title" className="mb-4 text-lg font-bold text-gray-900">Nahlásit chybu</h2>
 
             {state === 'success' ? (
               <div className="rounded-lg bg-green-50 p-4 space-y-3">
@@ -238,6 +246,7 @@ export default function BugReportButton() {
                 <textarea
                   ref={textareaRef}
                   id="bug-description"
+                  autoFocus
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Popište, co nefunguje správně…"
@@ -293,8 +302,7 @@ export default function BugReportButton() {
               </form>
               </>
             )}
-          </div>
-        </div>
+        </dialog>
       )}
     </>
   );

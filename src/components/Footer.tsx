@@ -47,7 +47,7 @@ export function Footer() {
                 { href: '/ochrana-osobnich-udaju', label: 'Ochrana osobních údajů' },
               ].map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="no-underline transition-colors hover:opacity-80" style={{ color: '#0074e4' }}>
+                  <Link href={link.href} prefetch={false} className="no-underline transition-colors hover:opacity-80" style={{ color: '#0074e4' }}>
                     {link.label}
                   </Link>
                 </li>
@@ -74,12 +74,12 @@ export function Footer() {
             <h3 className="font-semibold mb-3 mt-6 text-sm" style={{ color: '#28313b' }}>Projekt</h3>
             <ul className="space-y-2 text-sm list-none p-0">
               <li>
-                <Link href="/changelog" className="no-underline" style={{ color: '#0074e4' }}>
+                <Link href="/changelog" prefetch={false} className="no-underline" style={{ color: '#0074e4' }}>
                   Changelog (v{AKTUALNI_VERZE})
                 </Link>
               </li>
               <li>
-                <Link href="/issues" className="no-underline" style={{ color: '#0074e4' }}>
+                <Link href="/issues" prefetch={false} className="no-underline" style={{ color: '#0074e4' }}>
                   Nahlášené chyby
                 </Link>
               </li>
@@ -113,6 +113,8 @@ export function Footer() {
                 alt="Logo Hlídač státu"
                 width="32"
                 height="32"
+                loading="lazy"
+                decoding="async"
                 className="rounded"
               />
             </a>

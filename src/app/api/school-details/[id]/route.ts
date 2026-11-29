@@ -51,6 +51,10 @@ interface SchoolAnalysis {
 }
 
 // Rate limiting - jednoduchá in-memory implementace
+const CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+};
+
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minuta
 const RATE_LIMIT_MAX = 100; // max 100 požadavků za minutu
@@ -318,7 +322,7 @@ export async function GET(
       difficulty_profile: difficultyProfile,
     };
 
-    return NextResponse.json(result);
+    return NextResponse.json(result, { headers: CACHE_HEADERS });
   } catch (error) {
     console.error('Error fetching school details:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/generate-sitemap.mjs && next build",
+    "images:compress": "node scripts/compress-images.mjs",
+    "images:kontrola": "node scripts/compress-images.mjs --kontrola",
     "start": "next start",
     "lint": "eslint",
     "test": "python3 -m unittest discover -s tests",
@@ -38,6 +40,7 @@
     "next": "16.4.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
+    "sharp": "^0.35.5",
     "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {

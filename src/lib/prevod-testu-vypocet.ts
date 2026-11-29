@@ -48,7 +48,7 @@ export function prevedBody(tabulka: number[], body: number): number {
 /** Prostřední hodnota; u sudého počtu průměr dvou prostředních. */
 export function median(hodnoty: number[]): number | null {
   if (!hodnoty.length) return null;
-  const s = [...hodnoty].sort((a, b) => a - b);
+  const s = hodnoty.toSorted((a, b) => a - b);
   const m = Math.floor(s.length / 2);
   return s.length % 2 ? s[m] : Math.round(((s[m - 1] + s[m]) / 2) * 10) / 10;
 }
