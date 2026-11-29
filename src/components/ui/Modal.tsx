@@ -23,6 +23,13 @@ export function Modal({ isOpen, onClose, title, children, size = 'lg' }: ModalPr
       if (!dialog.open) {
         dialog.showModal();
       }
+      // Nativní modální dialog posun stránky pod sebou neblokuje: zamknout ho po dobu otevření.
+      const html = document.documentElement;
+      const puvodni = html.style.overflow;
+      html.style.overflow = 'hidden';
+      return () => {
+        html.style.overflow = puvodni;
+      };
     } else if (dialog.open) {
       dialog.close();
     }

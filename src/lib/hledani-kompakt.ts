@@ -1,7 +1,7 @@
 import type { PolozkaHledani } from '@/types/school';
 
 /**
- * Kompaktní tabulkový formát odpovědi `/api/hledani`.
+ * Kompaktní tabulkový formát odpovědi `/api/hledani-v1` (`/api/hledani` dál vrací prosté pole).
  *
  * Nahrazuje pole tisíců objektů s opakujícími se názvy klíčů a hodnotami
  * sdílenými slovníky a pozičními řádky bez koncových prázdných polí.

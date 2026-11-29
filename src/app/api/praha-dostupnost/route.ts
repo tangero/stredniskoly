@@ -746,6 +746,9 @@ async function geocodeAddress(address: string): Promise<GeocodeResult | null> {
   url.searchParams.set('addressdetails', '1');
 
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), GEOCODE_TIMEOUT_MS);
+
     const response = await fetch(url.toString(), {
       method: 'GET',
       headers: {
@@ -753,8 +756,10 @@ async function geocodeAddress(address: string): Promise<GeocodeResult | null> {
         Accept: 'application/json',
       },
       cache: 'no-store',
-      signal: AbortSignal.timeout(GEOCODE_TIMEOUT_MS),
+      signal: controller.signal,
     });
+
+    clearTimeout(timer);
 
     if (!response.ok) {
       geocodeMissCache.add(key);

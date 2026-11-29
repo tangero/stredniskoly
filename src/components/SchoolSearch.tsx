@@ -74,7 +74,7 @@ const SCHOOL_ALIASES: Array<{
 let polozkyHledaniPromise: Promise<PolozkaHledani[]> | null = null;
 function nactiPolozkyHledani(): Promise<PolozkaHledani[]> {
   if (!polozkyHledaniPromise) {
-    polozkyHledaniPromise = fetch('/api/hledani')
+    polozkyHledaniPromise = fetch('/api/hledani-v1')
       .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then(rozbalPolozkyHledani)
       .catch(() => {

@@ -103,8 +103,10 @@ ve kterém na něj narazíš (krátce: co se stane, proč, co s tím). Oprava, k
 ## Hledání škol se stahuje až při prvním použití (#419)
 
 `SchoolSearch` už nedostává položky hledání jako prop. Titulka, `/skoly` a `/regiony` je nevkládají do HTML (bylo to
-přes 3 MB na stránku); pole je stáhne z `/api/hledani` (statický výstup buildu, `getPolozkyHledani`) při prvním
-zaměření. Do zdrojů, které stránky čtou, proto nepatří nic, co by hledání potřebovalo před prvním zaměřením pole.
+přes 3 MB na stránku); pole je stáhne z `/api/hledani-v1` (statický výstup buildu, `getPolozkyHledani`) při prvním
+zaměření. `/api/hledani-v1` vrací kompaktní sloupcový formát (`src/lib/hledani-kompakt.ts`), `/api/hledani` dál prosté
+pole: otevřená karta se starým bundlem po nasazení čte starou adresu a nesmí dostat nový formát. Formát na staré
+adrese neměň; nový formát patří na novou adresu. Do zdrojů, které stránky čtou, proto nepatří nic, co by hledání potřebovalo před prvním zaměřením pole.
 
 ## Události sledování škol z portálu (#523, E4)
 
@@ -167,3 +169,17 @@ vedle jarní řady, ale v registru je to samostatná sada `cermat-maturita-podzi
 ze stávajícího výstupu (`--zaklad`), zpracování `jap` jarní řadu nemění (pojistka v lince). Dokud sada není přepnutá,
 klíč v souboru chybí a `kontrola_obdobi` proto vrací `None`, které se shoduje s obdobím `null` v registru
 (`hodnota` v `scripts/stav-datovych-sad.py`). Web stav po podzimu ukáže jen pro týž rok jako nejnovější jaro.
+
+## Čtení z Neonu: singleflight by obešel značky `unstable_cache`
+
+`unstable_cache` zapisuje značky (`veletrhy`, `kriteria`, …) a lhůtu revalidace do `workUnitStore` požadavku, ve kterém
+se zavolá (`next/dist/server/web/spec-extension/unstable-cache.js`). Kdyby se souběžné stránky jen připojily ke
+sdílenému promise prvního volajícího, značku by nedostaly a `revalidateTag` by je po schválení neobnovil. Jistič
+v `src/lib/db-ochrana.ts` proto nechává každého volajícího volat `unstable_cache` sám a otevírá se až po třech chybách
+po sobě: jediná přechodná chyba nesmí na 30 s plnit ISR stránek zálohou (prázdná kritéria by visela 12 hodin).
+
+## Obrázky v `public/` se komprimují ručně, ne při buildu
+
+`scripts/compress-images.mjs` ztrátově přepisuje sledované soubory (paleta u PNG, JPEG q85), proto není součástí
+`npm run build`. Po přidání obrázku spusť `npm run images:compress` a výsledek commitni; `npm run images:kontrola`
+(a test `tests/og-komprese.test.mjs`) jen ověří, že nic dalšího zmenšit nejde, a nic nezapisuje.

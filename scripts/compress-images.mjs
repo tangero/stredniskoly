@@ -48,7 +48,7 @@ async function compressRasterBuffer(buf, ext) {
   return buf;
 }
 
-async function optimizeOgIllustration(filePath) {
+async function optimizeOgIllustration(filePath, zapsat) {
   const origBuf = await readFile(filePath);
   const meta = await sharp(origBuf).metadata();
   const needsResize =
@@ -80,14 +80,20 @@ async function optimizeOgIllustration(filePath) {
   }
 
   if (needsResize || outBuf.length < origBuf.length) {
-    await writeFile(filePath, outBuf);
+    if (zapsat) await writeFile(filePath, outBuf);
     return { before: origBuf.length, after: outBuf.length };
   }
 
   return null;
 }
 
-export async function compressImages({ rootDir = process.cwd(), silent = false } = {}) {
+/**
+ * Ruční krok (`npm run images:compress`), ne součást `npm run build`: ztrátově přepisuje sledované
+ * zdroje v `public/`, výsledek se proto commituje a kontroluje v diffu. `kontrola: true`
+ * (`npm run images:kontrola`) jen spočítá, co by se zapsalo, a nic nemění (docs/gotchas.md).
+ */
+export async function compressImages({ rootDir = process.cwd(), silent = false, kontrola = false } = {}) {
+  const zapsat = !kontrola;
   const startMs = performance.now();
   const publicDir = path.join(rootDir, 'public');
   const iconSvgPath = path.join(rootDir, 'src', 'app', 'icon.svg');
@@ -106,8 +112,10 @@ export async function compressImages({ rootDir = process.cwd(), silent = false }
       .resize(180, 180)
       .png(PNG_COMPRESSION_OPTIONS)
       .toBuffer();
-    await mkdir(path.dirname(appleTouchIconPath), { recursive: true });
-    await writeFile(appleTouchIconPath, iconBuf);
+    if (zapsat) {
+      await mkdir(path.dirname(appleTouchIconPath), { recursive: true });
+      await writeFile(appleTouchIconPath, iconBuf);
+    }
     const rel = path.relative(rootDir, appleTouchIconPath);
     generated.push({ file: rel, bytes: iconBuf.length });
     processedInRun.add(appleTouchIconPath);
@@ -115,7 +123,7 @@ export async function compressImages({ rootDir = process.cwd(), silent = false }
 
   // b) Optimalizace public/og/school-illustration.png na max. 800×800
   if (existsSync(ogIllustrationPath)) {
-    const ogResult = await optimizeOgIllustration(ogIllustrationPath);
+    const ogResult = await optimizeOgIllustration(ogIllustrationPath, zapsat);
     if (ogResult) {
       const rel = path.relative(rootDir, ogIllustrationPath);
       compressed.push({ file: rel, ...ogResult });
@@ -139,7 +147,7 @@ export async function compressImages({ rootDir = process.cwd(), silent = false }
     const outBuf = await compressRasterBuffer(origBuf, ext);
     const savedBytes = origBuf.length - outBuf.length;
     if (savedBytes >= Math.ceil(origBuf.length * MIN_SAVINGS_RATIO)) {
-      await writeFile(filePath, outBuf);
+      if (zapsat) await writeFile(filePath, outBuf);
       const rel = path.relative(rootDir, filePath);
       compressed.push({ file: rel, before: origBuf.length, after: outBuf.length });
     } else {
@@ -175,5 +183,10 @@ export async function compressImages({ rootDir = process.cwd(), silent = false }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  await compressImages();
+  const kontrola = process.argv.includes('--kontrola');
+  const vysledek = await compressImages({ kontrola });
+  if (kontrola && vysledek.writtenCount > 0) {
+    console.error(`[compress-images] kontrola: ${vysledek.writtenCount} obrázků jde zmenšit; spusťte npm run images:compress`);
+    process.exitCode = 1;
+  }
 }

@@ -41,10 +41,29 @@ test('school-illustration.png je zmenšená na 800×800 a menší než 250 KB', 
   assert.equal(meta.isPalette, true);
 });
 
-test('compressImages je plně idempotentní nad repozitářem i testovacím adresářem', async () => {
-  const repoRun = await compressImages({ rootDir: ROOT_DIR, silent: true });
-  assert.equal(repoRun.writtenCount, 0, 'opakované spuštění nad repozitářem nesmí nic přepisovat');
+test('obrázky v repozitáři jsou zkomprimované (kontrola bez zápisu)', async () => {
+  const repoRun = await compressImages({ rootDir: ROOT_DIR, silent: true, kontrola: true });
+  assert.equal(repoRun.writtenCount, 0, 'v public/ je obrázek ke zmenšení: spusťte npm run images:compress');
+});
 
+test('kontrola nic nezapíše', async () => {
+  const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'gymnazium-img-kontrola-'));
+  try {
+    await mkdir(path.join(tmpRoot, 'public'), { recursive: true });
+    const cesta = path.join(tmpRoot, 'public', 'banner.png');
+    const png = await sharp({
+      create: { width: 320, height: 200, channels: 4, background: { r: 0, g: 116, b: 228, alpha: 1 } },
+    }).png({ compressionLevel: 0 }).toBuffer();
+    await writeFile(cesta, png);
+    const vysledek = await compressImages({ rootDir: tmpRoot, silent: true, kontrola: true });
+    assert.equal(vysledek.writtenCount, 1);
+    assert.equal(Buffer.compare(await readFile(cesta), png), 0, 'kontrola nesmí soubor přepsat');
+  } finally {
+    await rm(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test('compressImages je idempotentní nad testovacím adresářem', async () => {
   const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'gymnazium-img-test-'));
   try {
     await mkdir(path.join(tmpRoot, 'src', 'app'), { recursive: true });

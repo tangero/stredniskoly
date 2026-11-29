@@ -130,6 +130,9 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
     const response = await fetch(url.toString(), {
       method: 'GET',
       headers: {
@@ -137,8 +140,10 @@ export async function GET(request: NextRequest) {
         Accept: 'application/json',
       },
       cache: 'no-store',
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: controller.signal,
     });
+
+    clearTimeout(timer);
 
     if (!response.ok) {
       return NextResponse.json({ suggestions: [] });

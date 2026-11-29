@@ -98,7 +98,7 @@ test('bezztrátový roundtrip všech tvarů položek (JPZ, zaměření, učební
   // Minimální položka (index 3) bez volitelných polí má přesně 10 sloupců (koncové null oříznuty).
   assert.equal(zabaleno.r[3].length, 10);
 
-  // Přes JSON serializaci (přesně jak prochází po síti z /api/hledani)
+  // Přes JSON serializaci (přesně jak prochází po síti z /api/hledani-v1)
   const presSit = JSON.parse(JSON.stringify(zabaleno));
   const rozbaleno = rozbalPolozkyHledani(presSit);
   assert.deepEqual(rozbaleno, VZOREK);
