@@ -22,9 +22,10 @@ ne na další větu v pravidlech.
 |---|---|---|---|
 | Slova ze slovníku pojmů | `slova.py` | `.claude/claude.md`, Slovník pojmů, bod 1 | Slova ze sloupce „Nepoužívat“ v textech `src/app/**` a `src/components/**` |
 | Osobní údaje | `osobni_udaje.py` | `CLAUDE.md`, pravidlo 4 | E-maily mimo `example.cz`, `example.com` a domény vyhrazené pro testy (`.test`, `.invalid`, `.example`) a čísla ve tvaru českého telefonu v `tests/`, `src/`, `scripts/`, `data/`, `docs/` |
+| Ukazatele | `ukazatele.py` | `.claude/claude.md`, Slovník ukazatelů, body 1 a 2 | Ukazatel z registru sad bez zápisu ve slovníku ukazatelů; identifikátory ukazatelů bez doloženého výpočtu v kódu `src/` |
+| Nová síťová volání | `sit.py` | `CLAUDE.md`, pravidlo 7 | Domény v adresách v kódu `src/` a `scripts/` mimo seznam `povolene-servery.json` |
 
-Připravené další etapy zadání: kontroly ukazatelů a nových síťových volání (E2), pravidlo „podruhé = kontrola“
-a týdenní skript opakovaných nálezů (E3).
+Připravená další etapa zadání: pravidlo „podruhé = kontrola“ a týdenní skript opakovaných nálezů (E3).
 
 ### Slova ze slovníku pojmů
 
@@ -39,6 +40,15 @@ a týdenní skript opakovaných nálezů (E3).
 - Pádové tvary jsou ručně v `TVARY` v `slova.py`. Morfologický slovník by byl přesnější, ale je to nová závislost;
   seznam se rozšiřuje podle skutečných nálezů, ne odhadem.
 
+### Kód bez komentářů (společné)
+
+- `spolecne.kod_bez_komentaru` prochází JavaScript a TypeScript stavovým automatem přes řetězce (`'`, `"`,
+  šablony `` ` `` včetně `${…}`), regulární výrazy a komentáře. `//` nebo `/*` uvnitř řetězce komentář
+  nezačíná a obsah řetězců (adresy, vzory cest `'src/**/*.ts'`) zůstane beze změny.
+- Regulární výraz se pozná podle předchozího znaku nebo klíčového slova, jako v běžných zvýrazňovačích kódu.
+  Řetězec v `'` nebo `"` končí nejpozději koncem řádku, takže apostrof v textu JSX (`<p>it's</p>`) může
+  zmást nejvýš zbytek svého řádku.
+
 ### Osobní údaje
 
 - Výjimky jsou jen v `scripts/pravidla/povolene-kontakty.json`: veřejné adresy projektu (každá s důvodem)
@@ -48,3 +58,33 @@ a týdenní skript opakovaných nálezů (E3).
 - Výpis ani základ hodnotu nálezu neopisují.
 - Zmrazený základ obsahuje i dnešní nálezy v testech a dokumentech, které pravidlo 4 porušují. Jejich úklid
   (nahradit smyšlenými adresami) je samostatné zadání.
+
+### Ukazatele
+
+- Registr sad (`public/stav_datovych_sad.json`) vede ukazatele **názvem**, ne identifikátorem. Kontrola proto
+  porovnává názvy z polí `ukazatele` a `ukazatele_z_vice_sad` s nadpisy slovníku ukazatelů, stejně jako
+  `scripts/stav-datovych-sad.py kontrola`. Obě kontroly odstraňují pořadové číslo nadpisu stejným vzorem
+  (`1.`, `6a.`) a test hlídá, že ze slovníku vyčtou tytéž názvy. Nález míří na řádek registru.
+- Identifikátory bez doloženého výpočtu bere z nadpisů oddílu „Ukazatele bez doloženého výpočtu“ slovníku
+  (v obrácených apostrofech, dnes `obtiznost`, `category_code`, `category_name`). Hledá je jako celé slovo
+  v `src/**/*.ts(x)` mimo komentáře a testy. Nový ukazatel v tom oddílu se začne hlídat sám.
+- Dnešní výskyty jsou ve zmrazeném základu. Otisk je jen identifikátor, takže přesun řádku nálezem není, ale
+  další výskyt v témže souboru ano.
+
+### Nová síťová volání
+
+- Kontrolují se **všechny soubory kódu** v `src/` a `scripts/` (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`,
+  `.mts`, `.py`, `.sh`, bez testů `*.test.*`), ne jen soubory se zjevným voláním. Volání se dá zapsat mnoha
+  způsoby (`fetch`, `https.get`, `sendBeacon`, `<script src>`, `curl`) a adresa uložená v konstantě jednoho
+  modulu se volá z jiného; obojí by kontrola podle „souboru, který volá síť“ minula (review #592: tak zůstal
+  mimo seznam `opendata.csicr.cz` ze `scripts/process-csi-data.js` i Clarity Export API).
+- Kontrolují se domény v adresách `http(s)://…` mimo komentáře, tedy i odkazy a jmenné prostory; ty jsou
+  v seznamu s účelem „Není volání“. U Pythonu se vynechají komentáře `#` (i na konci řádku) a docstringy,
+  u shellu komentáře `#`.
+- Smyšlené domény nálezem nejsou: `example.cz`, `example.com`, `example.org`, `localhost` a domény `.test`,
+  `.invalid`, `.example`, vždy s hranicí tečky (`skola.example.cz` ano, `myexample.com` ne).
+- Seznam `scripts/pravidla/povolene-servery.json` vede u každé domény účel a soubor s dokumentací. Při zavedení
+  byl naplněn tehdejším stavem, základ je proto prázdný.
+- Nová doména je nález: zdroj zapiš do `docs/zdroje-dat.md`, doménu do seznamu a volání přidej jen podle zadání.
+- Kontrola nevidí adresu složenou za běhu (proměnná prostředí, adresa z dat, například weby škol ve sklízeči).
+  Takové volání dál hlídá review.
