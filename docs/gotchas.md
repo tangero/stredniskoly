@@ -191,3 +191,13 @@ Actions `sklizec-novinek.yml`, Railway `scripts/sklizec-beh.sh`) se jen varuje a
 zůstane viditelný až 12 h. Nově sklizená položka skrytá v téže dávce se neukáže, protože ji starý snímek neobsahuje.
 Místní běh zapisovače bez `SITE_URL_REVALIDACE` produkční cache nevolá. Jistič výpadku DB je v paměti jedné instance,
 invalidace ho zavře jen na té, která ji obsloužila.
+
+## Testy veletrhů nad snímkem akcí závisí na dnešku
+
+API `/api/veletrhy/akce` i kontrola návrhu (`cesskyDen()`) skrývají a odmítají proběhlé akce. Test, který si cílovou
+akci vybírá ze snímku `src/data/veletrhy-2027.json` podle dnešního data, přestane po skončení vhodných akcí akci
+nacházet a spadne na `undefined` (29. 11. 2026 povinná kontrola TypeScript na `main` i ve všech PR). Takový test má
+pevný den v sezóně přes `t.mock.timers.enable({ apis: ['Date'], now })`. Mock zamrazí i hodiny PGlite (WASM bere čas z
+globálního `Date`): `now()` i `clock_timestamp()` vrací pevný čas, takže řádky založené pod mockem jsou starší než
+řádky z testů v reálném čase a mezi sebou mají stejný čas. Test, který bere `navrhy[0]` nebo `audit[0]`, proto nesmí
+spoléhat na řazení podle času; vybírej řádek podle id a výsledek `find` ověř `assert.ok`.
