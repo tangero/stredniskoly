@@ -181,3 +181,13 @@ Adresy souborů v registru (`data.cermat.cz/files/…`) vracejí od nejpozději 
 na `data.cermat.gov.cz`. `curl` bez `-L` uloží místo souboru 169bajtovou stránku přesměrování a skript pak spadne
 na neplatném XLSX; `urllib` (detekce `stav-datovych-sad.py zjisti`) přesměrování následuje sám. Otisky souborů
 na nové adrese se shodují s registrem (#593).
+
+## Testy veletrhů nad snímkem akcí závisí na dnešku
+
+API `/api/veletrhy/akce` i kontrola návrhu (`cesskyDen()`) skrývají a odmítají proběhlé akce. Test, který si cílovou
+akci vybírá ze snímku `src/data/veletrhy-2027.json` podle dnešního data, přestane po skončení vhodných akcí akci
+nacházet a spadne na `undefined` (29. 11. 2026 povinná kontrola TypeScript na `main` i ve všech PR). Takový test má
+pevný den v sezóně přes `t.mock.timers.enable({ apis: ['Date'], now })`. Mock zamrazí i hodiny PGlite (WASM bere čas z
+globálního `Date`): `now()` i `clock_timestamp()` vrací pevný čas, takže řádky založené pod mockem jsou starší než
+řádky z testů v reálném čase a mezi sebou mají stejný čas. Test, který bere `navrhy[0]` nebo `audit[0]`, proto nesmí
+spoléhat na řazení podle času; vybírej řádek podle id a výsledek `find` ověř `assert.ok`.
