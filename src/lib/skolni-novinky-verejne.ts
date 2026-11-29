@@ -1,5 +1,4 @@
 import { revalidateTag, unstable_cache } from 'next/cache';
-import { after } from 'next/server';
 import { jeDbNastavena } from './novinky-db';
 import {
   POCET_KYBLIKU_NOVINEK,
@@ -32,17 +31,15 @@ import {
 //    `/api/skoly/novinky/revalidace`; bez CRON_SECRET se jen varuje.
 // 4. Změna přepínače v `/admin/skolni-novinky/akce` zneplatní tag
 //    příslušného kyblíku (`expire: 0`), takže se skrytí projeví do 60 s.
-//    Invalidace se po `DRUHA_INVALIDACE_MS` zopakuje: plnění kyblíku, které
-//    přečetlo přepínače ještě před změnou a doběhlo až po první invalidaci,
-//    by jinak uložilo starý stav na celých 12 h.
+//    Plnění kyblíku, které běželo se starými přepínači, je na konci přečte
+//    znovu a při změně se zopakuje (`nactiKyblikSkolnichNovinekZDb`), takže
+//    neuloží starý stav na 12 h bez ohledu na to, jak dlouho plnění trvá.
 // 5. Jistič je v paměti jedné instance; `resetuj()` ho zavře jen na instanci,
 //    která obsloužila invalidaci. Data Cache (tag) je sdílená pro všechny.
 // ============================================================================
 
 export const TAG_SKOLNI_NOVINKY = 'skolni-novinky';
 export const PLATNOST_CACHE_NOVINEK_S = 43200;
-/** Za jak dlouho se invalidace zopakuje (pokryje plnění kyblíku běžící při první invalidaci). */
-export const DRUHA_INVALIDACE_MS = 20_000;
 
 export function tagKyblikuSkolnichNovinek(redizo: string): string {
   return `${TAG_SKOLNI_NOVINKY}-${kyblikSkolnichNovinek(redizo)}`;
@@ -81,25 +78,15 @@ export async function novinkySkolyVerejne(
 }
 
 /**
- * Zneplatní tag hned a podruhé po `DRUHA_INVALIDACE_MS` (přes `after`, tedy až
- * po odeslání odpovědi). Mimo požadavek Next.js (skript, test) cache neexistuje
- * a obě volání se tiše přeskočí.
+ * Zneplatní tag. Mimo požadavek Next.js (skript, test) cache neexistuje a volání
+ * se tiše přeskočí. Souběh s běžícím plněním řeší samo plnění (viz bod 4).
  */
 function zneplatniTag(tag: string, resetujPamet: () => void): void {
   resetujPamet();
   try {
     revalidateTag(tag, { expire: 0 });
   } catch {
-    return;
-  }
-  try {
-    after(async () => {
-      await new Promise((hotovo) => setTimeout(hotovo, DRUHA_INVALIDACE_MS));
-      resetujPamet();
-      revalidateTag(tag, { expire: 0 });
-    });
-  } catch {
-    // `after` mimo požadavek: první invalidace stačí.
+    // Mimo požadavek Next.js.
   }
 }
 

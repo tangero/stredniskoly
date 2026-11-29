@@ -489,7 +489,36 @@ export async function nactiKyblikSkolnichNovinekZDb(
   kyblik: string,
   ted: Date = new Date(),
 ): Promise<SnimekKyblikuSkolnichNovinek> {
-  const prepinace = await nactiPrepinace();
+  // Souběh s invalidací (#617, N4): admin může změnit přepínač a zavolat revalidateTag,
+  // zatímco toto plnění běží se starými přepínači; uložený snímek by pak platil 12 h.
+  // Proto se přepínače na konci plnění přečtou znovu a při změně se plnění zopakuje.
+  // Snímek tak odráží každou změnu zapsanou před koncem plnění; zbývá jen okno mezi
+  // posledním čtením a zápisem do Data Cache (milisekundy).
+  let prepinace = await nactiPrepinace();
+  for (let pokus = 1; ; pokus++) {
+    const snimek = await nactiKyblikSPrepinaci(kyblik, prepinace, ted);
+    const poPlneni = await nactiPrepinace();
+    if (stejnePrepinace(prepinace, poPlneni) || pokus >= MAX_POKUSU_PLNENI_KYBLIKU) return snimek;
+    prepinace = poPlneni;
+  }
+}
+
+/** Kolikrát nejvýš se plnění kyblíku zopakuje, když se během něj změní přepínače. */
+export const MAX_POKUSU_PLNENI_KYBLIKU = 3;
+
+function stejnePrepinace(a: Map<string, unknown>, b: Map<string, unknown>): boolean {
+  if (a.size !== b.size) return false;
+  for (const [klic, hodnota] of a) {
+    if (!b.has(klic) || JSON.stringify(b.get(klic)) !== JSON.stringify(hodnota)) return false;
+  }
+  return true;
+}
+
+async function nactiKyblikSPrepinaci(
+  kyblik: string,
+  prepinace: Map<string, unknown>,
+  ted: Date,
+): Promise<SnimekKyblikuSkolnichNovinek> {
   const skryteId = skrytaIdZPrepinacu(prepinace);
   const isoTed = ted.toISOString();
 

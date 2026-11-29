@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   JISTIC_CHYBY_NOVINEK_MS,
+  MAX_POKUSU_PLNENI_KYBLIKU,
   kyblikSkolnichNovinek,
   nactiKyblikSkolnichNovinekZDb,
   sestavNovinkySkolyZKybliku,
@@ -105,7 +106,8 @@ test('nactiKyblikSkolnichNovinekZDb načte kyblík v jednom běhu, serializuje d
   nastavPoolProTesty({ connect: async () => klient, query: klient.query });
 
   const snimek = await nactiKyblikSkolnichNovinekZDb('1', new Date('2026-11-01T10:00:00.000Z'));
-  assert.equal(dotazy.length, 4);
+  // přepínače, 3 dotazy kyblíku, kontrolní čtení přepínačů po plnění
+  assert.equal(dotazy.length, 5);
   const dotazPrijimacky = dotazy.find((d) => /n\.zobrazeni <> 'seznam'/.test(d.sql));
   assert.equal(dotazPrijimacky.params[0], '1');
   assert.deepEqual(dotazPrijimacky.params[2], ['00000000-0000-4000-8000-000000000099']);
@@ -352,10 +354,7 @@ test('vytvorChranenyKyblik: načtení běžící před resetuj() po doběhnutí 
   assert.deepEqual(await d, { ok: 2 });
 });
 
-test('obnovSkolniNovinky zopakuje invalidaci po DRUHA_INVALIDACE_MS (souběh s plněním kyblíku)', () => {
-  const verejne = cti('src/lib/skolni-novinky-verejne.ts');
-  assert.match(verejne, /DRUHA_INVALIDACE_MS = 20_000/);
-  assert.match(verejne, /after\(async \(\) => \{[\s\S]*?DRUHA_INVALIDACE_MS[\s\S]*?revalidateTag\(tag, \{ expire: 0 \}\)/);
+test('workflow sklizně předává CRON_SECRET pro zneplatnění cache', () => {
   const workflow = cti('.github/workflows/sklizec-novinek.yml');
   assert.match(workflow, /CRON_SECRET: \$\{\{ secrets\.CRON_SECRET \}\}/);
 });
@@ -403,4 +402,56 @@ test('zneplatniCacheNovinek volá revalidační trasu s tokenem, místní běh p
     console.log = puvodniLog;
   }
   assert.equal(varovani.length, 3);
+});
+
+test('souběh s invalidací (N4): přepínač změněný během plnění kyblíku se do snímku dostane', async () => {
+  process.env.DATABASE_URL = 'postgres://test';
+  const SKRYTA = '00000000-0000-4000-8000-000000000042';
+  let prepinace = [];
+  let cteniPrepinacu = 0;
+  const radek = (id) => ({
+    redizo: '600001111', id, identita: `https://skola.cz/${id}`, titulek: 'Zpráva', url: `https://skola.cz/${id}`,
+    publikovano: new Date('2026-10-01T10:00:00.000Z'), vytvoreno: new Date('2026-10-01T10:00:00.000Z'),
+    zobrazeni: 'karta', tridy: [], terminy: [], duvod: 'x', konec_platnosti: null, souhrn: null, terminy_akce: null,
+  });
+  const klient = {
+    async query(sql, params) {
+      if (/from skola_prepinac/.test(sql)) {
+        cteniPrepinacu++;
+        return { rows: prepinace, rowCount: prepinace.length };
+      }
+      if (/n\.zobrazeni <> 'seznam'/.test(sql)) {
+        // Admin skryje položku a zavolá revalidateTag, zatímco plnění čte novinky se starými přepínači.
+        if (cteniPrepinacu === 1) prepinace = [{ klic: `polozka:${SKRYTA}`, hodnota: false }];
+        const rows = [radek('00000000-0000-4000-8000-000000000001'), radek(SKRYTA)].filter((r) => !params[2].includes(r.id));
+        return { rows, rowCount: rows.length };
+      }
+      return { rows: [], rowCount: 0 };
+    },
+    release() {},
+  };
+  nastavPoolProTesty({ connect: async () => klient, query: klient.query });
+
+  const snimek = await nactiKyblikSkolnichNovinekZDb('1', new Date('2026-11-01T10:00:00.000Z'));
+  const vysledek = sestavNovinkySkolyZKybliku(JSON.parse(JSON.stringify(snimek)), '600001111', new Date('2026-11-01T10:00:00.000Z'));
+  assert.deepEqual(vysledek.polozky.map((p) => p.id), ['00000000-0000-4000-8000-000000000001']);
+  assert.equal(cteniPrepinacu, 3, 'plnění se po změně přepínačů zopakovalo jednou');
+});
+
+test('plnění kyblíku se při stále se měnících přepínačích zastaví po MAX_POKUSU_PLNENI_KYBLIKU', async () => {
+  process.env.DATABASE_URL = 'postgres://test';
+  let cteni = 0;
+  const klient = {
+    async query(sql) {
+      if (/from skola_prepinac/.test(sql)) {
+        cteni++;
+        return { rows: [{ klic: `trida:x${cteni}`, hodnota: false }], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 0 };
+    },
+    release() {},
+  };
+  nastavPoolProTesty({ connect: async () => klient, query: klient.query });
+  await nactiKyblikSkolnichNovinekZDb('1');
+  assert.equal(cteni, 1 + MAX_POKUSU_PLNENI_KYBLIKU);
 });
