@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { dotazZAdresy } from '@/lib/hledani-z-adresy';
 import Link from 'next/link';
 import type { PolozkaHledani } from '@/types/school';
+import { rozbalPolozkyHledani } from '@/lib/hledani-kompakt';
 import { MESTA } from '@/lib/mesta.mjs';
 
 interface SchoolSearchProps {
@@ -74,7 +75,8 @@ let polozkyHledaniPromise: Promise<PolozkaHledani[]> | null = null;
 function nactiPolozkyHledani(): Promise<PolozkaHledani[]> {
   if (!polozkyHledaniPromise) {
     polozkyHledaniPromise = fetch('/api/hledani')
-      .then(r => (r.ok ? (r.json() as Promise<PolozkaHledani[]>) : Promise.reject(new Error(String(r.status)))))
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then(rozbalPolozkyHledani)
       .catch(() => {
         polozkyHledaniPromise = null;
         return Promise.reject(new Error('hledani'));

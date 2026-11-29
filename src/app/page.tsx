@@ -293,6 +293,7 @@ export default async function HomePage() {
               <Link
                 key={kraj.kod}
                 href={`/regiony/${kraj.slug}`}
+                prefetch={false}
                 className="p-4 bg-white text-center no-underline transition-colors hover:opacity-80"
                 style={{ borderRadius: '4px', border: '1px solid #e0e6ed' }}
               >

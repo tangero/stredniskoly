@@ -31,29 +31,25 @@ export default async function SchoolsPage() {
   const totalKapacita2026 = Object.values(analysis).reduce((sum, s) => sum + (s.kapacita_2026 || 0), 0);
   const schoolsWith2026 = Object.values(analysis).filter(s => (s.prihlasky_2026 || 0) > 0).length;
 
-  // Připravit data pro client komponentu
-  const schoolEntries = schools.map(s => {
+  // Připravit data pro client komponentu (jen záznamy s 2026 daty a jen čtená pole)
+  const schoolEntries = schools.flatMap(s => {
     const sa = analysis[s.id];
+    const prihlasky_2026 = sa?.prihlasky_2026 || 0;
+    const kapacita_2026 = sa?.kapacita_2026 || 0;
+    if (prihlasky_2026 <= 0 || kapacita_2026 <= 0) return [];
     const slug = `${s.id.split('_')[0]}-${createSlug(s.nazev, s.obor)}`;
-    return {
+    return [{
       id: s.id,
       nazev: s.nazev,
       obor: s.obor,
       obec: s.obec,
-      kraj: s.kraj,
-      kraj_kod: s.kraj_kod,
       typ: s.typ,
       delka_studia: s.delka_studia,
       slug,
-      min_body: s.min_body,
-      prihlasky: s.prihlasky,
-      kapacita: s.kapacita,
-      index_poptavky: s.index_poptavky,
-      obtiznost: s.obtiznost,
-      prihlasky_2026: sa?.prihlasky_2026 || 0,
-      kapacita_2026: sa?.kapacita_2026 || 0,
+      prihlasky_2026,
+      kapacita_2026,
       index_poptavky_2026: sa?.index_poptavky_2026 || 0,
-    };
+    }];
   });
 
   return (
