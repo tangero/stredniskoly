@@ -72,7 +72,7 @@ export function MapaKraju({ pocty, vybrany, najety, onVyber, onNajeti }: Props) 
 
   // Praha se kreslí nakonec: leží uvnitř Středočeského a jeho plocha by
   // jinak její obrys i zásahový kruh překryla.
-  const poradi = [...KRAJE].sort((a, b) => Number(a.kod === PRAHA) - Number(b.kod === PRAHA));
+  const poradi = KRAJE.toSorted((a, b) => Number(a.kod === PRAHA) - Number(b.kod === PRAHA));
 
   return (
     <svg

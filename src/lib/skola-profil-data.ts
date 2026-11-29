@@ -196,7 +196,7 @@ async function skupinySkol(rok: string) {
   }
   const medianUmisteni = new Map<string, number>();
   umisteni.forEach((v, k) => {
-    const s = [...v].sort((a, b) => a - b);
+    const s = v.toSorted((a, b) => a - b);
     medianUmisteni.set(k, s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2);
   });
   skupinyCache = { rok, skupinyPodleSkoly, medianUmisteni };
@@ -379,7 +379,7 @@ export async function getProfilSkoly(
   }
 
   // ---------------------------------------------------------------- inspekce
-  const posledni = [...extrakce].sort((x, y) => (y.date ?? '').localeCompare(x.date ?? ''))[0] as InspectionExtraction | undefined;
+  const posledni = extrakce.toSorted((x, y) => (y.date ?? '').localeCompare(x.date ?? ''))[0] as InspectionExtraction | undefined;
   const podpora = posledni?.hard_facts?.support_services;
 
   // ---------------------------------------------------------------- poloha a okolí

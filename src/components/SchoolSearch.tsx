@@ -275,7 +275,7 @@ function SchoolSearchPole({ kraje, dotaz }: SchoolSearchProps & { dotaz: string 
   };
 
   return (
-    <div className="relative w-full max-w-2xl mx-auto">
+    <search className="relative block w-full max-w-2xl mx-auto">
       <div className="relative">
         <input
           ref={inputRef}
@@ -493,6 +493,6 @@ function SchoolSearchPole({ kraje, dotaz }: SchoolSearchProps & { dotaz: string 
           )}
         </div>
       )}
-    </div>
+    </search>
   );
 }

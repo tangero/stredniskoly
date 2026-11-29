@@ -241,7 +241,7 @@ export function PortalKriteriaForm({ redizo, roky, nabidky, ulozena, podklady, p
       {zaznamy.length > 0 && <nav aria-label="Uložené kombinace" className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
         <p className="font-semibold">Uložené kombinace ({zaznamy.length})</p>
         <ul className="mt-2 space-y-1">
-          {[...zaznamy].sort((a, b) => b.rok - a.rok || popisZaznamu(a).localeCompare(popisZaznamu(b), 'cs')).map((z) => {
+          {zaznamy.toSorted((a, b) => b.rok - a.rok || popisZaznamu(a).localeCompare(popisZaznamu(b), 'cs')).map((z) => {
             const aktualni = z.rok === rok && z.obor_klic === oborKlic && z.kolo === koloHodnota;
             const vNabidce = (nabidky[z.rok] ?? []).some((o) => o.klic === z.obor_klic);
             return <li key={z.id}>

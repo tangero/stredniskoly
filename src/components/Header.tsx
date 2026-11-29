@@ -194,6 +194,7 @@ export function Header() {
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       handleSearch();
     } else if (e.key === 'Escape') {
       setIsSearchOpen(false);
@@ -293,7 +294,7 @@ export function Header() {
       </nav>
 
       {/* Search bar */}
-      <div style={{ backgroundColor: '#003688' }} className="py-3.5">
+      <search style={{ backgroundColor: '#003688' }} className="block py-3.5">
         <div className="max-w-3xl mx-auto px-4 relative">
           <div className="flex w-full">
             <input
@@ -446,7 +447,7 @@ export function Header() {
             </div>
           )}
         </div>
-      </div>
+      </search>
     </>
   );
 }

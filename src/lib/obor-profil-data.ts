@@ -319,7 +319,7 @@ export async function getProfilOboru(programId: string, zamereni: string | undef
 
   const kontext = await kontextNaStranku(kontextVysledek, nazvy);
 
-  const posledni = [...extrakce].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))[0];
+  const posledni = extrakce.toSorted((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))[0];
   const podpora = posledni?.hard_facts?.support_services;
 
   // Popisky ostatních oborů školy ve skupině. Název oboru je v katalogu pod klíčem bez

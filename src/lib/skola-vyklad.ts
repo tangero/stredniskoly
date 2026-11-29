@@ -282,7 +282,7 @@ export function shrnutiMaturity(
   smo16: string,
   pocet = 4,
 ): ShrnutiMaturity {
-  const roky = [...rokyZdroje].sort((a, b) => a - b).slice(-pocet).map(rok => {
+  const roky = rokyZdroje.toSorted((a, b) => a - b).slice(-pocet).map(rok => {
     const zaznam = skola[String(rok)]?.[smo16] ?? null;
     return { rok, zaznam, stav: zaznam?.cj?.groupComparison?.state ?? null };
   });

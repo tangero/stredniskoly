@@ -160,7 +160,7 @@ export function hlaseniPodlePuvodu(hlaseni: Hlaseni[]) {
 
 export function median(cisla: number[]): number | null {
   if (!cisla.length) return null;
-  const s = [...cisla].sort((a, b) => a - b);
+  const s = cisla.toSorted((a, b) => a - b);
   const m = Math.floor(s.length / 2);
   return zaokrouhli(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2);
 }

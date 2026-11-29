@@ -87,7 +87,7 @@ export default function RootLayout({
         <MatomoPrechody />
         <Script
           id="matomo-analytics"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             // Měří se jen produkční doména: náhledy a kopie na vercel.app by míchaly cizí
             // návštěvy do řady webu (SEO audit 20. 9. 2026, oddíl 6). Bez `_paq` nic dalšího neměří.
@@ -126,7 +126,8 @@ export default function RootLayout({
           id="clicky-analytics"
           src="https://static.getclicky.com/js"
           data-id="101500959"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
+          {...({ fetchPriority: 'low' } as Record<string, string>)}
         />
       </body>
     </html>
