@@ -1,6 +1,6 @@
 # Slovník ukazatelů
 
-Verze 1.67 · 13. 11. 2026 · **Závazný soupis. Nový ukazatel se nezavádí bez zápisu sem.**
+Verze 1.68 · 28. 11. 2026 · **Závazný soupis. Nový ukazatel se nezavádí bez zápisu sem.**
 
 Každý ukazatel má jeden název, jednu definici a jeden způsob výpočtu. Když se veličina objeví na webu, v datech, v API nebo v dokumentaci, používá se jméno z tohoto soupisu. Když se způsob výpočtu změní, změní se tady a zároveň se přepíše verze.
 
@@ -14,6 +14,8 @@ Pravidlo pro celý projekt: **údaj bez doloženého výpočtu se nezobrazuje.**
 Počet míst, které škola pro obor v daném kole vypsala. Zdroj: CERMAT, sloupec `KAPACITA`. Pole `kapacita`.
 
 **Platnost pro nabídky bez jednotné zkoušky** (issue #244, etapa 3a, návrh oddíl 10.1): beze změny názvu, vzorce i jednotky platí i pro učební obory a ostatní nabídky bez zkoušky *Kapacita míst*, *Přihlášky celkem*, *Přihlášky podle priority*, *První priority*, *Podíl prvních voleb*, *Přihlášky na místo*, *Tlak prvních voleb*, *Přijatí*, *Nepřijatí kvůli kapacitě*, *Nepřijatí pro nesplnění podmínek*, *Přijati na vyšší prioritu*, *Vzdali se přijetí*, *Soutěžící o obor*, *Podíl přijatých ze soutěžících* a *Obtížnost přijetí slovy* (s přísnějším pravidlem zobrazení u ní). Počítá je `scripts/build-obory-bez-jpz.py` stejnými vzorci jako souhrny 1. kola. Ukazatele postavené na bodech jednotné zkoušky (oddíl 10.2 návrhu) u nich nejsou. Pořadí v kraji podle zájmu u nich není. *Kohortu podle pozice na přihlášce* mají od etapy 6 (12. 10. 2026) učební obory H a umělecké obory M a L, viz u ukazatele; C, E, J a P ji nemají.
+
+**Platnost pro nedenní nabídky** (projekt #593, etapa E1, [návrh](navrh-nedenni-formy-2027.md), oddíly 4 a 5.5): beze změny názvu, vzorce i jednotky platí i pro dálkovou, kombinovanou, distanční a večerní formu studia *Kapacita míst*, *Přihlášky celkem*, *Přijatí*, *Kapacita 2. kola*, *Přihlášky ve 2. kole* a *Přijatí ve 2. kole*, a to za jednu nabídku (pole `nedenni` v `src/data/obory-bez-jpz-2026.json`, generátor `scripts/build-obory-bez-jpz.py`). Jiné ukazatele se u nedenních nabídek nepočítají ani nezobrazují: body a percentily jednotné zkoušky, poměry (přihlášky na místo, podíly), obtížnost, pásma ani kohorta. **Neříká**, jak těžké je se na nedenní formu dostat, a nesrovnává se s denní formou téhož oboru: hlásí se jiná skupina uchazečů, často dospělí. Počty se nesčítají s denní formou ani do *Míst podle druhu studia*.
 
 ### Zbylá místa po 1. kole
 `kapacita míst − přijatí` za nabídku a ročník. Pole `zbyla_mista` v `src/data/obory-bez-jpz-2026.json` (generátor `scripts/build-obory-bez-jpz.py`). Zdroj: CERMAT, sloupce `KAPACITA` a `PŘIJATÍ` souhrnů 1. kola. Jednotka: místa. Zavedeno s etapou 3a fáze 2 oborů bez jednotné zkoušky (issue #244, [návrh](navrh-obory-bez-jpz-2027.md), oddíl 14) a je **prvním údajem stránky učebního oboru** („Po 1. kole 2026 zbylo 5 míst ze 14“) a řádku oboru na stránce školy („Zbylá místa po 1. kole: 5 ze 14“).
@@ -883,6 +885,7 @@ Například „Vyvážený obor“. Způsob zařazení není dohledaný. Platí 
 
 | Verze | Změna |
 |---|---|
+| 1.68 | *Kapacita míst*, *Přihlášky celkem*, *Přijatí* a ukazatele 2. kola platí i pro nedenní nabídky za jednu nabídku; jiné ukazatele se u nich nepočítají (28. 11. 2026, projekt #593, E1). Definice a výpočet beze změny, mění se jen rozsah platnosti. |
 | 1.67 | Nový ukazatel **Stav maturity po podzimním období** (soubor CERMAT `jap`, sada `cermat-maturita-podzim`, klíč `stav_po_podzimu` v `public/maturita_skoly.json`), na stránce školy odděleně od jara (13. 11. 2026, issue #584, rozhodnutí vlastníka vyčlenit K5 z #370). Jarní ukazatele beze změny. |
 | 1.66 | Nový ukazatel **Body talentové zkoušky konzervatoře** (13. 11. 2026, issue #504, etapy 2 a 3): opsané maximum a minimum bodů částí talentové zkoušky z kritérií konzervatoří, zkontrolované proti dokumentu školy. |
 | 1.65 | *Kapacita 2. kola* a *Nevypsané 2. kolo u nenaplněného oboru*: počty přepočteny po rozšíření párování nabídek mezi koly o druhý průchod bez zaměření (17. 10. 2026, issue #282, `docs/druhe-kolo.md`, oddíl 7). Definice a výpočet ukazatelů beze změny; mění se jen to, které nabídky 1. a 2. kola se považují za tutéž: 46 místo 47 %, 618 místo 768 nabídek (37 místo 47 %). |

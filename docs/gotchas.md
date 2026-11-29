@@ -135,6 +135,17 @@ odběratel + zpráva drží „nejvýš jeden za den“). Co z toho plyne:
   hlídajících najednou; strop měsíce drží `rezervujKvotu`, nad strop souhrn odejde až další den a bude platit
   jen ten.
 
+## Žádost o potvrzení: sloupce `ucel` a `skoly` se čtou přes `to_jsonb` (#523, E6)
+
+Migrace `012-zadost-hlidani.sql` přidává do `zadost_o_potvrzeni` sloupce `ucel` a `skoly`. Čtení žádosti
+(`najdiAktivniZadost`, `potvrd`, `najdiServisniPolozky`) je bere přes `to_jsonb(z) ->> 'ucel'`, takže potvrzení
+termínů funguje i v databázi, kde migrace ještě neběžela. Zápis s těmito sloupci dělá jen `prihlasHlidani`, a to
+jen při `HLIDANI_ZAPNUTO=1`. Proměnnou proto zapni až po migraci 012, jinak přihlášení k hlídání skončí chybou 500.
+
+Stránka `/simulator` je statická: zda nabídne výběr škol k hlídání (E6b), se rozhodne při sestavení podle
+`HLIDANI_ZAPNUTO`. Po zapnutí nebo vypnutí proměnné je proto potřeba nové nasazení, jinak simulátor ukazuje
+stav z posledního sestavení.
+
 ## Veletrhy: SQL zápis nezneplatní cache webu
 
 Akce veletrhů se čtou přes cache s tagem `veletrhy` bez časové platnosti (`src/lib/veletrhy-zdroj.ts`). Zápis do
@@ -156,3 +167,17 @@ vedle jarní řady, ale v registru je to samostatná sada `cermat-maturita-podzi
 ze stávajícího výstupu (`--zaklad`), zpracování `jap` jarní řadu nemění (pojistka v lince). Dokud sada není přepnutá,
 klíč v souboru chybí a `kontrola_obdobi` proto vrací `None`, které se shoduje s obdobím `null` v registru
 (`hodnota` v `scripts/stav-datovych-sad.py`). Web stav po podzimu ukáže jen pro týž rok jako nejnovější jaro.
+
+## Hlídač PR: sloučení main se změnou workflow pushne jen člověk
+
+Kolo konfliktu ze smyčky oprav (#306) pushuje tokenem App, který nemá oprávnění `workflows`. Push, jehož nové
+commity mění `.github/workflows/`, GitHub takovému tokenu odmítá, a to podle všeho i u commitů z `main` přinesených
+sloučením (v tomto repozitáři zatím neověřeno). Kontrola `kontrola-konflikt` proto takové sloučení preventivně nepushne a napíše důvod do PR; konflikt pak sloučí člověk nebo rutina
+Claude Code (krok 4a). Totéž platí pro konflikt v cestách H2: smyčka v nich bere jen stav `main`.
+
+## CERMAT: data.cermat.cz přesměrovává na data.cermat.gov.cz
+
+Adresy souborů v registru (`data.cermat.cz/files/…`) vracejí od nejpozději 26. 11. 2026 odpověď 301 na stejnou cestu
+na `data.cermat.gov.cz`. `curl` bez `-L` uloží místo souboru 169bajtovou stránku přesměrování a skript pak spadne
+na neplatném XLSX; `urllib` (detekce `stav-datovych-sad.py zjisti`) přesměrování následuje sám. Otisky souborů
+na nové adrese se shodují s registrem (#593).

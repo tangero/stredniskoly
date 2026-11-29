@@ -134,7 +134,37 @@ Workflow běží i při úpravě těla issue a při přiřazení. Úkoly jsou se
 - **Hoří:** `čeká-na:Patrick is:open updated:<@today-3d`;
 - **Měření:** `parent-issue:tangero/stredniskoly#331` a připomínky (`label:pripominka`), řazení podle Termínu.
 
-Vyhodnocení pilotu je po dvou týdnech v #561; ostatní repozitáře se připojí až po něm.
+Vyhodnocení pilotu je v #561 (15. 11. 2026); vlastník 18. 11. rozhodl pokračovat šablonou pro další repozitáře.
+
+**Šablona pro další repozitáře** (`docs/sablony/tabule-repozitar/`, #561, E3). Jednoduché workflow bez logiky štítků
+brány, které do stejné tabule přidá issues dalšího repozitáře. Karty ostatních repozitářů nemění, stejně jako
+`scripts/tabule/` tady mění jen karty tohoto repozitáře.
+
+| co | podle čeho |
+|---|---|
+| přidání na tabuli | otevřené issue, které na tabuli chybí (zavřená se nepřidávají) |
+| stav **Nové** / **V práci** / **Hotovo** | zavřené issue je Hotovo; otevřené s otevřeným PR, který má v popisu `Closes #N`, `Fixes #N` nebo `Souvisí s #N`, je V práci; jinak Nové |
+| **Pro lidi** | řádek `Pro lidi: …` v těle issue (nebo oddíl „### Pro lidi“), jinak název issue |
+| **Čeká na** | přiřazení: kolega (účty v proměnné repozitáře `TABULE_KOLEGOVE`) má přednost, pak vlastník repozitáře (Patrick), jiný přiřazený účet (agent, bot) je AI; zavřené nikdo; otevřené bez přiřazení prázdné |
+
+Workflow běží při založení, úpravě, zavření a přiřazení issue, při otevření, úpravě a zavření PR, denně ve 4:17 UTC
+a ručně (Actions → Tabule → Run workflow, volba „Jen vypsat změny“). Kód z PR nespouští (`pull_request_target`,
+checkout jen složky `.github/tabule` z výchozí větve), oprávnění má jen na čtení; do tabule zapisuje tokenem
+`PROJECT_TOKEN`. Stavy a pole hledá podle názvu a nezakládá je; co chybí, ohlásí varováním v běhu.
+
+Nasazení do repozitáře (sezení nad daným repozitářem podle jeho pravidel, postup se odškrtává v `## Etapy` v #561;
+neveřejné repozitáře se tam uvádějí jen jako „neveřejný repozitář 1 až 3“):
+
+1. Zkopírovat `tabule.yml` do `.github/workflows/tabule.yml` a `tabule.mjs` do `.github/tabule/tabule.mjs`.
+2. Vlastník vloží do repozitáře secret `PROJECT_TOKEN` (klasický token se scopes `project` a `repo`; `repo` kvůli
+   neveřejným repozitářům, `public_repo` jim nestačí).
+3. Vlastník jednou přidá v nastavení tabule do pole Status volby **Nové** a **V práci** (Hotovo už existuje; API
+   volby stavu měnit neumí). Pole „Pro lidi“ a „Čeká na“ založil skript tohoto repozitáře, šablona je jen používá.
+4. Nepovinné proměnné repozitáře: `TABULE_KOLEGOVE` (účty kolegů oddělené čárkou), `TABULE_CISLO_PROJEKTU`
+   (výchozí 1).
+5. Ověření: ruční běh „Jen vypsat změny“, pak ostrý běh. Nové issue se má objevit ve stavu Nové, zavřené
+   v Hotovo (kritérium K4 v #561); výpis běhu se zapíše do #561.
+
 
 **Oponentura** (`.github/workflows/oponentura.yml`, skill `.claude/skills/oponentura`, #358): slouží při rozjezdu
 nového projektu, rutinně se nespouští. Vlastník nebo asistent zadání popíše problém formulářem **Problém pro nový
@@ -178,7 +208,9 @@ a oponentury, hlášení od veřejnosti bez rozhodnutí (#461) a PR, které stoj
 posledního pushe nebo komentáře uplynul přes den a PR nečeká na souhlas ani nemá `schvaleno`, `stop` nebo `potrebuje-cloveka`;
 u položky je důvod: konflikt s `main`, červené testy (názvy kontrol), jinak výsledek brány (například lhůta L). V oddílu „Co udělat“ pokyn ke každé skupině, která má ve zprávě zobrazenou položku, pod zprávou
 tlačítka na PR nebo issue. Spouští ji Plánovač; ručně v Actions (Čeká na tebe, Run workflow).
-Od #562 je ranní zpráva řazená podle stáří: nahoře „Čeká přes 3 dny“ od nejstarší s počtem dní, pak „Nové od minulé
+Od #561 stojí na začátku zprávy oddíl „Ke schválení“ se všemi PR, kterým chybí jedině souhlas (od nejstaršího, jejich
+tlačítka jdou první); večerní souhrn v něm ukáže jen PR, které do skupiny přibyly od ranní zprávy.
+Od #562 je ranní zpráva řazená podle stáří: pod ním „Čeká přes 3 dny“ od nejstarší s počtem dní, pak „Nové od minulé
 zprávy“, zbytek jen počty po skupinách s odkazem na seznam issues. Stáří je doba od přidání štítku otázky, návrhu nebo
 oponentury, u ostatních od založení; u PR od první kontroly brány, která chtěla jen souhlas (když se ten čas nezjistí,
 od otevření PR). „Nové od minulé zprávy“ se řídí časem vstupu do skupiny, ne stářím: u připomínky je to pozdější z přidání
@@ -198,10 +230,20 @@ na začátku každého běhu přepíše komentář se značkou `tep-rutiny` v is
 neumí (403). Kontrola (Plánovač každou hodinu) počítá ticho od poslední úpravy komentáře: po 12 hodinách přijde
 zpráva do Telegramu, pak jednou denně, dokud tep nepřijde. Kdy naposledy hlásila, si pamatuje ve vlastním komentáři.
 
+**Hlídač PR** (`.github/workflows/hlidac-pr.yml`, `scripts/provoz/hlidac-pr.mjs`, #306, varianta A z 18. 11. 2026):
+jednou za hodinu projde otevřené PR vlastníka a asistenta zadání. U PR s konfliktem s `main` nebo s červenými testy
+(joby workflow Testy kromě nasazení na Vercel, až všechny doběhnou) napíše tokenem App jeden komentář `@claude` se
+značkou `<!-- hlidac-pr:sha=…;duvod=konflikt|testy -->`; za hlavu PR a důvod jen jednou, nejvýš 3 komentáře za běh.
+PR se `schvaleno`, `stop` nebo `potrebuje-cloveka` nechá být. Komentář spustí Opravu z review: u testů Claude opraví
+příčinu, u konfliktu job Oprava sloučí `main` do větve, Claude vyřeší jen konflikty a job Zápis pushne slučovací
+commit, jen když je jeho první rodič hlava PR, druhý commit z `main`, v cestách H2 převzal stav `main` a nepřináší
+změny workflow. Jinak nic nepushne a PR dál ukazuje Čeká na tebe ve skupině „PR stojí přes den“. Kola hlídače se
+počítají do stropu kol oprav a stagnace se jich netýká.
+
 **Plánovač** (`.github/workflows/planovac.yml`, `scripts/provoz/planovac.mjs`, #461): GitHub spouští plánované běhy
 tohoto repozitáře jen 4 až 5krát denně (měřeno 5. až 9. 10. 2026: hlídání dostupnosti místo 288 běhů 5). Workflow
 Plánovač proto každých 5 minut spouští cron-job.org a Plánovač spustí, co je na řadě podle doby od posledního běhu:
-Dostupnost (5 min), Datová linka ve kroku schválení (15 min), Brána, Triáž, Tep rutiny (hodina) a Čeká na tebe
+Dostupnost (5 min), Datová linka ve kroku schválení (15 min), Brána, Triáž, Tep rutiny, Hlídač PR (hodina) a Čeká na tebe
 (denně 6:52 UTC a souhrn v 18:30 UTC). Plány GitHubu u workflow zůstávají jako záloha (kromě Čeká na tebe, ta by přišla dvakrát).
 
 Nastavení cron-job.org (vlastník, jednou, asi 10 minut):
@@ -271,6 +313,7 @@ a jen s právy, která job potřebuje:
 | CSI Weekly Refresh, Záloha veletrhů | PR s obnovou dat | contents, pull-requests zápis |
 | Datová linka | PR z předání schválených dat (jen `gh pr create`, větev pushuje `GITHUB_TOKEN`, #440) | pull-requests zápis, contents čtení |
 | Oprava z review (`oprava-z-review.yml`, job Zápis, #410) | push opravy do větve PR, aby testy u PR běžely bez schvalování spuštění | contents zápis |
+| Hlídač PR (`hlidac-pr.yml`, #306) | komentář `@claude` se značkou hlídače u konfliktu nebo červených testů (komentář od App spustí smyčku oprav) | issues, pull-requests zápis; contents čtení |
 | Review (`review.yml`, job Zápis, #455) | komentář s automatickým review a žádost `@claude` o opravu (komentář od App spustí bránu i smyčku oprav) | issues, pull-requests zápis; contents čtení |
 | Týdenní přehled | jen ověření, že se App přihlásí | metadata čtení |
 
@@ -387,8 +430,10 @@ AI neptala potřetí. `scripts/prehled/otazky-pravidla.mjs` (testy `tests/otazky
 - `--seznam` vypíše skupiny jako JSON, `--navrh` podklad do týdenní dávky H2 (#560): u každé skupiny odkazy na
   otázky, úryvky otázky a odpovědi bez e-mailů a telefonů a místo pro znění pravidla, které napíše AI.
 
-Nic se nezapisuje a pravidlo neplatí bez souhlasu vlastníka s dávkou. Týdenní spuštění v rutině a zápis do dávky
-přibudou, až bude dávka H2 (#560, PR #563) na `main`; do té doby se skript spouští na požádání.
+Nic se nezapisuje a pravidlo neplatí bez souhlasu vlastníka s dávkou. Rutina skript spouští jednou týdně ve
+čtvrtek, než požádá o souhlas s dávkou H2 (skill `trideni-issues`, bod 13): ke každé skupině napíše znění pravidla
+a vloží ho do dávky `rizeni/davka-RRRR-TT` s odkazy na otázky a s novou kontrolní situací. Bez skupiny se nic
+nezapisuje; skupinu, kterou vlastník v dávce odmítl, rutina znovu nenavrhuje.
 
 ## 6. Otevřené
 
