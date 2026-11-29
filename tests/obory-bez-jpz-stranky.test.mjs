@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { prerenderToNodeStream } from 'react-dom/static';
 import { text } from './_zavadec.mjs';
 import { getAllSchoolsForSearch, getSimulatorBezJpz, getNabidkyBezJpzVeMeste, getPolozkyHledani, getProgramsByRedizo, getProgramyBezJpz, getSchoolOverview, getSchoolPageType, getSchoolsByRedizo, getSchoolsData, skolaMimoKatalog } from '../src/lib/data.ts';
 import { getCityStats } from '../src/lib/cityData.ts';
@@ -26,6 +27,7 @@ import { buildSitemapPaths } from '../scripts/generate-sitemap.mjs';
 import { getProfilUcebnihoOboru } from '../src/lib/ucebni-obor-profil-data.ts';
 import { ProfilUcebnihoOboru } from '../src/components/obor/ProfilUcebnihoOboru.tsx';
 import { getProfilSkoly } from '../src/lib/skola-profil-data.ts';
+import { ProfilSkoly } from '../src/components/skola/ProfilSkoly.tsx';
 import { ZARAZENI_POPISEK } from '../src/lib/obor-profil.ts';
 import nextConfig from '../next.config.ts';
 // Pod tsx přijde konfigurace jako jmenný prostor modulu, pod node --experimental-strip-types přímo.
@@ -437,7 +439,7 @@ test('stránka školy nese nedenní nástavby školy (#425): Strážnice má dá
 });
 
 test('stránka školy nese nedenní nabídky školy (#593, E2): všechny z dat, jen povolené ukazatele, formy slovy', async () => {
-  for (const redizo of ['600004856', ...new Set(DATA.nedenni.map(n => n.redizo).filter(r => VE_KATALOGU.has(r)).slice(0, 5))]) {
+  for (const redizo of ['600004856', ...[...new Set(DATA.nedenni.map(n => n.redizo))].filter(r => VE_KATALOGU.has(r) && r !== '600004856').slice(0, 5)]) {
     const { skola, jpz, bez } = await programySkoly(redizo);
     const profil = await getProfilSkoly(redizo, skola.nazev, jpz, new Set(jpz.map(p => p.id)), bez);
     const zDat = DATA.nedenni.filter(n => n.redizo === redizo);
@@ -464,6 +466,20 @@ test('stránka školy nese u nedenní nabídky příznak zkráceného studia (#5
   const elektrikar = profil.nedenniNabidky.find(n => n.obor === 'Elektrikář - silnoproud');
   assert.ok(elektrikar, 'nabídka Elektrikář - silnoproud chybí');
   assert.equal(elektrikar.zkracene, true);
+  // Vykreslený řádek: místo délky oboru (4 roky) stojí „zkrácené studium“.
+  // ProfilSkoly má líně načítané části, synchronní renderToStaticMarkup by je nedokončil.
+  const { prelude } = await prerenderToNodeStream(React.createElement(ProfilSkoly, {
+    data: profil,
+    skola: { nazev: skola.nazev, adresa: '', obec: '', okres: '', kraj: '', zrizovatel: '' },
+    odkazy: { prehled: '/skola/x', kraj: '/regiony/x', inspekce: null },
+  }));
+  let surove = '';
+  for await (const kus of prelude) surove += kus;
+  const html = text(surove);
+  const oddil = html.slice(html.indexOf('Studium při práci a pro dospělé'));
+  const radek = oddil.slice(oddil.indexOf('Elektrikář - silnoproud'), oddil.indexOf('Elektrikář - silnoproud') + 200);
+  assert.match(radek, /zkrácené studium/);
+  assert.doesNotMatch(radek, /4 roky/);
   const zDat = DATA.nedenni.filter(n => n.redizo === '600005381');
   assert.equal(profil.nedenniNabidky.filter(n => n.zkracene).length, zDat.filter(n => n.zkracene).length);
   const nezkracena = DATA.nedenni.find(n => !n.zkracene && VE_KATALOGU.has(n.redizo));

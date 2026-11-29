@@ -114,6 +114,8 @@ const FORMY_NASTAVEB: Record<string, string> = { dal: 'dálková', komb: 'kombin
 
 /** Pořadí forem v oddílu „Studium při práci a pro dospělé“. */
 const PORADI_FOREM = ['dálková', 'kombinovaná', 'distanční', 'večerní'];
+/** Neznámá forma (nový kód v datech) jde na konec, ne před dálkovou. */
+const poradiFormy = (forma: string) => { const i = PORADI_FOREM.indexOf(forma); return i < 0 ? PORADI_FOREM.length : i; };
 
 export interface ProfilSkolyData {
   redizo: string;
@@ -479,7 +481,7 @@ export async function getProfilSkoly(
         kapacita: x.kapacita, prihlasky: x.prihlasky, prijati: x.prijati, kapacita2: x.kolo_2?.kapacita ?? null,
       }))
       .sort((a, b) => a.obor.localeCompare(b.obor, 'cs') || a.zamereni.localeCompare(b.zamereni, 'cs')
-        || PORADI_FOREM.indexOf(a.forma) - PORADI_FOREM.indexOf(b.forma) || (a.delka ?? 0) - (b.delka ?? 0)),
+        || poradiFormy(a.forma) - poradiFormy(b.forma) || (a.delka ?? 0) - (b.delka ?? 0)),
     inspis,
     portal,
     web,

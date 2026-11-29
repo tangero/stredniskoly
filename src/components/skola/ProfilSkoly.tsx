@@ -419,7 +419,7 @@ export function ProfilSkoly({ data, skola, odkazy }: ProfilSkolyProps) {
         {(data.nedenniNabidky.length > 0 || data.nedenniNastavby.length > 0) && (
           <div id="studium-pri-praci" className="space-y-2 rounded-2xl border border-slate-200 bg-white p-5">
             <h3 className="text-[18px] font-bold text-[#16325c]">Studium při práci a pro dospělé</h3>
-            <p className="text-[15px] text-slate-600">Obory, které škola nabízí i jinak než denně, třeba při zaměstnání: v dálkové formě, tedy samostudiem s pravidelnými konzultacemi ve škole, nebo v kombinované, distanční či večerní formě. V přehledu oborů výše je nehledejte. Počty jsou z 1. kola {rok} a nesrovnávejte je s denním studiem: hlásí se jiní uchazeči, často dospělí.</p>
+            <p className="text-[15px] text-slate-600">Obory, které škola nabízí i jinak než denně, třeba při zaměstnání: v dálkové formě, tedy samostudiem s pravidelnými konzultacemi ve škole, nebo v kombinované, distanční či večerní formě. V přehledu oborů výše je nehledejte. Počty přihlášek a přijatých jsou z 1. kola {rok} a nesrovnávejte je s denním studiem: hlásí se jiní uchazeči, často dospělí.</p>
             {data.nedenniNabidky.length > 0 && (
               <>
                 <ul className="divide-y divide-slate-100">
@@ -435,7 +435,7 @@ export function ProfilSkoly({ data, skola, odkazy }: ProfilSkolyProps) {
                           n.prihlasky !== null ? `${cislo(n.prihlasky)} ${sklon(n.prihlasky, 'přihláška', 'přihlášky', 'přihlášek')}` : null,
                           n.prijati !== null ? `přijato ${cislo(n.prijati)}` : null,
                         ].filter(Boolean).join(', ')}{n.kapacita !== null || n.prihlasky !== null || n.prijati !== null ? ` v 1. kole ${rok}` : ''}
-                        {n.kapacita2 !== null ? ` · 2. kolo: ${pocetMist(n.kapacita2, cislo)}` : ''}
+                        {n.kapacita2 !== null ? ` · 2. kolo ${rok}: ${pocetMist(n.kapacita2, cislo)}` : ''}
                       </p>
                     </li>
                   ))}
@@ -525,7 +525,7 @@ export function ProfilSkoly({ data, skola, odkazy }: ProfilSkolyProps) {
             )}
           </Dukaz>
         )}
-        <Zdroj>Nabídka oborů pro další přijímací řízení se zveřejňuje až po uzávěrce škol; údaje o oborech jsou z 1. kola {rok}, CERMAT{data.platnostDat ? `, stav k ${formatDatumCz(data.platnostDat)}` : ''}, a týkají se denní formy studia{data.nedenniNabidky.length > 0 || data.nedenniNastavby.length > 0 ? '; obory v jiné než denní formě jsou vypsané zvlášť v oddílu Studium při práci a pro dospělé' : ''}.</Zdroj>
+        <Zdroj>Nabídka oborů pro další přijímací řízení se zveřejňuje až po uzávěrce škol; údaje o oborech jsou z 1. kola {rok}, CERMAT{data.platnostDat ? `, stav k ${formatDatumCz(data.platnostDat)}` : ''}, a týkají se denní formy studia{data.nedenniNabidky.length > 0 || data.nedenniNastavby.length > 0 ? '; obory v jiné než denní formě jsou vypsané zvlášť v oddílu Studium při práci a pro dospělé' : `; obory v jiné než denní formě pro 1. kolo ${rok} u této školy v datech nemáme`}.</Zdroj>
       </Oddil>
 
       {/* 2 · Jak si škola vede */}
