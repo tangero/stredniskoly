@@ -473,3 +473,11 @@ test('stránka školy nese u nedenní nabídky příznak zkráceného studia (#5
     assert.ok(pr.nedenniNabidky.some(n => n.zkracene === false));
   }
 });
+
+test('návrh nedenních forem uvádí počet škol, které pole nedenni skutečně pokrývá', () => {
+  // Číslo 137 z E1 počítalo i školy jen s nástavbami (#425); pole nedenni je nevede (#593, poznámka k E2).
+  const data = JSON.parse(fs.readFileSync('src/data/obory-bez-jpz-2026.json', 'utf8'));
+  const skol = new Set(data.nedenni.map((n) => n.redizo)).size;
+  const navrh = fs.readFileSync('docs/navrh-nedenni-formy-2027.md', 'utf8');
+  assert.ok(navrh.includes(`patří **${skol} školám**`), `návrh má uvádět ${skol} škol s vydanými nedenními nabídkami`);
+});

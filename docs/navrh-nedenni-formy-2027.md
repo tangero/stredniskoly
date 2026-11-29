@@ -169,7 +169,7 @@ Navrhované etapy varianty A:
 
 | Verze | Změna |
 |---|---|
-| 1.2 | Stav E2: oddíl „Studium při práci a pro dospělé“ na stránce školy (oddíl 9). |
+| 1.2 | Stav E2: oddíl „Studium při práci a pro dospělé“ na stránce školy (oddíl 9).  Počet škol s vydanými nedenními nabídkami (98) doplněn do stavu E1. |
 | 1.1 | Rozhodnutí vlastníka (varianta A, název oddílu, bez odkazu z denního oboru) a stav E1 (oddíl 9). |
 | 1.0 | Inventura zdrojů a návrh rozsahu (E0, #593). |
 
@@ -179,7 +179,8 @@ Navrhované etapy varianty A:
 (181 nabídek mimo nástavby, tedy 253 bez 72) se souhrnem v `souhrn.nedenni`. Stránku školy má na webu i část škol,
 které katalog nevede (pole `skoly` z etapy 3b #244, škola s denní nabídkou bez zkoušky), proto se vyřazuje méně, než
 odhadoval oddíl 3.5: ze 141 škol s nedenní nabídkou nemají stránku 4, které mají 5 z 181 nabídek (u 133 škol z katalogu
-a dalších 4 škol z pole `skoly` se vydá 176 nabídek). Protějšek ve 2. kole má 81 z nich. Formy vydaných nabídek: dálková 93,
+a dalších 4 škol z pole `skoly` se vydá 176 nabídek). Vydané nabídky patří **98 školám**; zbylé školy
+se stránkou mají jen nástavby z #425, které pole `nedenni` nevede. Protějšek ve 2. kole má 81 z nich. Formy vydaných nabídek: dálková 93,
 kombinovaná 60, distanční 20, večerní 3; zkrácených 43. Ostatní části výstupu se sestavením nezměnily (otisky zdrojů
 souhlasí). Web pole zatím nečte.
 
