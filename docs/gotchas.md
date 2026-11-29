@@ -184,6 +184,16 @@ na `data.cermat.gov.cz`. `curl` bez `-L` uloží místo souboru 169bajtovou str�
 na neplatném XLSX; `urllib` (detekce `stav-datovych-sad.py zjisti`) přesměrování následuje sám. Otisky souborů
 na nové adrese se shodují s registrem (#593).
 
+## Školní novinky: 12h cache se po sklizni zneplatní jen s `CRON_SECRET`
+
+Veřejné čtení novinek jde přes 10 kyblíků Data Cache s platností 12 h (`src/lib/skolni-novinky-verejne.ts`). Zápis
+sklizně a automatické skrytí podezřelé položky (`skola_prepinac`) se na webu projeví hned jen tehdy, když zapisovač
+po zápisu zavolá `POST /api/skoly/novinky/revalidace` s `CRON_SECRET`. Bez tajemství v prostředí sklizně (GitHub
+Actions `sklizec-novinek.yml`, Railway `scripts/sklizec-beh.sh`) se jen varuje a skrytý spam, který už byl ve snímku,
+zůstane viditelný až 12 h. Nově sklizená položka skrytá v téže dávce se neukáže, protože ji starý snímek neobsahuje.
+Místní běh zapisovače bez `SITE_URL_REVALIDACE` produkční cache nevolá. Jistič výpadku DB je v paměti jedné instance,
+invalidace ho zavře jen na té, která ji obsloužila.
+
 ## Testy veletrhů nad snímkem akcí závisí na dnešku
 
 API `/api/veletrhy/akce` i kontrola návrhu (`cesskyDen()`) skrývají a odmítají proběhlé akce. Test, který si cílovou
