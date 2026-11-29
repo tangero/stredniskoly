@@ -99,6 +99,18 @@ const POCET_ZE_ZIVOTA = 6;
  * k přijímačkám (viz `serad`).
  */
 const OKNO_POLOZEK = 30;
+/**
+ * Rezerva řádků za limitem, kterou si 12h snímek kyblíku ukládá navíc.
+ *
+ * Snímek se plní k jednomu okamžiku, ale čte se dalších až 12 hodin. Když
+ * mezitím vyprší `konec_platnosti` některého řádku ze zaplněného seznamu,
+ * nahradí ho první platný řádek z rezervy. Čtení tak nikdy nemusí obcházet
+ * cache a jistič a jít pro jedinou školu přímo do databáze. Kdyby za 12 hodin
+ * vypršelo víc řádků, než je rezerva, ukáže blok o to méně položek, dokud se
+ * kyblík nepřenačte (nejpozději do 12 h); databáze se kvůli tomu nebudí.
+ */
+export const REZERVA_POLOZEK = 10;
+export const REZERVA_ZE_ZIVOTA = 6;
 
 export interface RadekNovinky {
   id: string;
@@ -371,8 +383,12 @@ function sestavVysledekSkoly(vstupy: {
 
   const dnes = ted.toISOString().slice(0, 10);
   const prevod = (r: RadekNovinky) => naPolozku(bezRozboru(r), prepinace, dnes);
-  const polozky = kPrijimackam.filter(platny).map(prevod).filter((p): p is SkolniNovinka => p !== null);
-  const zeZivota = zivot.filter(platny).map(prevod).filter((p): p is SkolniNovinka => p !== null);
+  // Ze snímku s rezervou se po filtru platnosti bere stejný počet řádků, jaký
+  // vrací přímý dotaz (`limit` v SQL), aby obě cesty daly stejný výsledek.
+  const vyber = (radky: RadekNovinky[], limit: number) =>
+    filtrujKonecPlatnosti ? radky.filter(platny).slice(0, limit) : radky;
+  const polozky = vyber(kPrijimackam, OKNO_POLOZEK).map(prevod).filter((p): p is SkolniNovinka => p !== null);
+  const zeZivota = vyber(zivot, POCET_ZE_ZIVOTA).map(prevod).filter((p): p is SkolniNovinka => p !== null);
 
   return {
     polozky: serad(polozky).slice(0, POCET_POLOZEK),
@@ -502,13 +518,13 @@ export async function nactiKyblikSkolnichNovinekZDb(
       kyblik,
       isoTed,
       skryteId,
-      OKNO_POLOZEK,
+      OKNO_POLOZEK + REZERVA_POLOZEK,
     ]),
     dotaz<RadekNovinky & { redizo: string }>(dotazKybliku(`n.zobrazeni = 'seznam'`), [
       kyblik,
       isoTed,
       skryteId,
-      POCET_ZE_ZIVOTA,
+      POCET_ZE_ZIVOTA + REZERVA_ZE_ZIVOTA,
     ]),
     dotaz<FeedSkoly & { redizo: string }>(
       `select redizo, feed_url, naposledy_ok, chyby_v_rade, typ from skola_feed where right(redizo, 1) = $1`,
@@ -560,32 +576,15 @@ export function sestavNovinkySkolyZKybliku(
 }
 
 /**
- * Snímek je omezený na `OKNO_POLOZEK` / `POCET_ZE_ZIVOTA` platných řádků na školu.
- * Když z takto zaplněného seznamu mezitím některý řádek vypršel (`konec_platnosti`),
- * chybí náhrada z řádků těsně za limitem; snímek už pro školu nestačí a je třeba
- * ji přečíst znovu z databáze.
- */
-export function snimekPotrebujeDoplnit(
-  snimek: SnimekKyblikuSkolnichNovinek,
-  redizo: string,
-  ted: Date = new Date(),
-): boolean {
-  const tedMs = ted.getTime();
-  const vyprselo = (r: RadekNovinkyKybliku) =>
-    r.konec_platnosti != null && new Date(r.konec_platnosti).getTime() <= tedMs;
-  const kPrijimackam = snimek.kPrijimackam[redizo] ?? [];
-  const zivot = snimek.zivot[redizo] ?? [];
-  return (
-    (kPrijimackam.length >= OKNO_POLOZEK && kPrijimackam.some(vyprselo)) ||
-    (zivot.length >= POCET_ZE_ZIVOTA && zivot.some(vyprselo))
-  );
-}
-
-/**
  * Ochrana fail-closed čtení pro jeden kyblík:
  * - bez DB vrací `null` (nenakonfigurováno),
  * - sloučí souběžná volání (singleflight),
  * - při výpadku DB otevře 30s jistič, který **dál vyhazuje chybu** (nikdy nevrací prázdný seznam).
+ *
+ * Stav (jistič, běžící načtení) je v paměti jedné instance serverless funkce.
+ * `resetuj()` proto zavře jistič jen na instanci, která ho zavolala; ostatní
+ * instance ho zavřou samy po uplynutí `jisticMs` nebo prvním úspěšném čtení.
+ * Načtení, které běželo před `resetuj()`, po doběhnutí stav nemění (generace).
  */
 export function vytvorChranenyKyblik<T>(nastaveni: {
   jeDbNastavena: () => boolean;
@@ -597,6 +596,7 @@ export function vytvorChranenyKyblik<T>(nastaveni: {
   const hodiny = nastaveni.hodiny ?? Date.now;
   let bezici: Promise<T> | null = null;
   let chybaDo = 0;
+  let generace = 0;
 
   return {
     async cti(): Promise<T | null> {
@@ -605,23 +605,26 @@ export function vytvorChranenyKyblik<T>(nastaveni: {
         throw new Error('Databáze školních novinek je dočasně nedostupná (jistič).');
       }
       if (!bezici) {
-        bezici = nastaveni
+        const moje = generace;
+        const promise: Promise<T> = nastaveni
           .nacti()
           .then((hodnota) => {
-            chybaDo = 0;
+            if (moje === generace) chybaDo = 0;
             return hodnota;
           })
           .catch((chyba) => {
-            chybaDo = hodiny() + jisticMs;
+            if (moje === generace) chybaDo = hodiny() + jisticMs;
             throw chyba;
           })
           .finally(() => {
-            bezici = null;
+            if (bezici === promise) bezici = null;
           });
+        bezici = promise;
       }
       return bezici;
     },
     resetuj(): void {
+      generace++;
       chybaDo = 0;
       bezici = null;
     },

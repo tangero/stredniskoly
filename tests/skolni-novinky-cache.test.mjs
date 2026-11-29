@@ -6,7 +6,6 @@ import {
   kyblikSkolnichNovinek,
   nactiKyblikSkolnichNovinekZDb,
   sestavNovinkySkolyZKybliku,
-  snimekPotrebujeDoplnit,
   vytvorChranenyKyblik,
 } from '../src/lib/skolni-novinky.ts';
 import { nastavPoolProTesty } from '../src/lib/novinky-db.ts';
@@ -110,6 +109,9 @@ test('nactiKyblikSkolnichNovinekZDb načte kyblík v jednom běhu, serializuje d
   const dotazPrijimacky = dotazy.find((d) => /n\.zobrazeni <> 'seznam'/.test(d.sql));
   assert.equal(dotazPrijimacky.params[0], '1');
   assert.deepEqual(dotazPrijimacky.params[2], ['00000000-0000-4000-8000-000000000099']);
+  // Limit snímku = limit přímého dotazu + rezerva pro řádky, které během 12 h vyprší
+  assert.equal(dotazPrijimacky.params[3], 30 + 10);
+  assert.equal(dotazy.find((d) => /n\.zobrazeni = 'seznam'/.test(d.sql)).params[3], 6 + 6);
 
   // Ověření serializovatelnosti pro Next.js unstable_cache
   const poJson = JSON.parse(JSON.stringify(snimek));
@@ -293,52 +295,112 @@ test('propojení tras a cache zachovává kontrakt F6/P4 (12h kyblíky, 60s CDN,
   assert.match(verejne, /revalidateTag\([^)]*\{\s*expire:\s*0\s*\}/);
 });
 
-test('snimekPotrebujeDoplnit: zaplněný seznam s vypršelou položkou vyžaduje čtení z DB', () => {
+test('snímek s rezervou: vypršelé řádky nahradí rezerva bez dotazu do DB a výsledek drží limit', () => {
   const radek = (i, konec) => ({
-    redizo: '600001111', id: `n${i}`, identita: `i${i}`, titulek: `t${i}`, url: 'https://skola.cz/',
+    redizo: '600001111', id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`, identita: `i${i}`,
+    titulek: `Zpráva ${i}`, url: `https://skola.cz/${i}`,
     publikovano: '2026-10-10T00:00:00.000Z', vytvoreno: '2026-10-10T00:00:00.000Z',
     zobrazeni: 'seznam', tridy: [], terminy: [], duvod: null, konec_platnosti: konec,
     souhrn: null, terminy_akce: null,
   });
   const ted = new Date('2026-11-01T10:00:00.000Z');
-  const sestav = (pocet, konecPrvni) => ({
+  // 12 řádků (6 + rezerva 6), první dva mezitím vypršely
+  const snimek = {
     prepinace: [], feedy: {}, kPrijimackam: {},
-    zivot: { '600001111': Array.from({ length: pocet }, (_, i) => radek(i, i === 0 ? konecPrvni : null)) },
-  });
-  // 6 zpráv ze života (limit), první vypršela: snímek nestačí
-  assert.equal(snimekPotrebujeDoplnit(sestav(6, '2026-10-30T00:00:00.000Z'), '600001111', ted), true);
-  // nic nevypršelo
-  assert.equal(snimekPotrebujeDoplnit(sestav(6, '2026-12-01T00:00:00.000Z'), '600001111', ted), false);
-  // pod limitem: za limitem nic nebylo, náhrada by se nenašla
-  assert.equal(snimekPotrebujeDoplnit(sestav(5, '2026-10-30T00:00:00.000Z'), '600001111', ted), false);
+    zivot: { '600001111': Array.from({ length: 12 }, (_, i) => radek(i, i < 2 ? '2026-10-30T00:00:00.000Z' : null)) },
+  };
+  const vysledek = sestavNovinkySkolyZKybliku(snimek, '600001111', ted);
+  assert.equal(vysledek.zeZivota.length, 6);
+  assert.deepEqual(vysledek.zeZivota.map((p) => p.titulek), [2, 3, 4, 5, 6, 7].map((i) => `Zpráva ${i}`));
+  // Rezerva vyčerpaná: ukáže se méně položek, ale bez pokusu o čtení z DB
+  const vycerpano = {
+    ...snimek,
+    zivot: { '600001111': Array.from({ length: 12 }, (_, i) => radek(i, i < 9 ? '2026-10-30T00:00:00.000Z' : null)) },
+  };
+  assert.equal(sestavNovinkySkolyZKybliku(vycerpano, '600001111', ted).zeZivota.length, 3);
+  // Veřejné čtení už nemá přímou cestu do DB mimo cache a jistič
+  const verejne = cti('src/lib/skolni-novinky-verejne.ts');
+  assert.doesNotMatch(verejne, /novinkySkoly\(/);
 });
 
-test('zneplatniCacheNovinek volá revalidační trasu s tokenem a bez tajemství jen varuje', async () => {
-  const { zneplatniCacheNovinek } = await import('../scripts/skolni-novinky-zapis.mjs');
+test('vytvorChranenyKyblik: načtení běžící před resetuj() po doběhnutí nezmění stav nového načtení', async () => {
+  let ted = 1_000;
+  const cekajici = [];
+  const kyblik = vytvorChranenyKyblik({
+    jeDbNastavena: () => true,
+    hodiny: () => ted,
+    nacti: () => new Promise((ok, chyba) => cekajici.push({ ok, chyba })),
+  });
+  const a = kyblik.cti();
+  kyblik.resetuj();
+  const b = kyblik.cti();
+  assert.equal(cekajici.length, 2);
+  // Staré načtení A selže až po resetu: jistič se nesmí otevřít
+  cekajici[0].chyba(new Error('stará chyba'));
+  await assert.rejects(a, /stará chyba/);
+  // B stále běží a souběžné volání se k němu připojí (žádný třetí dotaz)
+  const c = kyblik.cti();
+  assert.equal(cekajici.length, 2);
+  cekajici[1].ok({ ok: 1 });
+  assert.deepEqual(await b, { ok: 1 });
+  assert.deepEqual(await c, { ok: 1 });
+  ted += 1;
+  // Jistič zůstal zavřený: další čtení spustí nové načtení místo chyby
+  const d = kyblik.cti();
+  assert.equal(cekajici.length, 3);
+  cekajici[2].ok({ ok: 2 });
+  assert.deepEqual(await d, { ok: 2 });
+});
+
+test('obnovSkolniNovinky zopakuje invalidaci po DRUHA_INVALIDACE_MS (souběh s plněním kyblíku)', () => {
+  const verejne = cti('src/lib/skolni-novinky-verejne.ts');
+  assert.match(verejne, /DRUHA_INVALIDACE_MS = 20_000/);
+  assert.match(verejne, /after\(async \(\) => \{[\s\S]*?DRUHA_INVALIDACE_MS[\s\S]*?revalidateTag\(tag, \{ expire: 0 \}\)/);
+  const workflow = cti('.github/workflows/sklizec-novinek.yml');
+  assert.match(workflow, /CRON_SECRET: \$\{\{ secrets\.CRON_SECRET \}\}/);
+});
+
+test('zneplatniCacheNovinek volá revalidační trasu s tokenem, místní běh produkci nevolá a bez tajemství jen varuje', async () => {
+  const { zneplatniCacheNovinek, adresaRevalidace } = await import('../scripts/skolni-novinky-zapis.mjs');
+  assert.equal(adresaRevalidace({}), null);
+  assert.equal(adresaRevalidace({ CRON_SECRET: 'x' }), null);
+  assert.equal(adresaRevalidace({ GITHUB_ACTIONS: 'true' }), 'https://www.prijimackynaskolu.cz');
+  assert.equal(adresaRevalidace({ RAILWAY_ENVIRONMENT: 'production' }), 'https://www.prijimackynaskolu.cz');
+  assert.equal(adresaRevalidace({ SITE_URL_REVALIDACE: 'https://t.example/' }), 'https://t.example');
+
   const volani = [];
   const fetchFn = async (url, init) => {
     volani.push({ url, init });
     return { ok: true, status: 200 };
   };
   const varovani = [];
-  const puvodni = console.warn;
+  const puvodniWarn = console.warn;
+  const puvodniLog = console.log;
   console.warn = (...a) => varovani.push(a.join(' '));
+  console.log = () => {};
   try {
-    assert.equal(await zneplatniCacheNovinek({}, fetchFn), false);
+    // Místní běh s tajemstvím, ale bez cílové adresy: produkce se nevolá
+    assert.equal(await zneplatniCacheNovinek({ CRON_SECRET: 'x' }, fetchFn), false);
     assert.equal(volani.length, 0);
-    assert.equal(await zneplatniCacheNovinek({ CRON_SECRET: 'x', SITE_URL_REVALIDACE: 'https://t.example/' }, fetchFn), true);
+    // Produkční běh bez tajemství: varování (v Actions jako anotace)
+    assert.equal(await zneplatniCacheNovinek({ GITHUB_ACTIONS: 'true' }, fetchFn), false);
+    assert.equal(volani.length, 0);
+    assert.match(varovani[0], /^::warning::CRON_SECRET/);
+    const cil = { CRON_SECRET: 'x', SITE_URL_REVALIDACE: 'https://t.example/' };
+    assert.equal(await zneplatniCacheNovinek(cil, fetchFn), true);
     assert.equal(volani[0].url, 'https://t.example/api/skoly/novinky/revalidace');
     assert.equal(volani[0].init.method, 'POST');
     assert.equal(volani[0].init.headers.authorization, 'Bearer x');
-    assert.equal(await zneplatniCacheNovinek({ CRON_SECRET: 'x' }, async () => ({ ok: false, status: 500 })), false);
+    assert.equal(await zneplatniCacheNovinek(cil, async () => ({ ok: false, status: 500 })), false);
     assert.equal(
-      await zneplatniCacheNovinek({ CRON_SECRET: 'x' }, async () => {
+      await zneplatniCacheNovinek(cil, async () => {
         throw new Error('síť');
       }),
       false,
     );
   } finally {
-    console.warn = puvodni;
+    console.warn = puvodniWarn;
+    console.log = puvodniLog;
   }
   assert.equal(varovani.length, 3);
 });

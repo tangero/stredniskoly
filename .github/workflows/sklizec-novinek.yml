@@ -84,6 +84,11 @@ jobs:
             ${{ inputs.jen && format('--jen {0}', inputs.jen) || '' }}
 
       - name: Zapsat dávku
+        # CRON_SECRET: po zápisu zneplatní 12h cache novinek na webu (bez něj se
+        # nové a automaticky skryté položky projeví až po vypršení cache).
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL_REVALIDACE: https://www.prijimackynaskolu.cz
         run: node --experimental-strip-types scripts/skolni-novinky-zapis.mjs --davka /tmp/davka.json
 
       - name: Uložit dávku k nahlédnutí
