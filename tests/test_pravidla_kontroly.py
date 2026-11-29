@@ -209,6 +209,14 @@ class NovyUkazatel(unittest.TestCase):
     def test_slovnik_v_repozitari_vede_ukazatele_bez_vypoctu(self):
         self.assertIn("obtiznost", ukazatele.nacti_slovnik()[1])
 
+    def test_nazvy_ze_slovniku_shodne_se_stav_datovych_sad(self):
+        # review #592: obě kontroly musí číslo nadpisu (`6a.`) odstraňovat stejně
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("stav_sad", KOREN / "scripts" / "stav-datovych-sad.py")
+        stav = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(stav)
+        self.assertEqual(ukazatele.nacti_slovnik()[0], stav.ukazatele_slovniku())
+
 
 class NoveSitoveVolani(unittest.TestCase):
     def _hledej(self, soubory: dict[str, str], povolene: str = '{"servery":[{"domena":"Data.Cermat.cz","ucel":"x","dokumentace":"y"}]}'):
@@ -237,11 +245,47 @@ class NoveSitoveVolani(unittest.TestCase):
         self.assertIn("docs/zdroje-dat.md", nalezy[0].oprava)
         self.assertIn("povolene-servery.json", nalezy[0].oprava)
 
-    def test_odkaz_v_souboru_bez_volani_a_smyslena_domena_nejsou_nalez(self):
+    def test_smyslena_domena_localhost_a_testy_nejsou_nalez(self):
         self.assertEqual(self._hledej({
-            "src/odkaz.tsx": "<a href=\"https://www.skola-kdekoli.cz\">web školy</a>\n",
-            "src/volani.ts": "await fetch('https://skola.example.cz/a'); await fetch('http://localhost:3000/x');\n",
+            "src/volani.ts": "await fetch('https://skola.example.cz/a'); await fetch('http://localhost:3000/x');\n"
+                             "const t = 'https://web.example.test/x';\n",
             "src/volani.test.ts": "await fetch('https://neznamy-server.cz/a');\n",
+        }), [])
+
+    def test_smyslena_domena_ma_hranici_tecky(self):
+        nalezy = self._hledej({"src/a.ts": "fetch('https://myexample.com/a'); fetch('https://superexample.cz/b');\n"})
+        self.assertEqual(sorted(n.popis.split("doména ")[1].split(" ")[0] for n in nalezy),
+                         ["myexample.com", "superexample.cz"])
+
+    def test_volani_mimo_fetch_je_nalez(self):
+        # review #592: https.get, sendBeacon, WebSocket, curl i <script src> kontrola dřív neviděla
+        nalezy = self._hledej({
+            "scripts/a.js": "https.get('https://opendata.nova.cz/x', cb);\n",
+            "src/b.tsx": "navigator.sendBeacon('https://beacon.nova.cz/v'); new WebSocket('wss://x'); "
+                         "const w = 'https://ws.nova.cz';\n",
+            "src/c.tsx": "<script src=\"https://skript.nova.cz/js\" />\n",
+            "scripts/d.sh": "# https://komentar.cz\ncurl -s https://curl.nova.cz/data # https://komentar2.cz\n",
+            "scripts/e.cjs": "require('https').get('https://cjs.nova.cz');\n",
+            "src/f.mts": "await fetch('https://mts.nova.cz');\n",
+            "src/g.jsx": "<a href='https://jsx.nova.cz'>x</a>\n",
+        })
+        self.assertEqual(sorted((n.cesta, n.radek) for n in nalezy), [
+            ("scripts/a.js", 1), ("scripts/d.sh", 2), ("scripts/e.cjs", 1), ("src/b.tsx", 1), ("src/b.tsx", 1),
+            ("src/c.tsx", 1), ("src/f.mts", 1), ("src/g.jsx", 1)])
+
+    def test_adresa_v_konstante_modulu_bez_volani_je_nalez(self):
+        # review #592: adresa v jednom modulu, volání v jiném
+        nalezy = self._hledej({
+            "src/konfigurace.ts": "export const API = 'https://nova-sluzba.cz/v1';\n",
+            "src/klient.ts": "import { API } from './konfigurace';\nawait fetch(API + '/x');\n",
+        })
+        self.assertEqual([(n.cesta, n.radek) for n in nalezy], [("src/konfigurace.ts", 1)])
+
+    def test_python_komentar_na_konci_radku_a_docstring_nejsou_nalez(self):
+        self.assertEqual(self._hledej({
+            "scripts/a.py": '"""Modul, viz https://docs.nova-sluzba.cz."""\nimport requests\n'
+                            "r = requests.get(u)  # viz https://docs.nova-sluzba.cz\n"
+                            'def f():\n    """Viz https://jina.cz."""\n    return 1\n',
         }), [])
 
     def test_povolene_servery_v_repozitari_maji_ucel_a_dokumentaci(self):
@@ -268,9 +312,39 @@ class KodBezKomentaru(unittest.TestCase):
         self.assertNotIn("poznámka", radky[5])
         self.assertIn("dalsi", radky[7])
 
-    def test_python_vynecha_jen_cele_radky_komentare(self):
-        radky = dict(spolecne.kod_bez_komentaru("# komentář\nx = 'a#b'\n", python=True))
-        self.assertEqual(radky, {2: "x = 'a#b'"})
+    def test_python_vynecha_komentare_a_docstringy(self):
+        radky = dict(spolecne.kod_bez_komentaru(
+            "# komentář\nx = 'a#b'\ny = 1  # konec\n\"\"\"Doc\nřádek\"\"\"\nz = \"\"\"text\"\"\"\n", python=True))
+        self.assertEqual(radky, {2: "x = 'a#b'", 3: "y = 1  ", 6: 'z = """text"""'})
+
+    def test_dvojite_lomitko_v_retezci_neni_komentar(self):
+        # review #592: `//` v řetězci dřív uřízl zbytek řádku
+        radky = dict(spolecne.kod_bez_komentaru("const a = '//'; const b = o.obtiznost; // kom\n"))
+        self.assertIn("o.obtiznost", radky[1])
+        self.assertNotIn("kom", radky[1])
+
+    def test_apostrof_v_retezci_pred_blokovym_komentarem(self):
+        # review #592: lichý počet uvozovek dřív udělal z komentáře kód
+        kod = "const s = \"it's\"; /* začátek\nfetch('https://nova.cz')\n konec */ const z = o.obtiznost;\n"
+        radky = dict(spolecne.kod_bez_komentaru(kod))
+        self.assertEqual(sorted(radky), [1, 3])
+        self.assertIn("o.obtiznost", radky[3])
+        self.assertNotIn("konec", radky[3])
+
+    def test_glob_regex_a_sablona_zustanou_cele(self):
+        kod = ("const g = 'src/**/*.ts'; // x\n"
+               "const r = /https?:\\/\\//g; // kom\n"
+               "const u = `a ${b ? '//' : `x${c}`} //y` // kom\n"
+               "const d = a / b / c; // k\n"
+               "<a href=\"x\">t</a> // komentář\n"
+               "{/* jsx */}\n")
+        radky = dict(spolecne.kod_bez_komentaru(kod))
+        self.assertEqual(radky[1].rstrip(), "const g = 'src/**/*.ts';")
+        self.assertEqual(radky[2].rstrip(), "const r = /https?:\\/\\//g;")
+        self.assertEqual(radky[3].rstrip(), "const u = `a ${b ? '//' : `x${c}`} //y`")
+        self.assertEqual(radky[4].rstrip(), "const d = a / b / c;")
+        self.assertEqual(radky[5].rstrip(), '<a href="x">t</a>')
+        self.assertNotIn(6, radky)
 
 
 class Zaklad(unittest.TestCase):

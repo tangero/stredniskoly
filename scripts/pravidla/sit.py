@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Kontrola 4: nová síťová volání (pravidlo 7 v `CLAUDE.md`).
 
-V souborech `src/` a `scripts/`, které volají síť (`fetch`, klienti HTTP), najde domény
-v adresách `http(s)://…` mimo komentáře a porovná je se seznamem
-`scripts/pravidla/povolene-servery.json`. Každá doména v seznamu má účel a odkaz na dokumentaci.
-Doména mimo seznam je nález: nový zdroj patří do `docs/zdroje-dat.md` a nové volání se přidává
-jen podle zadání.
+Ve všech souborech kódu v `src/` a `scripts/` (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`,
+`.mts`, `.py`, `.sh`, bez testů) najde domény v adresách `http(s)://…` mimo komentáře
+a docstringy a porovná je se seznamem `scripts/pravidla/povolene-servery.json`. Každá doména
+v seznamu má účel (volání, nebo jen odkaz) a odkaz na dokumentaci. Doména mimo seznam je nález:
+nový zdroj patří do `docs/zdroje-dat.md` a nové volání se přidává jen podle zadání.
+
+Prohledávají se všechny soubory, ne jen ty se zjevným voláním (`fetch`, `https.get`, `curl`…):
+adresa uložená v konstantě jednoho modulu a volaná z jiného by jinak zůstala skrytá a volání se
+dá zapsat příliš mnoha způsoby (načtení skriptu `<script src>`, `sendBeacon`, `WebSocket`).
 
 Adresu složenou za běhu (proměnná prostředí, hodnota z dat) kontrola nevidí; tu hlídá review.
 
@@ -27,15 +31,17 @@ from spolecne import KOREN, Nalez  # noqa: E402
 ZAKLAD = spolecne.SLOZKA / "sit-zaklad.json"
 POVOLENE = spolecne.SLOZKA / "povolene-servery.json"
 SLOZKY = ("src", "scripts")
-PRIPONY = {".ts", ".tsx", ".mjs", ".js", ".py"}
+PRIPONY = {".ts", ".tsx", ".mjs", ".js", ".jsx", ".cjs", ".mts", ".py", ".sh"}
 PRESKOCIT = {"node_modules", ".next", "__pycache__"}
 
 ADRESA = re.compile(r"https?://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})")
-VOLANI = re.compile(
-    r"\bfetch\s*\(|\baxios\b|\bundici\b|\bhttps?\.request\b"
-    r"|\brequests\.(?:get|post|put|head|request|Session)\b|\burllib\.request\b|\burlopen\s*\(|\bhttpx\.|\baiohttp\b")
-# Smyšlené domény (RFC 2606) nikam nevolají.
-SMYSLENE = ("example.cz", "example.com", "example.org", ".test", ".invalid", ".example")
+# Smyšlené domény (RFC 2606 a obdoba pro .cz) nikam nevolají: doména sama nebo její poddomény.
+SMYSLENE = ("example.cz", "example.com", "example.org", "test", "invalid", "example", "localhost")
+
+
+def je_smyslena(domena: str) -> bool:
+    """Vrátí, zda doména patří pod smyšlenou doménu (hranicí je tečka: `myexample.com` nepatří)."""
+    return any(domena == d or domena.endswith("." + d) for d in SMYSLENE)
 
 
 def nacti_povolene() -> set[str]:
@@ -47,7 +53,7 @@ def nacti_povolene() -> set[str]:
 
 
 def hledej() -> list[Nalez]:
-    """Vrátí domény mimo seznam v souborech, které volají síť."""
+    """Vrátí domény mimo seznam ve všech souborech kódu."""
     povolene = nacti_povolene()
     nalezy: list[Nalez] = []
     for slozka in SLOZKY:
@@ -56,17 +62,16 @@ def hledej() -> list[Nalez]:
                     or PRESKOCIT & set(soubor.parts)):
                 continue
             obsah = soubor.read_text(encoding="utf-8", errors="ignore")
-            if not VOLANI.search(obsah):
-                continue
             cesta = soubor.relative_to(KOREN).as_posix()
-            for cislo, radek in spolecne.kod_bez_komentaru(obsah, python=soubor.suffix == ".py"):
+            for cislo, radek in spolecne.kod_bez_komentaru(
+                    obsah, python=soubor.suffix == ".py", shell=soubor.suffix == ".sh"):
                 for domena in {d.lower() for d in ADRESA.findall(radek)}:
-                    if domena in povolene or domena.endswith(SMYSLENE):
+                    if domena in povolene or je_smyslena(domena):
                         continue
                     nalezy.append(Nalez(
-                        cesta, cislo, f"nové síťové volání: doména {domena} není v seznamu povolených serverů",
-                        "zapiš zdroj do docs/zdroje-dat.md a doménu do scripts/pravidla/povolene-servery.json; "
-                        "nové volání jen podle zadání",
+                        cesta, cislo, f"nové síťové volání nebo odkaz: doména {domena} není v seznamu povolených serverů",
+                        "u volání zapiš zdroj do docs/zdroje-dat.md; doménu zapiš do scripts/pravidla/povolene-servery.json "
+                        "s účelem (volání, nebo „Není volání“ u odkazu); nové volání jen podle zadání",
                         spolecne.otisk("sit", domena),
                     ))
     return nalezy

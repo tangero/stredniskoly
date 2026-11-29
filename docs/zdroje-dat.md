@@ -48,6 +48,17 @@ Ukazatel se pak zavádí podle [slovníku ukazatelů](slovnik-ukazatelu.md). Ten
 | Příprava na přijímačky 2027, ohlášené změny (mediální články) | ČT24 (12. 11. 2026) a Novinky (13. 11. 2026), odkazy na stránce `/priprava-na-prijimacky-2027`; použito: vyjádření ministra o cvičném zadání v březnu 2027 a o plánu od jara 2029 (ohlášený plán, ne platné pravidlo) | 2 články | adresa článku | ručně, text na stránce nese datum ověření 13. 11. 2026 (#579) |
 | Příprava na přijímačky 2027, ceny a termíny nabídek | veřejné stránky poskytovatelů: Centrum Eruditio (nanečisto), Jdu na střední (ceník přípravy), Scio (trénink pro 8. třídy); použito: cena, termíny, komu je nabídka určena; nic jiného, žádné hodnocení kvality | 3 poskytovatelé | adresa stránky nabídky | ručně, ověřeno 13. 11. 2026; ceny a termíny se mění, před dalším sezónním použitím ověřit znovu (#579) |
 
+### 2.22 Vibecoding.cz, upoutávka na akce
+
+Zdroj: `https://www.vibecoding.cz/api/active-promotion` (provozovatel webu Vibecoding.cz), aktuálně propagovaná akce pro banner Vibecoding (`src/components/VibecordingPromo.tsx`). Volá ho prohlížeč návštěvníka jedním dotazem `GET` při zobrazení stránky s bannerem; když je banner aspoň z poloviny vidět, odešle prohlížeč jedno hlášení zobrazení (`navigator.sendBeacon` na `impressionUrl` z odpovědi, s náhodným `view_id`, bez osobních údajů). Nic se neukládá ani necommituje. Kontrakt endpointu drží repozitář vibecoding-site. Při chybě nebo prázdné odpovědi se banner nezobrazí. Nejde o data pro rodiče: web z nich nic nepočítá, proto nejsou v registru datových sad ani ve slovníku ukazatelů.
+
+| Pole odpovědi | Otázka | Používáme |
+|---|---|---|
+| `slug`, `title`, `isAd` a texty banneru | co banner ukáže | ano |
+| `clickUrl`, `externalUrl` | kam banner vede | ano |
+| `impressionUrl` | kam ohlásit zobrazení | ano |
+| `isInternal` | zda je placený odkaz interní | ano, jen pro `rel=sponsored`; v novém okně se odkaz otevírá vždy, protože vibecoding.cz je pro tento web cizí doména |
+
 **Co v repozitáři není.** Zdroj patří do soupisu i tehdy, když jeho soubor na disku neleží. Takových je několik:
 
 - `PZ2026_kolo1_skolobory_vysledky.xlsx` a `PZ2025_kolo1_skolobory_vysledky.xlsx` se stahují ručně a předávají skriptu přes `--input-dir`. V repozitáři zůstává odvozený `public/cermat_results_2026.json` a otisk sha256 v `public/cermat_results_meta.json`.

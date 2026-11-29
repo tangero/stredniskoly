@@ -1,5 +1,5 @@
 {
- "popis": "Domény, které smí být v adresách v kódu volajícím síť (src/, scripts/). Stav při zavedení kontroly 4 (#559, E2); nová doména jen podle zadání a se zápisem do docs/zdroje-dat.md.",
+ "popis": "Domény, které smí být v adresách v kódu volajícím síť (src/, scripts/). Stav při zavedení kontroly 4 (#559, E2); nová doména jen podle zadání a se zápisem do docs/zdroje-dat.md. Od opravy review (#592) kontrola prochází všechny soubory kódu, proto seznam vede i domény, které jsou jen odkazem (účel „Není volání“).",
  "servery": [
   {
    "domena": "api.dipsy.gov.cz",
@@ -103,8 +103,8 @@
   },
   {
    "domena": "www.vibecoding.cz",
-   "ucel": "Odkaz v propagačním bloku; není volání.",
-   "dokumentace": "src/components/VibecordingPromo.tsx"
+   "ucel": "Volání API upoutávky na akce (GET /api/active-promotion) a hlášení zobrazení přes sendBeacon z prohlížeče; také odkaz banneru.",
+   "dokumentace": "docs/zdroje-dat.md"
   },
   {
    "domena": "creativecommons.org",
@@ -115,6 +115,116 @@
    "domena": "www.w3.org",
    "ucel": "Jmenný prostor SVG; není volání.",
    "dokumentace": "src/components/Header.tsx"
+  },
+  {
+   "domena": "opendata.csicr.cz",
+   "ucel": "Volání: seznam inspekcí ČŠI z otevřených dat (scripts/process-csi-data.js, týdenní workflow).",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "www.clarity.ms",
+   "ucel": "Volání: měřicí skript Microsoft Clarity v prohlížeči (src/components/MereniClarity.tsx) a Data Export API (scripts/clarity-export.mjs).",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "static.getclicky.com",
+   "ucel": "Volání: měřicí skript Clicky načítaný v prohlížeči (<script src> v src/app/layout.tsx).",
+   "dokumentace": "src/app/layout.tsx"
+  },
+  {
+   "domena": "schema.org",
+   "ucel": "Není volání: identifikátor slovníku strukturovaných dat (@context) v JSON-LD.",
+   "dokumentace": "src/lib/drobecky.ts"
+  },
+  {
+   "domena": "www.sitemaps.org",
+   "ucel": "Není volání: jmenný prostor XML v sitemap.",
+   "dokumentace": "scripts/generate-sitemap.mjs"
+  },
+  {
+   "domena": "prijimackynaskolu.cz",
+   "ucel": "Není volání: agency_url v generovaném GTFS.",
+   "dokumentace": "scripts/tt_to_gtfs.py"
+  },
+  {
+   "domena": "claude.ai",
+   "ucel": "Není volání: odkaz v patičce komentářů brány.",
+   "dokumentace": "scripts/brana/overeni-nahledu.mjs"
+  },
+  {
+   "domena": "prijimacky.cermat.cz",
+   "ucel": "Není volání: odkaz na web přijímaček CERMAT.",
+   "dokumentace": "src/components/Footer.tsx"
+  },
+  {
+   "domena": "tau.cermat.cz",
+   "ucel": "Není volání: odkaz na zadání testů v TAU CERMAT.",
+   "dokumentace": "src/components/obor/ZadaniTestu.tsx"
+  },
+  {
+   "domena": "www.dipsy.cz",
+   "ucel": "Není volání: odkaz na podání přihlášky v DiPSy.",
+   "dokumentace": "src/components/obor/ProfilUcebnihoOboru.tsx"
+  },
+  {
+   "domena": "www.csicr.cz",
+   "ucel": "Není volání: odkaz na web ČŠI.",
+   "dokumentace": "src/components/SchoolInspections.tsx"
+  },
+  {
+   "domena": "mapy.cz",
+   "ucel": "Není volání: odkaz na adresu školy v mapě.",
+   "dokumentace": "src/components/skola/ProfilSkoly.tsx"
+  },
+  {
+   "domena": "cs.wikipedia.org",
+   "ucel": "Není volání: odkaz v textu stránky.",
+   "dokumentace": "src/components/Footer.tsx"
+  },
+  {
+   "domena": "www.infoabsolvent.cz",
+   "ucel": "Není volání: odkaz v průvodci výběrem školy.",
+   "dokumentace": "src/app/jak-vybrat-skolu/page.tsx"
+  },
+  {
+   "domena": "msmt.gov.cz",
+   "ucel": "Není volání: odkaz na MŠMT v průvodci přípravou.",
+   "dokumentace": "src/app/priprava-na-prijimacky-2027/page.tsx"
+  },
+  {
+   "domena": "www.novinky.cz",
+   "ucel": "Není volání: odkaz na článek v průvodci přípravou.",
+   "dokumentace": "src/app/priprava-na-prijimacky-2027/page.tsx"
+  },
+  {
+   "domena": "ct24.ceskatelevize.cz",
+   "ucel": "Není volání: odkaz na článek v průvodci přípravou.",
+   "dokumentace": "src/app/priprava-na-prijimacky-2027/page.tsx"
+  },
+  {
+   "domena": "jdunastredni.cz",
+   "ucel": "Není volání: odkaz na přípravné materiály v průvodci přípravou.",
+   "dokumentace": "src/app/priprava-na-prijimacky-2027/page.tsx"
+  },
+  {
+   "domena": "www2.scio.cz",
+   "ucel": "Není volání: odkaz na přípravné materiály v průvodci přípravou.",
+   "dokumentace": "src/app/priprava-na-prijimacky-2027/page.tsx"
+  },
+  {
+   "domena": "centrum-eruditio.cz",
+   "ucel": "Není volání: odkaz na přípravné materiály v průvodci přípravou.",
+   "dokumentace": "src/app/priprava-na-prijimacky-2027/page.tsx"
+  },
+  {
+   "domena": "rejstriky.msmt.cz",
+   "ucel": "Není volání: odkaz v textu vygenerované analýzy.",
+   "dokumentace": "scripts/analyze-year-change-matrix.py"
+  },
+  {
+   "domena": "mozarako.cz",
+   "ucel": "Není volání: odkaz na web školy jako doklad v textu vygenerované analýzy.",
+   "dokumentace": "scripts/analyze-year-change-matrix.py"
   }
  ]
 }

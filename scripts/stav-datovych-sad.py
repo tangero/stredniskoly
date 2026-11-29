@@ -66,7 +66,7 @@ def ukazatele_slovniku() -> set[str]:
         if r.startswith("## "):
             if oddil and not ma_podnadpis:
                 vysledek.add(oddil)
-            oddil = re.sub(r"^\d+\.\s*", "", r[3:].strip())
+            oddil = re.sub(r"^\d+[a-z]?\.\s*", "", r[3:].strip())  # stejně jako scripts/pravidla/ukazatele.py
             ma_podnadpis = False
         elif r.startswith("### "):
             vysledek.add(r[4:].strip())
