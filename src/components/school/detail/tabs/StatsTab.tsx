@@ -177,7 +177,7 @@ export function StatsTab({ program, extendedStats, data2026, result2026, souhrn 
                 </tr>
               ))}</tbody>
             </table>
-            <p className="mt-4 text-sm text-slate-600">Počty popisují výsledek řízení v roce 2025. Nevyjadřují osobní šanci na přijetí. Tehdy rozhodovala kritéria přijetí konkrétního oboru pro tento ročník; pořadí na přihlášce šanci na přijetí nemění, škola řadí jen podle svých kritérií.</p>
+            <p className="mt-4 text-sm text-slate-600">Počty popisují výsledek řízení v roce 2025. Nevyjadřují osobní šanci na přijetí. Tehdy rozhodovala kritéria přijetí konkrétního oboru, tedy kritéria, která škola vyhlásila na svém webu pro tento ročník; pořadí na přihlášce šanci na přijetí nemění, škola řadí jen podle svých kritérií.</p>
           </div>
         )}
 
