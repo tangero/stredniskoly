@@ -170,6 +170,30 @@ ze stávajícího výstupu (`--zaklad`), zpracování `jap` jarní řadu neměn�
 klíč v souboru chybí a `kontrola_obdobi` proto vrací `None`, které se shoduje s obdobím `null` v registru
 (`hodnota` v `scripts/stav-datovych-sad.py`). Web stav po podzimu ukáže jen pro týž rok jako nejnovější jaro.
 
+## Hlídač PR: sloučení main se změnou workflow pushne jen člověk
+
+Kolo konfliktu ze smyčky oprav (#306) pushuje tokenem App, který nemá oprávnění `workflows`. Push, jehož nové
+commity mění `.github/workflows/`, GitHub takovému tokenu odmítá, a to podle všeho i u commitů z `main` přinesených
+sloučením (v tomto repozitáři zatím neověřeno). Kontrola `kontrola-konflikt` proto takové sloučení preventivně nepushne a napíše důvod do PR; konflikt pak sloučí člověk nebo rutina
+Claude Code (krok 4a). Totéž platí pro konflikt v cestách H2: smyčka v nich bere jen stav `main`.
+
+## CERMAT: data.cermat.cz přesměrovává na data.cermat.gov.cz
+
+Adresy souborů v registru (`data.cermat.cz/files/…`) vracejí od nejpozději 26. 11. 2026 odpověď 301 na stejnou cestu
+na `data.cermat.gov.cz`. `curl` bez `-L` uloží místo souboru 169bajtovou stránku přesměrování a skript pak spadne
+na neplatném XLSX; `urllib` (detekce `stav-datovych-sad.py zjisti`) přesměrování následuje sám. Otisky souborů
+na nové adrese se shodují s registrem (#593).
+
+## Testy veletrhů nad snímkem akcí závisí na dnešku
+
+API `/api/veletrhy/akce` i kontrola návrhu (`cesskyDen()`) skrývají a odmítají proběhlé akce. Test, který si cílovou
+akci vybírá ze snímku `src/data/veletrhy-2027.json` podle dnešního data, přestane po skončení vhodných akcí akci
+nacházet a spadne na `undefined` (29. 11. 2026 povinná kontrola TypeScript na `main` i ve všech PR). Takový test má
+pevný den v sezóně přes `t.mock.timers.enable({ apis: ['Date'], now })`. Mock zamrazí i hodiny PGlite (WASM bere čas z
+globálního `Date`): `now()` i `clock_timestamp()` vrací pevný čas, takže řádky založené pod mockem jsou starší než
+řádky z testů v reálném čase a mezi sebou mají stejný čas. Test, který bere `navrhy[0]` nebo `audit[0]`, proto nesmí
+spoléhat na řazení podle času; vybírej řádek podle id a výsledek `find` ověř `assert.ok`.
+
 ## Čtení z Neonu: singleflight by obešel značky `unstable_cache`
 
 `unstable_cache` zapisuje značky (`veletrhy`, `kriteria`, …) a lhůtu revalidace do `workUnitStore` požadavku, ve kterém
