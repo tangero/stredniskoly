@@ -243,7 +243,10 @@ test('zdrojUrl musí být platná http(s) adresa a tělo má strop', async () =>
   assert.equal((await navrhy.POST(pozadavek('/api/veletrhy/navrhy?nanecisto=1', { method: 'POST', telo: velke }))).status, 413);
 });
 
-test('automatické zveřejnění: vypnuté čeká na člověka, zapnuté provede úpravu času hned a jde vrátit', async () => {
+test('automatické zveřejnění: vypnuté čeká na člověka, zapnuté provede úpravu času hned a jde vrátit', async (t) => {
+  // Pevný den v sezóně: seznam akcí i kontrola návrhu skrývají proběhlé akce, takže s dnešním datem
+  // by test po skončení posledních vhodných akcí ve snímku (28. 11. 2026) nenašel žádnou.
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-01T10:00:00Z') });
   // Akce v sezóně s odkazem na podstránku: jinak by varování automatické zveřejnění správně zablokovalo.
   const cil = (await (await akce.GET(pozadavek('/api/veletrhy/akce'))).json()).akce
     .find((a) => a.start <= '2027-07-31' && new URL(a.url).pathname.length > 1 && (!a.datum || !/\d[:.]\d{2}/.test(a.datum)));
