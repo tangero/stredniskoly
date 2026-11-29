@@ -147,7 +147,7 @@ function Kriteria({ k }: { k: KriteriaOboru }) {
         </>
       )}
       {p.minima.length > 0 && <div>
-          <p>Minimální požadavky školy, tedy vylučující část kritérií, například minimum bodů:</p>
+          <p>{nove ? `Minimální požadavky školy v roce ${k.rok}, například minimum bodů z kritérií:` : `Minimální požadavky školy v roce ${k.rok}, například minimum bodů z kritérií (pro nové přijímací řízení platí nová kritéria):`}</p>
           <ul className="list-disc space-y-0.5 pl-5">
             {p.minima.map((m, i) => <li key={i}>{m.replace(/\.$/, '')}</li>)}
           </ul>
