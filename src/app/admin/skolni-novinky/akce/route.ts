@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { adminZPozadavku } from '@/lib/admin-relace';
 import { dotaz, jeDbNastavena } from '@/lib/novinky-db';
 import { jeNasPuvod } from '@/lib/portal-relace';
+import { obnovSkolniNovinky } from '@/lib/skolni-novinky-verejne';
 
 /** Ruční skrytí či obnovení článku, auditované v tabulce přepínačů. */
 export async function POST(request: NextRequest) {
@@ -31,6 +32,7 @@ export async function POST(request: NextRequest) {
          zmeneno = now(), zdroj_zmeny = excluded.zdroj_zmeny, duvod = excluded.duvod`,
       [`polozka:${id}`, akce === 'skryt' ? 'false' : 'true', duvod],
     );
+    obnovSkolniNovinky(redizo);
     return zpet(redizo, 'ok', akce === 'skryt' ? 'Článek je skrytý.' : 'Článek je znovu viditelný.');
   } catch {
     return zpet('', 'chyba', 'Změnu se nepodařilo uložit.');

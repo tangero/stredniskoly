@@ -1,0 +1,90 @@
+import { revalidateTag, unstable_cache } from 'next/cache';
+import { jeDbNastavena } from './novinky-db';
+import {
+  POCET_KYBLIKU_NOVINEK,
+  kyblikSkolnichNovinek,
+  nactiKyblikSkolnichNovinekZDb,
+  sestavNovinkySkolyZKybliku,
+  vytvorChranenyKyblik,
+  type NovinkySkoly,
+  type SnimekKyblikuSkolnichNovinek,
+} from './skolni-novinky';
+
+// ============================================================================
+// Veřejné čtení školních novinek přes Next.js Data Cache (10 kyblíků podle
+// poslední číslice REDIZO, platnost 12 hodin, okamžitá invalidace tagem).
+//
+// Proč kyblíky a ne per-škola dotaz při každém vypršení 60s CDN cache:
+// - 1 300 samostatných škol s 60s cache budilo Neon nepřetržitě (~110 CU-h/měsíc).
+// - 10 kyblíků po ~130 školách drží každý záznam bezpečně pod 2 MB limitem
+//   Next.js Data Cache a snižuje počet probuzení databáze řádově o ~90 %.
+// - Stejný vzor jako `portal-verejne.ts`, `portal-profil-verejne.ts`,
+//   `kriteria-skoly-verejne.ts` a `veletrhy-zdroj.ts`.
+//
+// Zachování kontraktu F6/P4:
+// 1. Výpadek DB se necachuje (výjimka projde ven → 503 + no-store; 30s jistič
+//    je fail-closed a dál vyhazuje chybu, nikdy nevrací prázdný seznam).
+// 2. Platnost termínů a `konec_platnosti` se počítají živě v JS k `ted`.
+// 3. Změna přepínače v `/admin/skolni-novinky/akce` okamžitě zneplatní tag
+//    příslušného kyblíku (`expire: 0`), takže se skrytí projeví do 60 s.
+// ============================================================================
+
+export const TAG_SKOLNI_NOVINKY = 'skolni-novinky';
+export const PLATNOST_CACHE_NOVINEK_S = 43200;
+
+export function tagKyblikuSkolnichNovinek(redizo: string): string {
+  return `${TAG_SKOLNI_NOVINKY}-${kyblikSkolnichNovinek(redizo)}`;
+}
+
+const kybliky = new Map<string, ReturnType<typeof vytvorChranenyKyblik<SnimekKyblikuSkolnichNovinek>>>();
+
+for (let i = 0; i < POCET_KYBLIKU_NOVINEK; i++) {
+  const k = String(i);
+  const tagKybliku = `${TAG_SKOLNI_NOVINKY}-${k}`;
+  const nactiZCache = unstable_cache(
+    async (): Promise<SnimekKyblikuSkolnichNovinek> => nactiKyblikSkolnichNovinekZDb(k),
+    ['skolni-novinky-kyblik', k],
+    { tags: [TAG_SKOLNI_NOVINKY, tagKybliku], revalidate: PLATNOST_CACHE_NOVINEK_S },
+  );
+  kybliky.set(
+    k,
+    vytvorChranenyKyblik<SnimekKyblikuSkolnichNovinek>({
+      jeDbNastavena,
+      nacti: nactiZCache,
+    }),
+  );
+}
+
+/** Veřejné čtení novinek jedné školy z 12h kyblíkové cache s živým přepočtem platnosti k `ted`. */
+export async function novinkySkolyVerejne(
+  redizo: string,
+  ted: Date = new Date(),
+): Promise<NovinkySkoly | null> {
+  const k = kyblikSkolnichNovinek(redizo);
+  const kyblik = kybliky.get(k);
+  if (!kyblik) return null;
+  const snimek = await kyblik.cti();
+  if (snimek === null) return null;
+  return sestavNovinkySkolyZKybliku(snimek, redizo, ted);
+}
+
+/** Zneplatní cache kyblíku pro jednu školu po ručním zásahu v administraci. */
+export function obnovSkolniNovinky(redizo: string): void {
+  const k = kyblikSkolnichNovinek(redizo);
+  kybliky.get(k)?.resetuj();
+  try {
+    revalidateTag(tagKyblikuSkolnichNovinek(redizo), { expire: 0 });
+  } catch {
+    // Mimo požadavek Next.js (skript, test) cache neexistuje.
+  }
+}
+
+/** Zneplatní všechny kyblíky školních novinek (po sklizni nebo globální změně přepínačů). */
+export function obnovVsechnySkolniNovinky(): void {
+  for (const kyblik of kybliky.values()) kyblik.resetuj();
+  try {
+    revalidateTag(TAG_SKOLNI_NOVINKY, { expire: 0 });
+  } catch {
+    // Mimo požadavek Next.js (skript, test) cache neexistuje.
+  }
+}

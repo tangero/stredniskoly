@@ -277,8 +277,115 @@ function serad(polozky: SkolniNovinka[]): SkolniNovinka[] {
   return [...dulezite, ...ostatni];
 }
 
+/** Počet kyblíků podle poslední číslice REDIZO (udrží každý záznam Data Cache bezpečně pod 2 MB). */
+export const POCET_KYBLIKU_NOVINEK = 10;
+
+/** Jak dlouho po výpadku DB jistič fail-closed odmítá opakované pokusy na téže instanci (30 s). */
+export const JISTIC_CHYBY_NOVINEK_MS = 30_000;
+
+/** Určí kyblík (`'0'` až `'9'`) z poslední číslice REDIZO. */
+export function kyblikSkolnichNovinek(redizo: string): string {
+  const znak = redizo.slice(-1);
+  return znak >= '0' && znak <= '9' ? znak : '0';
+}
+
+export interface RadekFeedKybliku {
+  redizo: string;
+  feed_url: string;
+  naposledy_ok: string | null;
+  chyby_v_rade: number;
+  typ: string | null;
+}
+
+export interface RadekNovinkyKybliku extends Omit<RadekNovinky, 'publikovano' | 'konec_platnosti' | 'vytvoreno'> {
+  redizo: string;
+  publikovano: string | null;
+  konec_platnosti: string | null;
+  vytvoreno: string | null;
+}
+
 /**
- * Novinky jedné školy k danému okamžiku.
+ * JSON-serializovatelný snímek jednoho kyblíku školních novinek pro `unstable_cache`.
+ *
+ * Ukládá surové řádky včetně `konec_platnosti`, `terminy` a `terminy_akce`, aby se
+ * platnost pozvánek a konec cyklu přepočítávaly živě k času dotazu (`ted`) v JS bez
+ * dalšího dotazu do databáze.
+ */
+export interface SnimekKyblikuSkolnichNovinek {
+  prepinace: [string, unknown][];
+  feedy: Record<string, RadekFeedKybliku>;
+  kPrijimackam: Record<string, RadekNovinkyKybliku[]>;
+  zivot: Record<string, RadekNovinkyKybliku[]>;
+}
+
+interface FeedSkoly {
+  feed_url: string;
+  naposledy_ok: Date | string | null;
+  chyby_v_rade: number;
+  typ?: string | null;
+}
+
+function prazdneNovinky(): NovinkySkoly {
+  return { polozky: [], zeZivota: [], zdrojOverenAt: null, zdrojUrl: null, zdrojVypadek: false, zVypisu: false };
+}
+
+function skrytaIdZPrepinacu(prepinace: Map<string, unknown>): string[] {
+  return [...prepinace.keys()]
+    .filter((k) => k.startsWith('polozka:') && jeVypnuto(prepinace, k))
+    .map((k) => k.slice('polozka:'.length))
+    .filter((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));
+}
+
+function sestavVysledekSkoly(vstupy: {
+  prepinace: Map<string, unknown>;
+  feed: FeedSkoly | undefined;
+  kPrijimackam: RadekNovinky[];
+  zivot: RadekNovinky[];
+  ted: Date;
+  filtrujKonecPlatnosti?: boolean;
+}): NovinkySkoly {
+  const { prepinace, feed: f, kPrijimackam, zivot, ted, filtrujKonecPlatnosti = false } = vstupy;
+  // Zprávy přečtené z výpisu aktualit (ne z kanálu novinek): čtečka bere titulek
+  // a datum ze šablony webu a chybovost je změřená jen na vzorku
+  // (docs/sonda-mimo-rss-2026.md). Vypnutím se škola chová jako škola bez zdroje.
+  if (f?.typ && TYPY_VYPISU.has(f.typ) && !ZOBRAZIT_VYPISY) {
+    return prazdneNovinky();
+  }
+
+  const zVypisu = Boolean(f?.typ && TYPY_VYPISU.has(f.typ));
+  // Rozbor u položky výpisu bez vlastního článku se nepoužije: položka vede na
+  // výpis sám a rozbor z něj mohl vzít termín jiné akce (stalo se u jedné karty
+  // před opravou sklízeče). Zahodí se celý ještě před rozhodnutím o kartě, ne
+  // jen věta. Takovou položku pozná identita „adresa výpisu#otisk titulku“
+  // (scripts/sklizec-novinek.py, precti_zdroj_vypisu), ne adresa: ta se může
+  // od adresy zdroje lišit přesměrováním. Položky s článkem rozbor mají.
+  // Uložená rozhodnutí z dřívějšího rozboru (třídy, zobrazení, konec platnosti)
+  // se tu nepřepočítávají: 1. 10. 2026 měla rozbor jediná taková položka a ta
+  // je prošlá, takže ji skrývá filtr platnosti. Sklízeč nové rozbory nedělá.
+  const bezRozboru = (r: RadekNovinky): RadekNovinky =>
+    zVypisu && /#[0-9a-f]{16}$/.test(r.identita ?? '') ? { ...r, souhrn: null, terminy_akce: null } : r;
+
+  const tedMs = ted.getTime();
+  const platny = (r: RadekNovinky) =>
+    !filtrujKonecPlatnosti || r.konec_platnosti == null || new Date(r.konec_platnosti).getTime() > tedMs;
+
+  const dnes = ted.toISOString().slice(0, 10);
+  const prevod = (r: RadekNovinky) => naPolozku(bezRozboru(r), prepinace, dnes);
+  const polozky = kPrijimackam.filter(platny).map(prevod).filter((p): p is SkolniNovinka => p !== null);
+  const zeZivota = zivot.filter(platny).map(prevod).filter((p): p is SkolniNovinka => p !== null);
+
+  return {
+    polozky: serad(polozky).slice(0, POCET_POLOZEK),
+    zeZivota,
+    zdrojOverenAt: naIso(f?.naposledy_ok ?? null),
+    zdrojUrl: f?.feed_url ?? null,
+    zdrojVypadek: (f?.chyby_v_rade ?? 0) > 0,
+    zVypisu,
+  };
+}
+
+/**
+ * Novinky jedné školy k danému okamžiku (přímé čtení z DB, bez Next.js cache).
  *
  * Vrací `null`, když databáze není nakonfigurovaná – to je jiný **stav** než
  * výpadek (ten skončí výjimkou), ale pro web má stejný důsledek: blok se
@@ -292,14 +399,11 @@ export async function novinkySkoly(
 
   const prepinace = await nactiPrepinace();
   if (jeVypnuto(prepinace, `skola:${redizo}`)) {
-    return { polozky: [], zeZivota: [], zdrojOverenAt: null, zdrojUrl: null, zdrojVypadek: false, zVypisu: false };
+    return prazdneNovinky();
   }
   // Skryté položky musí vypadnout už před SQL LIMIT. Jinak šest čerstvých
   // spamů zaplní celé okno a starší legitimní zprávy se nikdy nedostanou ven.
-  const skryteId = [...prepinace.keys()]
-    .filter((k) => k.startsWith('polozka:') && jeVypnuto(prepinace, k))
-    .map((k) => k.slice('polozka:'.length))
-    .filter((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));
+  const skryteId = skrytaIdZPrepinacu(prepinace);
 
   // Dva dotazy, ne jeden: zprávy ze života školy jsou v datech drtivá většina
   // (4 108 z 4 554 uložených položek k 20. 9. 2026). Jedno společné okno by u
@@ -328,42 +432,176 @@ export async function novinkySkoly(
     [redizo, ted.toISOString(), POCET_ZE_ZIVOTA, skryteId],
   );
 
-  const feed = await dotaz<{ feed_url: string; naposledy_ok: Date | string | null; chyby_v_rade: number; typ?: string }>(
+  const feed = await dotaz<FeedSkoly>(
     `select feed_url, naposledy_ok, chyby_v_rade, typ from skola_feed where redizo = $1`,
     [redizo],
   );
-  const f = feed.rows[0];
-  // Zprávy přečtené z výpisu aktualit (ne z kanálu novinek): čtečka bere titulek
-  // a datum ze šablony webu a chybovost je změřená jen na vzorku
-  // (docs/sonda-mimo-rss-2026.md). Vypnutím se škola chová jako škola bez zdroje.
-  if (f?.typ && TYPY_VYPISU.has(f.typ) && !ZOBRAZIT_VYPISY) {
-    return { polozky: [], zeZivota: [], zdrojOverenAt: null, zdrojUrl: null, zdrojVypadek: false, zVypisu: false };
+
+  return sestavVysledekSkoly({
+    prepinace,
+    feed: feed.rows[0],
+    kPrijimackam: kPrijimackam.rows,
+    zivot: zivot.rows,
+    ted,
+  });
+}
+
+function normalizujRadekKybliku(r: RadekNovinky & { redizo: string }): RadekNovinkyKybliku {
+  return {
+    ...r,
+    publikovano: naIso(r.publikovano),
+    konec_platnosti: naIso(r.konec_platnosti),
+    vytvoreno: naIso(r.vytvoreno),
+  };
+}
+
+function seskupPodleRedizo(radky: (RadekNovinky & { redizo: string })[]): Record<string, RadekNovinkyKybliku[]> {
+  const mapa: Record<string, RadekNovinkyKybliku[]> = {};
+  for (const r of radky) {
+    const klic = r.redizo;
+    if (!mapa[klic]) mapa[klic] = [];
+    mapa[klic].push(normalizujRadekKybliku(r));
+  }
+  return mapa;
+}
+
+/**
+ * Načte celý jeden kyblík (`right(redizo, 1) = kyblik`) školních novinek v jednom
+ * dávkovém běhu pro uložení do Next.js Data Cache. Výpadek DB se nepolyká (fail-closed).
+ */
+export async function nactiKyblikSkolnichNovinekZDb(
+  kyblik: string,
+  ted: Date = new Date(),
+): Promise<SnimekKyblikuSkolnichNovinek> {
+  const prepinace = await nactiPrepinace();
+  const skryteId = skrytaIdZPrepinacu(prepinace);
+  const isoTed = ted.toISOString();
+
+  const dotazKybliku = (podminkaZobrazeni: string) => `
+    with serazene as (
+      select n.redizo, n.id, n.identita, n.titulek, n.url, n.publikovano, n.vytvoreno, n.zobrazeni,
+             n.tridy, n.terminy, n.duvod, n.konec_platnosti,
+             r.souhrn, r.terminy as terminy_akce,
+             row_number() over (partition by n.redizo order by n.publikovano desc nulls last, n.vytvoreno desc) as rn
+        from skola_novinka n
+        left join skola_novinka_rozbor r on r.novinka_id = n.id
+       where right(n.redizo, 1) = $1
+         and n.zneplatneno is null
+         and not (n.id = any($3::uuid[]))
+         and ${podminkaZobrazeni}
+         and (n.konec_platnosti is null or n.konec_platnosti > $2)
+    )
+    select redizo, id, identita, titulek, url, publikovano, vytvoreno, zobrazeni,
+           tridy, terminy, duvod, konec_platnosti, souhrn, terminy_akce
+      from serazene
+     where rn <= $4
+     order by redizo, rn`;
+
+  const [kPrijimackam, zivot, feedy] = await Promise.all([
+    dotaz<RadekNovinky & { redizo: string }>(dotazKybliku(`n.zobrazeni <> 'seznam'`), [
+      kyblik,
+      isoTed,
+      skryteId,
+      OKNO_POLOZEK,
+    ]),
+    dotaz<RadekNovinky & { redizo: string }>(dotazKybliku(`n.zobrazeni = 'seznam'`), [
+      kyblik,
+      isoTed,
+      skryteId,
+      POCET_ZE_ZIVOTA,
+    ]),
+    dotaz<FeedSkoly & { redizo: string }>(
+      `select redizo, feed_url, naposledy_ok, chyby_v_rade, typ from skola_feed where right(redizo, 1) = $1`,
+      [kyblik],
+    ),
+  ]);
+
+  const mapaFeedu: Record<string, RadekFeedKybliku> = {};
+  for (const f of feedy.rows) {
+    mapaFeedu[f.redizo] = {
+      redizo: f.redizo,
+      feed_url: f.feed_url,
+      naposledy_ok: naIso(f.naposledy_ok),
+      chyby_v_rade: f.chyby_v_rade,
+      typ: f.typ ?? null,
+    };
   }
 
-  const zVypisu = Boolean(f?.typ && TYPY_VYPISU.has(f.typ));
-  // Rozbor u položky výpisu bez vlastního článku se nepoužije: položka vede na
-  // výpis sám a rozbor z něj mohl vzít termín jiné akce (stalo se u jedné karty
-  // před opravou sklízeče). Zahodí se celý ještě před rozhodnutím o kartě, ne
-  // jen věta. Takovou položku pozná identita „adresa výpisu#otisk titulku“
-  // (scripts/sklizec-novinek.py, precti_zdroj_vypisu), ne adresa: ta se může
-  // od adresy zdroje lišit přesměrováním. Položky s článkem rozbor mají.
-  // Uložená rozhodnutí z dřívějšího rozboru (třídy, zobrazení, konec platnosti)
-  // se tu nepřepočítávají: 1. 10. 2026 měla rozbor jediná taková položka a ta
-  // je prošlá, takže ji skrývá filtr platnosti. Sklízeč nové rozbory nedělá.
-  const bezRozboru = (r: RadekNovinky): RadekNovinky =>
-    zVypisu && /#[0-9a-f]{16}$/.test(r.identita ?? '') ? { ...r, souhrn: null, terminy_akce: null } : r;
+  return {
+    prepinace: [...prepinace.entries()],
+    feedy: mapaFeedu,
+    kPrijimackam: seskupPodleRedizo(kPrijimackam.rows),
+    zivot: seskupPodleRedizo(zivot.rows),
+  };
+}
 
-  const dnes = ted.toISOString().slice(0, 10);
-  const prevod = (r: RadekNovinky) => naPolozku(bezRozboru(r), prepinace, dnes);
-  const polozky = kPrijimackam.rows.map(prevod).filter((p): p is SkolniNovinka => p !== null);
-  const zeZivota = zivot.rows.map(prevod).filter((p): p is SkolniNovinka => p !== null);
+/**
+ * Sestaví odpověď `NovinkySkoly` pro jedno `redizo` ze zacachovaného snímku kyblíku.
+ * Všechny časové podmínky (`konec_platnosti`, budoucí termíny, konec cyklu) se
+ * vyhodnocují k času `ted` v JS bez přístupu k databázi.
+ */
+export function sestavNovinkySkolyZKybliku(
+  snimek: SnimekKyblikuSkolnichNovinek,
+  redizo: string,
+  ted: Date = new Date(),
+): NovinkySkoly {
+  const prepinace = new Map(snimek.prepinace);
+  if (jeVypnuto(prepinace, `skola:${redizo}`)) {
+    return prazdneNovinky();
+  }
+  return sestavVysledekSkoly({
+    prepinace,
+    feed: snimek.feedy[redizo],
+    kPrijimackam: snimek.kPrijimackam[redizo] ?? [],
+    zivot: snimek.zivot[redizo] ?? [],
+    ted,
+    filtrujKonecPlatnosti: true,
+  });
+}
+
+/**
+ * Ochrana fail-closed čtení pro jeden kyblík:
+ * - bez DB vrací `null` (nenakonfigurováno),
+ * - sloučí souběžná volání (singleflight),
+ * - při výpadku DB otevře 30s jistič, který **dál vyhazuje chybu** (nikdy nevrací prázdný seznam).
+ */
+export function vytvorChranenyKyblik<T>(nastaveni: {
+  jeDbNastavena: () => boolean;
+  nacti: () => Promise<T>;
+  jisticMs?: number;
+  hodiny?: () => number;
+}): { cti: () => Promise<T | null>; resetuj: () => void } {
+  const jisticMs = nastaveni.jisticMs ?? JISTIC_CHYBY_NOVINEK_MS;
+  const hodiny = nastaveni.hodiny ?? Date.now;
+  let bezici: Promise<T> | null = null;
+  let chybaDo = 0;
 
   return {
-    polozky: serad(polozky).slice(0, POCET_POLOZEK),
-    zeZivota,
-    zdrojOverenAt: naIso(f?.naposledy_ok ?? null),
-    zdrojUrl: f?.feed_url ?? null,
-    zdrojVypadek: (f?.chyby_v_rade ?? 0) > 0,
-    zVypisu,
+    async cti(): Promise<T | null> {
+      if (!nastaveni.jeDbNastavena()) return null;
+      if (hodiny() < chybaDo) {
+        throw new Error('Databáze školních novinek je dočasně nedostupná (jistič).');
+      }
+      if (!bezici) {
+        bezici = nastaveni
+          .nacti()
+          .then((hodnota) => {
+            chybaDo = 0;
+            return hodnota;
+          })
+          .catch((chyba) => {
+            chybaDo = hodiny() + jisticMs;
+            throw chyba;
+          })
+          .finally(() => {
+            bezici = null;
+          });
+      }
+      return bezici;
+    },
+    resetuj(): void {
+      chybaDo = 0;
+      bezici = null;
+    },
   };
 }

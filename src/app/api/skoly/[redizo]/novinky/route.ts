@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { novinkySkoly } from '@/lib/skolni-novinky';
+import { novinkySkolyVerejne } from '@/lib/skolni-novinky-verejne';
 
 // ============================================================================
 // Novinky z webu školy pro blok na stránce školy.
@@ -34,7 +34,7 @@ export async function GET(
   }
 
   try {
-    const novinky = await novinkySkoly(redizo);
+    const novinky = await novinkySkolyVerejne(redizo);
     if (novinky === null) {
       // Databáze není nakonfigurovaná. Jiný stav než výpadek (jiný alarm
       // v dohledu), ale pro čtenáře stejný důsledek: blok se nerenderuje.
