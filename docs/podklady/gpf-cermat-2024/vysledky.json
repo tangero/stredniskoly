@@ -202,12 +202,32 @@
       "podil_ztracenych_bodu": 0.038
      }
     },
-    "prumer_bodu": 20.15
+    "prumer_bodu": 20.15,
+    "ztraty": {
+     "ztraceno_bodu": 29.85,
+     "ztraceno_ve_vynechanych_ulohach": 7.34,
+     "podil_ztrat_ve_vynechanych_ulohach": 0.2459,
+     "geometrie_a_mereni_podil_ztracenych_bodu": 0.5078,
+     "geometrie_a_mereni_vaha_v_testu": 0.44
+    }
    },
    "rozptyl": {
-    "sd_uvnitr_dovednosti_prumer": 0.0936,
-    "sd_mezi_dovednostmi": 0.131,
-    "dovednosti_s_2_a_vice_polozkami": 7
+    "hlavni": {
+     "eta2_mezi_dovednostmi": 0.6577,
+     "eta2_nahodne_prirazeni_prumer": 0.3913,
+     "p_permutacni": 0.0257,
+     "permutaci": 20000,
+     "pozic": 23,
+     "dovednosti": 9
+    },
+    "vedlejsi": {
+     "eta2_mezi_dovednostmi": 0.5247,
+     "eta2_nahodne_prirazeni_prumer": 0.3469,
+     "p_permutacni": 0.094,
+     "permutaci": 20000,
+     "pozic": 23,
+     "dovednosti": 8
+    }
    },
    "varianta_vedlejsi": {
     "N1.4": {
@@ -300,103 +320,103 @@
    },
    "pasma": {
     "dolni": {
-     "uchazecu": 30389,
+     "uchazecu": 30699,
      "body_od_do": [
       0,
       13
      ],
      "polozky": {
       "b1": {
-       "podil_bodu": 0.0221,
-       "vynechani": 0.2984
+       "podil_bodu": 0.0223,
+       "vynechani": 0.2983
       },
       "b2": {
-       "podil_bodu": 0.0066,
-       "vynechani": 0.5459
+       "podil_bodu": 0.0068,
+       "vynechani": 0.5452
       },
       "b3.1": {
-       "podil_bodu": 0.3077,
-       "vynechani": 0.1275
+       "podil_bodu": 0.3107,
+       "vynechani": 0.1268
       },
       "b3.2": {
-       "podil_bodu": 0.2923,
-       "vynechani": 0.1275
+       "podil_bodu": 0.2953,
+       "vynechani": 0.1268
       },
       "b4.1": {
-       "podil_bodu": 0.0127,
-       "vynechani": 0.1015
+       "podil_bodu": 0.0128,
+       "vynechani": 0.1009
       },
       "b4.2": {
-       "podil_bodu": 0.3673,
-       "vynechani": 0.1015
+       "podil_bodu": 0.3706,
+       "vynechani": 0.1009
       },
       "b4.3": {
-       "podil_bodu": 0.0695,
-       "vynechani": 0.1015
+       "podil_bodu": 0.0705,
+       "vynechani": 0.1009
       },
       "b5.1": {
-       "podil_bodu": 0.0646,
-       "vynechani": 0.1576
+       "podil_bodu": 0.0659,
+       "vynechani": 0.1567
       },
       "b5.2": {
-       "podil_bodu": 0.0386,
-       "vynechani": 0.1576
+       "podil_bodu": 0.0393,
+       "vynechani": 0.1567
       },
       "b6.1": {
-       "podil_bodu": 0.0105,
-       "vynechani": 0.4928
+       "podil_bodu": 0.0107,
+       "vynechani": 0.4925
       },
       "b6.2": {
-       "podil_bodu": 0.0161,
-       "vynechani": 0.4928
+       "podil_bodu": 0.0163,
+       "vynechani": 0.4925
       },
       "b7.1": {
-       "podil_bodu": 0.2256,
-       "vynechani": 0.2274
+       "podil_bodu": 0.2272,
+       "vynechani": 0.2268
       },
       "b7.2": {
-       "podil_bodu": 0.2309,
-       "vynechani": 0.2274
+       "podil_bodu": 0.2325,
+       "vynechani": 0.2268
       },
       "b8.1": {
-       "podil_bodu": 0.0064,
-       "vynechani": 0.6229
+       "podil_bodu": 0.0066,
+       "vynechani": 0.6224
       },
       "b8.2": {
-       "podil_bodu": 0.006,
-       "vynechani": 0.6229
+       "podil_bodu": 0.0063,
+       "vynechani": 0.6224
       },
       "b9": {
-       "podil_bodu": 0.1236,
-       "vynechani": 0.317
+       "podil_bodu": 0.1242,
+       "vynechani": 0.3168
       },
       "b10": {
-       "podil_bodu": 0.0349,
-       "vynechani": 0.5765
+       "podil_bodu": 0.0352,
+       "vynechani": 0.5768
       },
       "b11": {
-       "podil_bodu": 0.327,
-       "vynechani": 0.0368
+       "podil_bodu": 0.3292,
+       "vynechani": 0.0365
       },
       "b12": {
-       "podil_bodu": 0.1667,
-       "vynechani": 0.0538
+       "podil_bodu": 0.168,
+       "vynechani": 0.0536
       },
       "b13": {
-       "podil_bodu": 0.21,
-       "vynechani": 0.0736
+       "podil_bodu": 0.2103,
+       "vynechani": 0.0733
       },
       "b14": {
-       "podil_bodu": 0.1905,
-       "vynechani": 0.0638
+       "podil_bodu": 0.1912,
+       "vynechani": 0.0637
       },
       "b15": {
-       "podil_bodu": 0.2164,
+       "podil_bodu": 0.2169,
        "vynechani": 0.036
       },
       "b16": {
-       "podil_bodu": 0.3222,
-       "vynechani": 0.042
+       "podil_bodu": 0.3238,
+       "vynechani": 0.0419
       }
      },
      "dovednosti": {
@@ -406,8 +426,8 @@
         "b15"
        ],
        "max": 4,
-       "ziskano": 0.671,
-       "podil_bodu": 0.1678,
+       "ziskano": 0.673,
+       "podil_bodu": 0.1683,
        "podil_ztracenych_bodu": 0.0789
       },
       "M1.2": {
@@ -420,18 +440,18 @@
         "b13"
        ],
        "max": 12,
-       "ziskano": 0.511,
-       "podil_bodu": 0.0426,
-       "podil_ztracenych_bodu": 0.2722
+       "ziskano": 0.514,
+       "podil_bodu": 0.0428,
+       "podil_ztracenych_bodu": 0.2725
       },
       "N2.2": {
        "pozice": [
         "b3.1"
        ],
        "max": 2,
-       "ziskano": 0.615,
-       "podil_bodu": 0.3077,
-       "podil_ztracenych_bodu": 0.0328
+       "ziskano": 0.621,
+       "podil_bodu": 0.3107,
+       "podil_ztracenych_bodu": 0.0327
       },
       "N6.1": {
        "pozice": [
@@ -439,9 +459,9 @@
         "b16"
        ],
        "max": 8,
-       "ziskano": 2.518,
-       "podil_bodu": 0.3147,
-       "podil_ztracenych_bodu": 0.1299
+       "ziskano": 2.533,
+       "podil_bodu": 0.3167,
+       "podil_ztracenych_bodu": 0.1297
       },
       "A2.1": {
        "pozice": [
@@ -450,8 +470,8 @@
         "b4.3"
        ],
        "max": 4,
-       "ziskano": 0.519,
-       "podil_bodu": 0.1298,
+       "ziskano": 0.524,
+       "podil_bodu": 0.1311,
        "podil_ztracenych_bodu": 0.0825
       },
       "A3.3": {
@@ -461,8 +481,8 @@
         "b14"
        ],
        "max": 6,
-       "ziskano": 0.588,
-       "podil_bodu": 0.0979,
+       "ziskano": 0.593,
+       "podil_bodu": 0.0988,
        "podil_ztracenych_bodu": 0.1283
       },
       "N1.4": {
@@ -471,8 +491,8 @@
         "b7.2"
        ],
        "max": 4,
-       "ziskano": 0.913,
-       "podil_bodu": 0.2283,
+       "ziskano": 0.919,
+       "podil_bodu": 0.2298,
        "podil_ztracenych_bodu": 0.0731
       },
       "G1.1": {
@@ -482,8 +502,8 @@
         "b11"
        ],
        "max": 8,
-       "ziskano": 1.13,
-       "podil_bodu": 0.1412,
+       "ziskano": 1.137,
+       "podil_bodu": 0.1421,
        "podil_ztracenych_bodu": 0.1628
       },
       "G2.1": {
@@ -491,111 +511,118 @@
         "b12"
        ],
        "max": 2,
-       "ziskano": 0.333,
-       "podil_bodu": 0.1667,
+       "ziskano": 0.336,
+       "podil_bodu": 0.168,
        "podil_ztracenych_bodu": 0.0395
       }
      },
-     "prumer_bodu": 7.8
+     "prumer_bodu": 7.85,
+     "ztraty": {
+      "ztraceno_bodu": 42.15,
+      "ztraceno_ve_vynechanych_ulohach": 11.79,
+      "podil_ztrat_ve_vynechanych_ulohach": 0.2797,
+      "geometrie_a_mereni_podil_ztracenych_bodu": 0.4748,
+      "geometrie_a_mereni_vaha_v_testu": 0.44
+     }
     },
     "stredni": {
-     "uchazecu": 30388,
+     "uchazecu": 31664,
      "body_od_do": [
-      13,
+      14,
       25
      ],
      "polozky": {
       "b1": {
-       "podil_bodu": 0.1,
-       "vynechani": 0.2791
+       "podil_bodu": 0.1052,
+       "vynechani": 0.2761
       },
       "b2": {
-       "podil_bodu": 0.0644,
-       "vynechani": 0.3708
+       "podil_bodu": 0.0698,
+       "vynechani": 0.3615
       },
       "b3.1": {
-       "podil_bodu": 0.7079,
-       "vynechani": 0.0215
+       "podil_bodu": 0.7132,
+       "vynechani": 0.0203
       },
       "b3.2": {
-       "podil_bodu": 0.7201,
-       "vynechani": 0.0215
+       "podil_bodu": 0.7275,
+       "vynechani": 0.0203
       },
       "b4.1": {
-       "podil_bodu": 0.0552,
-       "vynechani": 0.0311
+       "podil_bodu": 0.0576,
+       "vynechani": 0.03
       },
       "b4.2": {
-       "podil_bodu": 0.769,
-       "vynechani": 0.0311
+       "podil_bodu": 0.7759,
+       "vynechani": 0.03
       },
       "b4.3": {
-       "podil_bodu": 0.302,
-       "vynechani": 0.0311
+       "podil_bodu": 0.3101,
+       "vynechani": 0.03
       },
       "b5.1": {
-       "podil_bodu": 0.312,
-       "vynechani": 0.0459
+       "podil_bodu": 0.3219,
+       "vynechani": 0.0445
       },
       "b5.2": {
-       "podil_bodu": 0.2219,
-       "vynechani": 0.0459
+       "podil_bodu": 0.2296,
+       "vynechani": 0.0445
       },
       "b6.1": {
-       "podil_bodu": 0.1447,
-       "vynechani": 0.3591
+       "podil_bodu": 0.1555,
+       "vynechani": 0.3508
       },
       "b6.2": {
-       "podil_bodu": 0.1343,
-       "vynechani": 0.3591
+       "podil_bodu": 0.1436,
+       "vynechani": 0.3508
       },
       "b7.1": {
-       "podil_bodu": 0.5811,
-       "vynechani": 0.1275
+       "podil_bodu": 0.5903,
+       "vynechani": 0.1242
       },
       "b7.2": {
-       "podil_bodu": 0.5881,
-       "vynechani": 0.1275
+       "podil_bodu": 0.5971,
+       "vynechani": 0.1242
       },
       "b8.1": {
-       "podil_bodu": 0.103,
-       "vynechani": 0.4748
+       "podil_bodu": 0.1115,
+       "vynechani": 0.4651
       },
       "b8.2": {
-       "podil_bodu": 0.0878,
-       "vynechani": 0.4748
+       "podil_bodu": 0.0946,
+       "vynechani": 0.4651
       },
       "b9": {
-       "podil_bodu": 0.2665,
-       "vynechani": 0.243
+       "podil_bodu": 0.2715,
+       "vynechani": 0.2395
       },
       "b10": {
-       "podil_bodu": 0.1733,
-       "vynechani": 0.5034
+       "podil_bodu": 0.182,
+       "vynechani": 0.4966
       },
       "b11": {
-       "podil_bodu": 0.7466,
-       "vynechani": 0.0053
+       "podil_bodu": 0.7553,
+       "vynechani": 0.005
       },
       "b12": {
-       "podil_bodu": 0.4051,
-       "vynechani": 0.0363
+       "podil_bodu": 0.4144,
+       "vynechani": 0.0359
       },
       "b13": {
-       "podil_bodu": 0.2539,
-       "vynechani": 0.0642
+       "podil_bodu": 0.2562,
+       "vynechani": 0.0641
       },
       "b14": {
-       "podil_bodu": 0.4459,
-       "vynechani": 0.0295
+       "podil_bodu": 0.4563,
+       "vynechani": 0.0286
       },
       "b15": {
-       "podil_bodu": 0.3124,
-       "vynechani": 0.0103
+       "podil_bodu": 0.3154,
+       "vynechani": 0.01
       },
       "b16": {
-       "podil_bodu": 0.6705,
-       "vynechani": 0.0102
+       "podil_bodu": 0.678,
+       "vynechani": 0.0097
       }
      },
      "dovednosti": {
@@ -605,9 +632,9 @@
         "b15"
        ],
        "max": 4,
-       "ziskano": 1.037,
-       "podil_bodu": 0.2593,
-       "podil_ztracenych_bodu": 0.0951
+       "ziskano": 1.051,
+       "podil_bodu": 0.2628,
+       "podil_ztracenych_bodu": 0.0958
       },
       "M1.2": {
        "pozice": [
@@ -619,18 +646,18 @@
         "b13"
        ],
        "max": 12,
-       "ziskano": 1.576,
-       "podil_bodu": 0.1313,
-       "podil_ztracenych_bodu": 0.3345
+       "ziskano": 1.662,
+       "podil_bodu": 0.1385,
+       "podil_ztracenych_bodu": 0.3357
       },
       "N2.2": {
        "pozice": [
         "b3.1"
        ],
        "max": 2,
-       "ziskano": 1.416,
-       "podil_bodu": 0.7079,
-       "podil_ztracenych_bodu": 0.0187
+       "ziskano": 1.426,
+       "podil_bodu": 0.7132,
+       "podil_ztracenych_bodu": 0.0186
       },
       "N6.1": {
        "pozice": [
@@ -638,9 +665,9 @@
         "b16"
        ],
        "max": 8,
-       "ziskano": 5.463,
-       "podil_bodu": 0.6829,
-       "podil_ztracenych_bodu": 0.0814
+       "ziskano": 5.523,
+       "podil_bodu": 0.6904,
+       "podil_ztracenych_bodu": 0.0804
       },
       "A2.1": {
        "pozice": [
@@ -649,9 +676,9 @@
         "b4.3"
        ],
        "max": 4,
-       "ziskano": 1.428,
-       "podil_bodu": 0.357,
-       "podil_ztracenych_bodu": 0.0825
+       "ziskano": 1.454,
+       "podil_bodu": 0.3634,
+       "podil_ztracenych_bodu": 0.0827
       },
       "A3.3": {
        "pozice": [
@@ -660,9 +687,9 @@
         "b14"
        ],
        "max": 6,
-       "ziskano": 1.96,
-       "podil_bodu": 0.3266,
-       "podil_ztracenych_bodu": 0.1297
+       "ziskano": 2.016,
+       "podil_bodu": 0.3359,
+       "podil_ztracenych_bodu": 0.1294
       },
       "N1.4": {
        "pozice": [
@@ -670,9 +697,9 @@
         "b7.2"
        ],
        "max": 4,
-       "ziskano": 2.338,
-       "podil_bodu": 0.5846,
-       "podil_ztracenych_bodu": 0.0533
+       "ziskano": 2.375,
+       "podil_bodu": 0.5937,
+       "podil_ztracenych_bodu": 0.0528
       },
       "G1.1": {
        "pozice": [
@@ -681,120 +708,127 @@
         "b11"
        ],
        "max": 8,
-       "ziskano": 2.813,
-       "podil_bodu": 0.3516,
-       "podil_ztracenych_bodu": 0.1665
+       "ziskano": 2.871,
+       "podil_bodu": 0.3589,
+       "podil_ztracenych_bodu": 0.1666
       },
       "G2.1": {
        "pozice": [
         "b12"
        ],
        "max": 2,
-       "ziskano": 0.81,
-       "podil_bodu": 0.4051,
-       "podil_ztracenych_bodu": 0.0382
+       "ziskano": 0.829,
+       "podil_bodu": 0.4144,
+       "podil_ztracenych_bodu": 0.038
       }
      },
-     "prumer_bodu": 18.84
+     "prumer_bodu": 19.21,
+     "ztraty": {
+      "ztraceno_bodu": 30.79,
+      "ztraceno_ve_vynechanych_ulohach": 7.7,
+      "podil_ztrat_ve_vynechanych_ulohach": 0.2501,
+      "geometrie_a_mereni_podil_ztracenych_bodu": 0.5403,
+      "geometrie_a_mereni_vaha_v_testu": 0.44
+     }
     },
     "horni": {
-     "uchazecu": 30389,
+     "uchazecu": 28803,
      "body_od_do": [
-      25,
+      26,
       50
      ],
      "polozky": {
       "b1": {
-       "podil_bodu": 0.4112,
-       "vynechani": 0.1415
+       "podil_bodu": 0.4233,
+       "vynechani": 0.1371
       },
       "b2": {
-       "podil_bodu": 0.4061,
-       "vynechani": 0.0874
+       "podil_bodu": 0.4194,
+       "vynechani": 0.0809
       },
       "b3.1": {
-       "podil_bodu": 0.8505,
-       "vynechani": 0.0015
+       "podil_bodu": 0.8538,
+       "vynechani": 0.0013
       },
       "b3.2": {
-       "podil_bodu": 0.8937,
-       "vynechani": 0.0015
+       "podil_bodu": 0.8966,
+       "vynechani": 0.0013
       },
       "b4.1": {
-       "podil_bodu": 0.1969,
-       "vynechani": 0.0026
+       "podil_bodu": 0.2024,
+       "vynechani": 0.002
       },
       "b4.2": {
-       "podil_bodu": 0.9509,
-       "vynechani": 0.0026
+       "podil_bodu": 0.9542,
+       "vynechani": 0.002
       },
       "b4.3": {
-       "podil_bodu": 0.5822,
-       "vynechani": 0.0026
+       "podil_bodu": 0.59,
+       "vynechani": 0.002
       },
       "b5.1": {
-       "podil_bodu": 0.6766,
-       "vynechani": 0.0055
+       "podil_bodu": 0.6871,
+       "vynechani": 0.0046
       },
       "b5.2": {
-       "podil_bodu": 0.5597,
-       "vynechani": 0.0055
+       "podil_bodu": 0.5711,
+       "vynechani": 0.0046
       },
       "b6.1": {
-       "podil_bodu": 0.6476,
-       "vynechani": 0.0815
+       "podil_bodu": 0.6647,
+       "vynechani": 0.0742
       },
       "b6.2": {
-       "podil_bodu": 0.6528,
-       "vynechani": 0.0815
+       "podil_bodu": 0.6722,
+       "vynechani": 0.0742
       },
       "b7.1": {
-       "podil_bodu": 0.8597,
-       "vynechani": 0.0277
+       "podil_bodu": 0.867,
+       "vynechani": 0.0253
       },
       "b7.2": {
-       "podil_bodu": 0.8687,
-       "vynechani": 0.0277
+       "podil_bodu": 0.8764,
+       "vynechani": 0.0253
       },
       "b8.1": {
-       "podil_bodu": 0.6179,
-       "vynechani": 0.1066
+       "podil_bodu": 0.6377,
+       "vynechani": 0.096
       },
       "b8.2": {
-       "podil_bodu": 0.527,
-       "vynechani": 0.1066
+       "podil_bodu": 0.5443,
+       "vynechani": 0.096
       },
       "b9": {
-       "podil_bodu": 0.5507,
-       "vynechani": 0.1084
+       "podil_bodu": 0.5618,
+       "vynechani": 0.1043
       },
       "b10": {
-       "podil_bodu": 0.5835,
-       "vynechani": 0.2086
+       "podil_bodu": 0.5978,
+       "vynechani": 0.1989
       },
       "b11": {
-       "podil_bodu": 0.928,
+       "podil_bodu": 0.9307,
        "vynechani": 0.0007
       },
       "b12": {
-       "podil_bodu": 0.7284,
-       "vynechani": 0.0219
+       "podil_bodu": 0.7372,
+       "vynechani": 0.0216
       },
       "b13": {
-       "podil_bodu": 0.4666,
-       "vynechani": 0.0483
+       "podil_bodu": 0.476,
+       "vynechani": 0.0478
       },
       "b14": {
-       "podil_bodu": 0.7793,
-       "vynechani": 0.0109
+       "podil_bodu": 0.7884,
+       "vynechani": 0.0106
       },
       "b15": {
-       "podil_bodu": 0.5108,
-       "vynechani": 0.0031
+       "podil_bodu": 0.519,
+       "vynechani": 0.0028
       },
       "b16": {
-       "podil_bodu": 0.8708,
-       "vynechani": 0.0026
+       "podil_bodu": 0.8755,
+       "vynechani": 0.0025
       }
      },
      "dovednosti": {
@@ -804,9 +838,9 @@
         "b15"
        ],
        "max": 4,
-       "ziskano": 1.944,
-       "podil_bodu": 0.4859,
-       "podil_ztracenych_bodu": 0.127
+       "ziskano": 1.98,
+       "podil_bodu": 0.495,
+       "podil_ztracenych_bodu": 0.1286
       },
       "M1.2": {
        "pozice": [
@@ -818,18 +852,18 @@
         "b13"
        ],
        "max": 12,
-       "ziskano": 6.636,
-       "podil_bodu": 0.553,
-       "podil_ztracenych_bodu": 0.3313
+       "ziskano": 6.828,
+       "podil_bodu": 0.569,
+       "podil_ztracenych_bodu": 0.3293
       },
       "N2.2": {
        "pozice": [
         "b3.1"
        ],
        "max": 2,
-       "ziskano": 1.701,
-       "podil_bodu": 0.8505,
-       "podil_ztracenych_bodu": 0.0185
+       "ziskano": 1.708,
+       "podil_bodu": 0.8538,
+       "podil_ztracenych_bodu": 0.0186
       },
       "N6.1": {
        "pozice": [
@@ -837,9 +871,9 @@
         "b16"
        ],
        "max": 8,
-       "ziskano": 7.012,
-       "podil_bodu": 0.8765,
-       "podil_ztracenych_bodu": 0.061
+       "ziskano": 7.046,
+       "podil_bodu": 0.8808,
+       "podil_ztracenych_bodu": 0.0607
       },
       "A2.1": {
        "pozice": [
@@ -848,9 +882,9 @@
         "b4.3"
        ],
        "max": 4,
-       "ziskano": 2.312,
-       "podil_bodu": 0.578,
-       "podil_ztracenych_bodu": 0.1042
+       "ziskano": 2.337,
+       "podil_bodu": 0.5842,
+       "podil_ztracenych_bodu": 0.1059
       },
       "A3.3": {
        "pozice": [
@@ -859,9 +893,9 @@
         "b14"
        ],
        "max": 6,
-       "ziskano": 4.031,
-       "podil_bodu": 0.6719,
-       "podil_ztracenych_bodu": 0.1216
+       "ziskano": 4.093,
+       "podil_bodu": 0.6822,
+       "podil_ztracenych_bodu": 0.1214
       },
       "N1.4": {
        "pozice": [
@@ -869,9 +903,9 @@
         "b7.2"
        ],
        "max": 4,
-       "ziskano": 3.457,
-       "podil_bodu": 0.8642,
-       "podil_ztracenych_bodu": 0.0336
+       "ziskano": 3.487,
+       "podil_bodu": 0.8717,
+       "podil_ztracenych_bodu": 0.0327
       },
       "G1.1": {
        "pozice": [
@@ -880,21 +914,28 @@
         "b11"
        ],
        "max": 8,
-       "ziskano": 5.259,
-       "podil_bodu": 0.6573,
-       "podil_ztracenych_bodu": 0.1693
+       "ziskano": 5.34,
+       "podil_bodu": 0.6675,
+       "podil_ztracenych_bodu": 0.1694
       },
       "G2.1": {
        "pozice": [
         "b12"
        ],
        "max": 2,
-       "ziskano": 1.457,
-       "podil_bodu": 0.7284,
+       "ziskano": 1.474,
+       "podil_bodu": 0.7372,
        "podil_ztracenych_bodu": 0.0335
       }
      },
-     "prumer_bodu": 33.81
+     "prumer_bodu": 34.29,
+     "ztraty": {
+      "ztraceno_bodu": 15.71,
+      "ztraceno_ve_vynechanych_ulohach": 2.21,
+      "podil_ztrat_ve_vynechanych_ulohach": 0.1405,
+      "geometrie_a_mereni_podil_ztracenych_bodu": 0.5321,
+      "geometrie_a_mereni_vaha_v_testu": 0.44
+     }
     }
    },
    "skupiny": {
@@ -1091,7 +1132,14 @@
        "podil_ztracenych_bodu": 0.0376
       }
      },
-     "prumer_bodu": 30.05
+     "prumer_bodu": 30.05,
+     "ztraty": {
+      "ztraceno_bodu": 19.95,
+      "ztraceno_ve_vynechanych_ulohach": 3.52,
+      "podil_ztrat_ve_vynechanych_ulohach": 0.1763,
+      "geometrie_a_mereni_podil_ztracenych_bodu": 0.5304,
+      "geometrie_a_mereni_vaha_v_testu": 0.44
+     }
     },
     "ostatni": {
      "uchazecu": 72636,
@@ -1286,8 +1334,22 @@
        "podil_ztracenych_bodu": 0.038
       }
      },
-     "prumer_bodu": 17.62
+     "prumer_bodu": 17.62,
+     "ztraty": {
+      "ztraceno_bodu": 32.38,
+      "ztraceno_ve_vynechanych_ulohach": 8.32,
+      "podil_ztrat_ve_vynechanych_ulohach": 0.2569,
+      "geometrie_a_mereni_podil_ztracenych_bodu": 0.5042,
+      "geometrie_a_mereni_vaha_v_testu": 0.44
+     }
     }
+   },
+   "poradova_korelace_dovednosti": {
+    "dolni_horni": 0.6833,
+    "dolni_stredni": 0.8,
+    "stredni_horni": 0.8667,
+    "gy4_ostatni": 0.9167,
+    "metoda": "Spearman, podíl bodů dovedností (hlavní přiřazení)"
    }
   },
   "M4-B": {
@@ -1497,12 +1559,32 @@
       "podil_ztracenych_bodu": 0.0705
      }
     },
-    "prumer_bodu": 24.25
+    "prumer_bodu": 24.25,
+    "ztraty": {
+     "ztraceno_bodu": 25.75,
+     "ztraceno_ve_vynechanych_ulohach": 5.19,
+     "podil_ztrat_ve_vynechanych_ulohach": 0.2014,
+     "geometrie_a_mereni_podil_ztracenych_bodu": 0.3245,
+     "geometrie_a_mereni_vaha_v_testu": 0.3
+    }
    },
    "rozptyl": {
-    "sd_uvnitr_dovednosti_prumer": 0.1167,
-    "sd_mezi_dovednostmi": 0.1177,
-    "dovednosti_s_2_a_vice_polozkami": 7
+    "hlavni": {
+     "eta2_mezi_dovednostmi": 0.5271,
+     "eta2_nahodne_prirazeni_prumer": 0.4755,
+     "p_permutacni": 0.3589,
+     "permutaci": 20000,
+     "pozic": 23,
+     "dovednosti": 10
+    },
+    "vedlejsi": {
+     "eta2_mezi_dovednostmi": 0.722,
+     "eta2_nahodne_prirazeni_prumer": 0.4661,
+     "p_permutacni": 0.0374,
+     "permutaci": 20000,
+     "pozic": 23,
+     "dovednosti": 10
+    }
    },
    "varianta_vedlejsi": {
     "M1.1": {
@@ -1611,103 +1693,103 @@
    },
    "pasma": {
     "dolni": {
-     "uchazecu": 29735,
+     "uchazecu": 29994,
      "body_od_do": [
       0,
       16
      ],
      "polozky": {
       "b1": {
-       "podil_bodu": 0.2344,
-       "vynechani": 0.2182
+       "podil_bodu": 0.2348,
+       "vynechani": 0.218
       },
       "b2": {
-       "podil_bodu": 0.0416,
-       "vynechani": 0.3097
+       "podil_bodu": 0.0421,
+       "vynechani": 0.3096
       },
       "b3.1": {
-       "podil_bodu": 0.4361,
-       "vynechani": 0.0851
+       "podil_bodu": 0.4387,
+       "vynechani": 0.0845
       },
       "b3.2": {
-       "podil_bodu": 0.2428,
-       "vynechani": 0.0851
+       "podil_bodu": 0.245,
+       "vynechani": 0.0845
       },
       "b4.1": {
-       "podil_bodu": 0.0816,
-       "vynechani": 0.0886
+       "podil_bodu": 0.0823,
+       "vynechani": 0.088
       },
       "b4.2": {
-       "podil_bodu": 0.0149,
-       "vynechani": 0.0886
+       "podil_bodu": 0.0151,
+       "vynechani": 0.088
       },
       "b4.3": {
-       "podil_bodu": 0.0751,
-       "vynechani": 0.0886
+       "podil_bodu": 0.0764,
+       "vynechani": 0.088
       },
       "b5.1": {
-       "podil_bodu": 0.0983,
-       "vynechani": 0.2008
+       "podil_bodu": 0.0998,
+       "vynechani": 0.1996
       },
       "b5.2": {
-       "podil_bodu": 0.3484,
-       "vynechani": 0.2008
+       "podil_bodu": 0.3511,
+       "vynechani": 0.1996
       },
       "b6.1": {
-       "podil_bodu": 0.0235,
-       "vynechani": 0.4663
+       "podil_bodu": 0.024,
+       "vynechani": 0.4654
       },
       "b6.2": {
-       "podil_bodu": 0.0319,
-       "vynechani": 0.4663
+       "podil_bodu": 0.0327,
+       "vynechani": 0.4654
       },
       "b7.1": {
-       "podil_bodu": 0.0556,
-       "vynechani": 0.3067
+       "podil_bodu": 0.0563,
+       "vynechani": 0.3059
       },
       "b7.2": {
-       "podil_bodu": 0.0179,
-       "vynechani": 0.3067
+       "podil_bodu": 0.018,
+       "vynechani": 0.3059
       },
       "b8.1": {
-       "podil_bodu": 0.1841,
+       "podil_bodu": 0.1852,
        "vynechani": 0.2685
       },
       "b8.2": {
-       "podil_bodu": 0.0468,
+       "podil_bodu": 0.0469,
        "vynechani": 0.2685
       },
       "b9": {
-       "podil_bodu": 0.0746,
-       "vynechani": 0.4459
+       "podil_bodu": 0.0755,
+       "vynechani": 0.4453
       },
       "b10": {
-       "podil_bodu": 0.0743,
-       "vynechani": 0.3299
+       "podil_bodu": 0.0747,
+       "vynechani": 0.3293
       },
       "b11": {
-       "podil_bodu": 0.381,
-       "vynechani": 0.0128
+       "podil_bodu": 0.3833,
+       "vynechani": 0.0127
       },
       "b12": {
-       "podil_bodu": 0.157,
-       "vynechani": 0.0309
+       "podil_bodu": 0.1574,
+       "vynechani": 0.0308
       },
       "b13": {
-       "podil_bodu": 0.3092,
-       "vynechani": 0.018
+       "podil_bodu": 0.311,
+       "vynechani": 0.0179
       },
       "b14": {
-       "podil_bodu": 0.2109,
-       "vynechani": 0.0491
+       "podil_bodu": 0.2116,
+       "vynechani": 0.049
       },
       "b15": {
-       "podil_bodu": 0.2428,
+       "podil_bodu": 0.2434,
        "vynechani": 0.0138
       },
       "b16": {
-       "podil_bodu": 0.4502,
-       "vynechani": 0.0154
+       "podil_bodu": 0.4518,
+       "vynechani": 0.0153
       }
      },
      "dovednosti": {
@@ -1716,8 +1798,8 @@
         "b1"
        ],
        "max": 1,
-       "ziskano": 0.234,
-       "podil_bodu": 0.2344,
+       "ziskano": 0.235,
+       "podil_bodu": 0.2348,
        "podil_ztracenych_bodu": 0.0189
       },
       "N6.1": {
@@ -1727,9 +1809,9 @@
         "b16"
        ],
        "max": 10,
-       "ziskano": 3.546,
-       "podil_bodu": 0.3546,
-       "podil_ztracenych_bodu": 0.1595
+       "ziskano": 3.562,
+       "podil_bodu": 0.3562,
+       "podil_ztracenych_bodu": 0.1593
       },
       "N2.2": {
        "pozice": [
@@ -1737,9 +1819,9 @@
         "b3.2"
        ],
        "max": 4,
-       "ziskano": 1.358,
-       "podil_bodu": 0.3394,
-       "podil_ztracenych_bodu": 0.0653
+       "ziskano": 1.367,
+       "podil_bodu": 0.3419,
+       "podil_ztracenych_bodu": 0.0651
       },
       "A2.1": {
        "pozice": [
@@ -1749,9 +1831,9 @@
         "b7.1"
        ],
        "max": 6,
-       "ziskano": 0.358,
-       "podil_bodu": 0.0596,
-       "podil_ztracenych_bodu": 0.1394
+       "ziskano": 0.363,
+       "podil_bodu": 0.0605,
+       "podil_ztracenych_bodu": 0.1395
       },
       "A3.3": {
        "pozice": [
@@ -1760,9 +1842,9 @@
         "b7.2"
        ],
        "max": 6,
-       "ziskano": 0.929,
-       "podil_bodu": 0.1549,
-       "podil_ztracenych_bodu": 0.1253
+       "ziskano": 0.938,
+       "podil_bodu": 0.1563,
+       "podil_ztracenych_bodu": 0.1252
       },
       "M1.2": {
        "pozice": [
@@ -1771,9 +1853,9 @@
         "b14"
        ],
        "max": 6,
-       "ziskano": 0.533,
-       "podil_bodu": 0.0888,
-       "podil_ztracenych_bodu": 0.1351
+       "ziskano": 0.537,
+       "podil_bodu": 0.0894,
+       "podil_ztracenych_bodu": 0.1352
       },
       "A1.1": {
        "pozice": [
@@ -1781,9 +1863,9 @@
         "b8.2"
        ],
        "max": 4,
-       "ziskano": 0.462,
-       "podil_bodu": 0.1154,
-       "podil_ztracenych_bodu": 0.0874
+       "ziskano": 0.464,
+       "podil_bodu": 0.116,
+       "podil_ztracenych_bodu": 0.0875
       },
       "G1.1": {
        "pozice": [
@@ -1792,17 +1874,17 @@
         "b13"
        ],
        "max": 8,
-       "ziskano": 1.065,
-       "podil_bodu": 0.1331,
-       "podil_ztracenych_bodu": 0.1713
+       "ziskano": 1.073,
+       "podil_bodu": 0.1341,
+       "podil_ztracenych_bodu": 0.1714
       },
       "N1.4": {
        "pozice": [
         "b12"
        ],
        "max": 2,
-       "ziskano": 0.314,
-       "podil_bodu": 0.157,
+       "ziskano": 0.315,
+       "podil_bodu": 0.1574,
        "podil_ztracenych_bodu": 0.0417
       },
       "S1.1": {
@@ -1810,110 +1892,117 @@
         "b15"
        ],
        "max": 3,
-       "ziskano": 0.729,
-       "podil_bodu": 0.2428,
-       "podil_ztracenych_bodu": 0.0561
+       "ziskano": 0.73,
+       "podil_bodu": 0.2434,
+       "podil_ztracenych_bodu": 0.0562
       }
      },
-     "prumer_bodu": 9.53
+     "prumer_bodu": 9.58,
+     "ztraty": {
+      "ztraceno_bodu": 40.42,
+      "ztraceno_ve_vynechanych_ulohach": 9.16,
+      "podil_ztrat_ve_vynechanych_ulohach": 0.2267,
+      "geometrie_a_mereni_podil_ztracenych_bodu": 0.3255,
+      "geometrie_a_mereni_vaha_v_testu": 0.3
+     }
     },
     "stredni": {
-     "uchazecu": 29734,
+     "uchazecu": 30369,
      "body_od_do": [
-      16,
+      17,
       31
      ],
      "polozky": {
       "b1": {
-       "podil_bodu": 0.4806,
-       "vynechani": 0.1494
+       "podil_bodu": 0.4868,
+       "vynechani": 0.1474
       },
       "b2": {
-       "podil_bodu": 0.2467,
-       "vynechani": 0.1984
+       "podil_bodu": 0.2542,
+       "vynechani": 0.1947
       },
       "b3.1": {
-       "podil_bodu": 0.8171,
-       "vynechani": 0.0118
+       "podil_bodu": 0.8194,
+       "vynechani": 0.0115
       },
       "b3.2": {
-       "podil_bodu": 0.6443,
-       "vynechani": 0.0118
+       "podil_bodu": 0.6486,
+       "vynechani": 0.0115
       },
       "b4.1": {
-       "podil_bodu": 0.3315,
-       "vynechani": 0.0238
+       "podil_bodu": 0.338,
+       "vynechani": 0.0235
       },
       "b4.2": {
-       "podil_bodu": 0.1389,
-       "vynechani": 0.0238
+       "podil_bodu": 0.144,
+       "vynechani": 0.0235
       },
       "b4.3": {
-       "podil_bodu": 0.382,
-       "vynechani": 0.0238
+       "podil_bodu": 0.3886,
+       "vynechani": 0.0235
       },
       "b5.1": {
-       "podil_bodu": 0.4842,
-       "vynechani": 0.0316
+       "podil_bodu": 0.4917,
+       "vynechani": 0.0307
       },
       "b5.2": {
-       "podil_bodu": 0.792,
-       "vynechani": 0.0316
+       "podil_bodu": 0.7957,
+       "vynechani": 0.0307
       },
       "b6.1": {
-       "podil_bodu": 0.3146,
-       "vynechani": 0.2358
+       "podil_bodu": 0.3259,
+       "vynechani": 0.2296
       },
       "b6.2": {
-       "podil_bodu": 0.3418,
-       "vynechani": 0.2358
+       "podil_bodu": 0.3525,
+       "vynechani": 0.2296
       },
       "b7.1": {
-       "podil_bodu": 0.4479,
-       "vynechani": 0.1306
+       "podil_bodu": 0.4591,
+       "vynechani": 0.127
       },
       "b7.2": {
-       "podil_bodu": 0.2271,
-       "vynechani": 0.1306
+       "podil_bodu": 0.2371,
+       "vynechani": 0.127
       },
       "b8.1": {
-       "podil_bodu": 0.3217,
-       "vynechani": 0.2886
+       "podil_bodu": 0.3244,
+       "vynechani": 0.288
       },
       "b8.2": {
-       "podil_bodu": 0.0958,
-       "vynechani": 0.2886
+       "podil_bodu": 0.098,
+       "vynechani": 0.288
       },
       "b9": {
-       "podil_bodu": 0.2609,
-       "vynechani": 0.33
+       "podil_bodu": 0.2655,
+       "vynechani": 0.3264
       },
       "b10": {
-       "podil_bodu": 0.2982,
-       "vynechani": 0.2402
+       "podil_bodu": 0.3043,
+       "vynechani": 0.236
       },
       "b11": {
-       "podil_bodu": 0.84,
-       "vynechani": 0.0031
+       "podil_bodu": 0.8444,
+       "vynechani": 0.003
       },
       "b12": {
-       "podil_bodu": 0.246,
-       "vynechani": 0.0277
+       "podil_bodu": 0.2487,
+       "vynechani": 0.0276
       },
       "b13": {
-       "podil_bodu": 0.7392,
-       "vynechani": 0.0033
+       "podil_bodu": 0.7444,
+       "vynechani": 0.0032
       },
       "b14": {
-       "podil_bodu": 0.5528,
-       "vynechani": 0.0262
+       "podil_bodu": 0.5617,
+       "vynechani": 0.0256
       },
       "b15": {
-       "podil_bodu": 0.3446,
+       "podil_bodu": 0.3463,
        "vynechani": 0.0053
       },
       "b16": {
-       "podil_bodu": 0.8139,
+       "podil_bodu": 0.8183,
        "vynechani": 0.0024
       }
      },
@@ -1923,8 +2012,8 @@
         "b1"
        ],
        "max": 1,
-       "ziskano": 0.481,
-       "podil_bodu": 0.4806,
+       "ziskano": 0.487,
+       "podil_bodu": 0.4868,
        "podil_ztracenych_bodu": 0.0196
       },
       "N6.1": {
@@ -1934,9 +2023,9 @@
         "b16"
        ],
        "max": 10,
-       "ziskano": 7.057,
-       "podil_bodu": 0.7057,
-       "podil_ztracenych_bodu": 0.1112
+       "ziskano": 7.107,
+       "podil_bodu": 0.7107,
+       "podil_ztracenych_bodu": 0.1105
       },
       "N2.2": {
        "pozice": [
@@ -1944,9 +2033,9 @@
         "b3.2"
        ],
        "max": 4,
-       "ziskano": 2.923,
-       "podil_bodu": 0.7307,
-       "podil_ztracenych_bodu": 0.0407
+       "ziskano": 2.936,
+       "podil_bodu": 0.734,
+       "podil_ztracenych_bodu": 0.0406
       },
       "A2.1": {
        "pozice": [
@@ -1956,9 +2045,9 @@
         "b7.1"
        ],
        "max": 6,
-       "ziskano": 2.13,
-       "podil_bodu": 0.355,
-       "podil_ztracenych_bodu": 0.1462
+       "ziskano": 2.177,
+       "podil_bodu": 0.3629,
+       "podil_ztracenych_bodu": 0.146
       },
       "A3.3": {
        "pozice": [
@@ -1967,9 +2056,9 @@
         "b7.2"
        ],
        "max": 6,
-       "ziskano": 3.007,
-       "podil_bodu": 0.5011,
-       "podil_ztracenych_bodu": 0.1131
+       "ziskano": 3.049,
+       "podil_bodu": 0.5082,
+       "podil_ztracenych_bodu": 0.1127
       },
       "M1.2": {
        "pozice": [
@@ -1978,9 +2067,9 @@
         "b14"
        ],
        "max": 6,
-       "ziskano": 2.419,
-       "podil_bodu": 0.4031,
-       "podil_ztracenych_bodu": 0.1353
+       "ziskano": 2.48,
+       "podil_bodu": 0.4134,
+       "podil_ztracenych_bodu": 0.1344
       },
       "A1.1": {
        "pozice": [
@@ -1988,9 +2077,9 @@
         "b8.2"
        ],
        "max": 4,
-       "ziskano": 0.835,
-       "podil_bodu": 0.2087,
-       "podil_ztracenych_bodu": 0.1196
+       "ziskano": 0.845,
+       "podil_bodu": 0.2112,
+       "podil_ztracenych_bodu": 0.1205
       },
       "G1.1": {
        "pozice": [
@@ -1999,128 +2088,135 @@
         "b13"
        ],
        "max": 8,
-       "ziskano": 3.156,
-       "podil_bodu": 0.3945,
-       "podil_ztracenych_bodu": 0.183
+       "ziskano": 3.198,
+       "podil_bodu": 0.3998,
+       "podil_ztracenych_bodu": 0.1834
       },
       "N1.4": {
        "pozice": [
         "b12"
        ],
        "max": 2,
-       "ziskano": 0.492,
-       "podil_bodu": 0.246,
-       "podil_ztracenych_bodu": 0.057
+       "ziskano": 0.497,
+       "podil_bodu": 0.2487,
+       "podil_ztracenych_bodu": 0.0574
       },
       "S1.1": {
        "pozice": [
         "b15"
        ],
        "max": 3,
-       "ziskano": 1.034,
-       "podil_bodu": 0.3446,
-       "podil_ztracenych_bodu": 0.0743
+       "ziskano": 1.039,
+       "podil_bodu": 0.3463,
+       "podil_ztracenych_bodu": 0.0749
       }
      },
-     "prumer_bodu": 23.53
+     "prumer_bodu": 23.82,
+     "ztraty": {
+      "ztraceno_bodu": 26.18,
+      "ztraceno_ve_vynechanych_ulohach": 5.21,
+      "podil_ztrat_ve_vynechanych_ulohach": 0.1991,
+      "geometrie_a_mereni_podil_ztracenych_bodu": 0.3374,
+      "geometrie_a_mereni_vaha_v_testu": 0.3
+     }
     },
     "horni": {
-     "uchazecu": 29734,
+     "uchazecu": 28840,
      "body_od_do": [
-      31,
+      32,
       50
      ],
      "polozky": {
       "b1": {
-       "podil_bodu": 0.7971,
-       "vynechani": 0.038
+       "podil_bodu": 0.802,
+       "vynechani": 0.0362
       },
       "b2": {
-       "podil_bodu": 0.745,
-       "vynechani": 0.0259
+       "podil_bodu": 0.7538,
+       "vynechani": 0.0236
       },
       "b3.1": {
-       "podil_bodu": 0.9242,
-       "vynechani": 0.0005
+       "podil_bodu": 0.9258,
+       "vynechani": 0.0003
       },
       "b3.2": {
-       "podil_bodu": 0.8471,
-       "vynechani": 0.0005
+       "podil_bodu": 0.8502,
+       "vynechani": 0.0003
       },
       "b4.1": {
-       "podil_bodu": 0.676,
-       "vynechani": 0.002
+       "podil_bodu": 0.6813,
+       "vynechani": 0.0017
       },
       "b4.2": {
-       "podil_bodu": 0.5373,
-       "vynechani": 0.002
+       "podil_bodu": 0.5452,
+       "vynechani": 0.0017
       },
       "b4.3": {
-       "podil_bodu": 0.7587,
-       "vynechani": 0.002
+       "podil_bodu": 0.7648,
+       "vynechani": 0.0017
       },
       "b5.1": {
-       "podil_bodu": 0.8415,
-       "vynechani": 0.0017
+       "podil_bodu": 0.8466,
+       "vynechani": 0.0016
       },
       "b5.2": {
-       "podil_bodu": 0.9384,
-       "vynechani": 0.0017
+       "podil_bodu": 0.9403,
+       "vynechani": 0.0016
       },
       "b6.1": {
-       "podil_bodu": 0.8479,
-       "vynechani": 0.0137
+       "podil_bodu": 0.8547,
+       "vynechani": 0.0122
       },
       "b6.2": {
-       "podil_bodu": 0.8806,
-       "vynechani": 0.0137
+       "podil_bodu": 0.8881,
+       "vynechani": 0.0122
       },
       "b7.1": {
-       "podil_bodu": 0.9305,
-       "vynechani": 0.0073
+       "podil_bodu": 0.9364,
+       "vynechani": 0.0065
       },
       "b7.2": {
-       "podil_bodu": 0.8043,
-       "vynechani": 0.0073
+       "podil_bodu": 0.8134,
+       "vynechani": 0.0065
       },
       "b8.1": {
-       "podil_bodu": 0.6646,
-       "vynechani": 0.1183
+       "podil_bodu": 0.6725,
+       "vynechani": 0.114
       },
       "b8.2": {
-       "podil_bodu": 0.415,
-       "vynechani": 0.1183
+       "podil_bodu": 0.4229,
+       "vynechani": 0.114
       },
       "b9": {
-       "podil_bodu": 0.6258,
-       "vynechani": 0.0826
+       "podil_bodu": 0.6331,
+       "vynechani": 0.0782
       },
       "b10": {
-       "podil_bodu": 0.7331,
-       "vynechani": 0.0452
+       "podil_bodu": 0.7416,
+       "vynechani": 0.0434
       },
       "b11": {
-       "podil_bodu": 0.9698,
+       "podil_bodu": 0.9709,
        "vynechani": 0.0003
       },
       "b12": {
-       "podil_bodu": 0.5785,
-       "vynechani": 0.0092
+       "podil_bodu": 0.5862,
+       "vynechani": 0.0088
       },
       "b13": {
-       "podil_bodu": 0.93,
+       "podil_bodu": 0.9324,
        "vynechani": 0.0005
       },
       "b14": {
-       "podil_bodu": 0.9251,
-       "vynechani": 0.0039
+       "podil_bodu": 0.9295,
+       "vynechani": 0.0037
       },
       "b15": {
-       "podil_bodu": 0.5978,
-       "vynechani": 0.0008
+       "podil_bodu": 0.6041,
+       "vynechani": 0.0007
       },
       "b16": {
-       "podil_bodu": 0.9659,
+       "podil_bodu": 0.9676,
        "vynechani": 0.0002
       }
      },
@@ -2130,8 +2226,8 @@
         "b1"
        ],
        "max": 1,
-       "ziskano": 0.797,
-       "podil_bodu": 0.7971,
+       "ziskano": 0.802,
+       "podil_bodu": 0.802,
        "podil_ztracenych_bodu": 0.0197
       },
       "N6.1": {
@@ -2141,9 +2237,9 @@
         "b16"
        ],
        "max": 10,
-       "ziskano": 9.225,
-       "podil_bodu": 0.9225,
-       "podil_ztracenych_bodu": 0.0751
+       "ziskano": 9.255,
+       "podil_bodu": 0.9255,
+       "podil_ztracenych_bodu": 0.0741
       },
       "N2.2": {
        "pozice": [
@@ -2151,9 +2247,9 @@
         "b3.2"
        ],
        "max": 4,
-       "ziskano": 3.543,
-       "podil_bodu": 0.8857,
-       "podil_ztracenych_bodu": 0.0443
+       "ziskano": 3.552,
+       "podil_bodu": 0.888,
+       "podil_ztracenych_bodu": 0.0446
       },
       "A2.1": {
        "pozice": [
@@ -2163,8 +2259,8 @@
         "b7.1"
        ],
        "max": 6,
-       "ziskano": 4.592,
-       "podil_bodu": 0.7653,
+       "ziskano": 4.629,
+       "podil_bodu": 0.7715,
        "podil_ztracenych_bodu": 0.1364
       },
       "A3.3": {
@@ -2174,9 +2270,9 @@
         "b7.2"
        ],
        "max": 6,
-       "ziskano": 5.168,
-       "podil_bodu": 0.8614,
-       "podil_ztracenych_bodu": 0.0806
+       "ziskano": 5.201,
+       "podil_bodu": 0.8668,
+       "podil_ztracenych_bodu": 0.0795
       },
       "M1.2": {
        "pozice": [
@@ -2185,9 +2281,9 @@
         "b14"
        ],
        "max": 6,
-       "ziskano": 5.307,
-       "podil_bodu": 0.8846,
-       "podil_ztracenych_bodu": 0.0671
+       "ziskano": 5.345,
+       "podil_bodu": 0.8908,
+       "podil_ztracenych_bodu": 0.0652
       },
       "A1.1": {
        "pozice": [
@@ -2195,9 +2291,9 @@
         "b8.2"
        ],
        "max": 4,
-       "ziskano": 2.159,
-       "podil_bodu": 0.5398,
-       "podil_ztracenych_bodu": 0.1784
+       "ziskano": 2.191,
+       "podil_bodu": 0.5477,
+       "podil_ztracenych_bodu": 0.18
       },
       "G1.1": {
        "pozice": [
@@ -2206,30 +2302,37 @@
         "b13"
        ],
        "max": 8,
-       "ziskano": 5.937,
-       "podil_bodu": 0.7421,
-       "podil_ztracenych_bodu": 0.1999
+       "ziskano": 5.989,
+       "podil_bodu": 0.7486,
+       "podil_ztracenych_bodu": 0.2001
       },
       "N1.4": {
        "pozice": [
         "b12"
        ],
        "max": 2,
-       "ziskano": 1.157,
-       "podil_bodu": 0.5785,
-       "podil_ztracenych_bodu": 0.0817
+       "ziskano": 1.172,
+       "podil_bodu": 0.5862,
+       "podil_ztracenych_bodu": 0.0823
       },
       "S1.1": {
        "pozice": [
         "b15"
        ],
        "max": 3,
-       "ziskano": 1.793,
-       "podil_bodu": 0.5978,
-       "podil_ztracenych_bodu": 0.1169
+       "ziskano": 1.812,
+       "podil_bodu": 0.6041,
+       "podil_ztracenych_bodu": 0.1181
       }
      },
-     "prumer_bodu": 39.68
+     "prumer_bodu": 39.95,
+     "ztraty": {
+      "ztraceno_bodu": 10.05,
+      "ztraceno_ve_vynechanych_ulohach": 1.02,
+      "podil_ztrat_ve_vynechanych_ulohach": 0.1018,
+      "geometrie_a_mereni_podil_ztracenych_bodu": 0.285,
+      "geometrie_a_mereni_vaha_v_testu": 0.3
+     }
     }
    },
    "skupiny": {
@@ -2434,7 +2537,14 @@
        "podil_ztracenych_bodu": 0.094
       }
      },
-     "prumer_bodu": 35.39
+     "prumer_bodu": 35.39,
+     "ztraty": {
+      "ztraceno_bodu": 14.61,
+      "ztraceno_ve_vynechanych_ulohach": 2.09,
+      "podil_ztrat_ve_vynechanych_ulohach": 0.1433,
+      "geometrie_a_mereni_podil_ztracenych_bodu": 0.3124,
+      "geometrie_a_mereni_vaha_v_testu": 0.3
+     }
     },
     "ostatni": {
      "uchazecu": 70728,
@@ -2637,8 +2747,22 @@
        "podil_ztracenych_bodu": 0.0673
       }
      },
-     "prumer_bodu": 21.34
+     "prumer_bodu": 21.34,
+     "ztraty": {
+      "ztraceno_bodu": 28.66,
+      "ztraceno_ve_vynechanych_ulohach": 5.99,
+      "podil_ztrat_ve_vynechanych_ulohach": 0.2091,
+      "geometrie_a_mereni_podil_ztracenych_bodu": 0.3261,
+      "geometrie_a_mereni_vaha_v_testu": 0.3
+     }
     }
+   },
+   "poradova_korelace_dovednosti": {
+    "dolni_horni": 0.297,
+    "dolni_stredni": 0.503,
+    "stredni_horni": 0.8909,
+    "gy4_ostatni": 0.9273,
+    "metoda": "Spearman, podíl bodů dovedností (hlavní přiřazení)"
    }
   }
  },
