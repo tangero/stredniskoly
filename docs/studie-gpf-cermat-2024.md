@@ -1,6 +1,7 @@
 # Ověřovací studie: test z matematiky podle dovedností GPF (JPZ 2024)
 
-Stav: ověřovací studie z 19.–20. 11. 2026, nic z ní se na webu nezobrazuje. Vznikla na pokyn
+Stav: ověřovací studie z 19.–20. 11. 2026, uzavřená rozhodnutím vlastníka 29. 11. 2026 (viz
+[Rozhodnutí vlastníka](#rozhodnutí-vlastníka)); nic z ní se na webu nezobrazuje. Vznikla na pokyn
 vlastníka po rozboru repozitářů EDU-AI (github.com/edu-ai-00). Otázka zněla: dá se z položkových
 dat CERMAT říct, ve kterých dovednostech uchazeči ztrácejí body, a navázat na to procvičování
 EDU-AI, které dovednosti třídí podle rámce GPF? V repozitářích EDU-AI se rámec objevuje jen pod
@@ -171,6 +172,16 @@ a `poradova_korelace_dovednosti`.
 4. **Další krok, pokud se pokračuje:** stejné přiřazení na testech 2025 (položková data je třeba
    stáhnout z data.cermat.cz) a test stability na hrubých tématech. Teprve pak má smysl uvažovat
    o stránce a o zápisu ukazatele do slovníku.
+
+## Rozhodnutí vlastníka
+
+29. 11. 2026 vlastník se závěry studie souhlasil a projekt ukončil:
+
+- Studie se přijímá jako podklad v podobě tohoto dokumentu, skriptu a souhrnných výsledků.
+- Stránka „v čem uchazeči ztrácejí body podle GPF“ se nestaví a ukazatel podílu získaných bodů
+  podle dovedností se do slovníku ukazatelů nezapisuje.
+- Další krok z bodu 4 výše (přiřazení na testech 2025) se nedělá. Kdo by na studii chtěl navázat,
+  potřebuje nové zadání.
 
 ## Nalezené vady v podkladech EDU-AI
 
