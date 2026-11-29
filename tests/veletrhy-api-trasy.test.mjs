@@ -250,6 +250,7 @@ test('automatické zveřejnění: vypnuté čeká na člověka, zapnuté provede
   // Akce v sezóně s odkazem na podstránku: jinak by varování automatické zveřejnění správně zablokovalo.
   const cil = (await (await akce.GET(pozadavek('/api/veletrhy/akce'))).json()).akce
     .find((a) => a.start <= '2027-07-31' && new URL(a.url).pathname.length > 1 && (!a.datum || !/\d[:.]\d{2}/.test(a.datum)));
+  assert.ok(cil, 'snímek src/data/veletrhy-2027.json nemá k 1. 11. 2026 akci v sezóně s podstránkou a bez času');
   const poslat = (klic, cas, verze) => navrhy.POST(pozadavek('/api/veletrhy/navrhy', {
     method: 'POST', hlavicky: { 'idempotency-key': klic },
     telo: { operace: [{ op: 'upravit', id: cil.id, ocekavanaVerze: verze, zmeny: { cas } }] },
@@ -279,7 +280,9 @@ test('automatické zveřejnění: vypnuté čeká na člověka, zapnuté provede
 });
 
 test('vrácení bez důvodu neprojde', async () => {
+  // Na pořadí nespoléhá: předchozí test běžel s pevným časem, jeho řádky mají starší now() (docs/gotchas.md).
   const provedeny = (await (await navrhy.GET(pozadavek('/api/veletrhy/navrhy?stav=provedeno'))).json()).navrhy[0];
+  assert.ok(provedeny, 'chybí provedený návrh');
   const r = await formular({ id: provedeny.id, akce: 'vratit' }, { cookie: ADMIN_COOKIE, origin: BASE });
   assert.equal(new URL(r.headers.get('location')).searchParams.get('v'), 'chybi-duvod');
 });
