@@ -20,6 +20,9 @@ RUN npm ci --omit=dev
 
 COPY scripts ./scripts
 COPY src/lib/skolni-novinky-spam.ts ./src/lib/skolni-novinky-spam.ts
+# Kanonická adresa webu. Zapisovač ji importuje při startu (zneplatnění cache).
+# Obraz nekopíruje celé src/; chybějící soubor shodí cron dřív, než sáhne do databáze.
+COPY src/lib/site.mjs ./src/lib/site.mjs
 COPY public/skoly_feedy.json ./public/skoly_feedy.json
 # Výpisy aktualit škol bez kanálu novinek (scripts/build-skoly-vypisy.py).
 COPY public/skoly_vypisy.json ./public/skoly_vypisy.json
