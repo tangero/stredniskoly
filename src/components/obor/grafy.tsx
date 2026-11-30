@@ -190,7 +190,7 @@ export function SkupinaVKraji({ hodnoty, hodnota, predchozi, format, formatOsy =
   const min = osa[0];
   const max = osa[osa.length - 1];
   const x = (v: number) => `${(100 * (Math.min(Math.max(v, min), max) - min)) / (max - min)}%`;
-  const serazene = [...hodnoty].sort((a, b) => a - b);
+  const serazene = hodnoty.toSorted((a, b) => a - b);
   return (
     <div className="px-3" role="img" aria-label={`Obory stejného typu v kraji; tento obor ${format(hodnota)}`}>
       <div className="relative h-24">

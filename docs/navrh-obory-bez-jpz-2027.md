@@ -430,6 +430,8 @@ mají existující stránky a adresy a rušení by byla jiná dávka.
 Doplněno 12. 10. 2026 (#425, rozhodnutí vlastníka): nedenní nástavby školy se ukazují i na stránce
 školy, v oddílu „Studium pro absolventy s výučním listem“ pod seznamem oborů (název, forma, délka,
 místa; bez odkazů, bez ukazatelů přijetí). Zůstávají mimo karty, filtry a přehledy pro uchazeče z 9. třídy.
+Od 28. 11. 2026 je tento oddíl pododdílem „Nástavby pro absolventy s výučním listem“ v oddílu „Studium při práci
+a pro dospělé“ ([nedenní formy](navrh-nedenni-formy-2027.md), #593, E2).
 
 ## 11. Dopad na stránky
 

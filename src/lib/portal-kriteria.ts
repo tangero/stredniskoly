@@ -152,7 +152,7 @@ export async function oboryProKriteria(redizo: string, rok: number, { online = t
   // Aktuální karta DiPSy má přednost před plánovanou nabídkou z loňska.
   // Pro společný obor se použije nejnižší dostupné kolo jako popis nabídky.
   const merged = new Map<string, OborProKriteria>(obory.map((o) => [o.klic, o]));
-  for (const o of [...dipsy].sort((a, b) => b.zdrojKolo - a.zdrojKolo)) merged.set(o.klic, o);
+  for (const o of dipsy.toSorted((a, b) => b.zdrojKolo - a.zdrojKolo)) merged.set(o.klic, o);
   // Dvě různé nabídky téhož oboru ve stejném kole neslučujeme automaticky.
   const pocty = new Map<string, number>();
   for (const obor of dipsy) {

@@ -42,7 +42,7 @@ export function MestaSeznam({ mesta }: { mesta: MestoKarta[] }) {
     return [...m.entries()]
       .map(([kraj, seznam]) => ({
         kraj,
-        seznam: [...seznam].sort((a, b) => a.nazev.localeCompare(b.nazev, 'cs')),
+        seznam: seznam.toSorted((a, b) => a.nazev.localeCompare(b.nazev, 'cs')),
       }))
       .sort((a, b) => a.kraj.localeCompare(b.kraj, 'cs'));
   }, [nalezena]);

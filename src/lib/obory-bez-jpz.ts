@@ -76,10 +76,31 @@ export interface SkolaBezJpz {
   zrizovatel: string;
 }
 
+/**
+ * Nedenní nabídka mimo nástavby (projekt #593, etapa E1): dálková, kombinovaná, distanční a večerní forma.
+ * Nese jen ukazatele, které slovník ukazatelů pro nedenní nabídky připouští (místa, přihlášky, přijatí, 2. kolo).
+ */
+export interface NabidkaNedenni {
+  id_sof: string;
+  redizo: string;
+  kkov: string;
+  kategorie: string;
+  obor: string;
+  zamereni: string;
+  forma: string;
+  delka: number | null;
+  zkracene: boolean;
+  kapacita: number | null;
+  prihlasky: number | null;
+  prijati: number | null;
+  kolo_2: null | { id_sof: string; kapacita: number | null; prihlasky: number | null; prijati: number | null };
+}
+
 interface SouborBezJpz {
   rok: number;
   nabidky: NabidkaBezJpz[];
   nastavby: NabidkaBezJpz[];
+  nedenni?: NabidkaNedenni[];
   domovy: Record<string, DomovMladeze[]>;
   skoly?: Record<string, SkolaBezJpz>;
   /** Velikost srovnatelných skupin kohorty podle ročníku (podklad prahu 30 nabídek). */
@@ -155,6 +176,11 @@ export async function nastavbyNedenni(redizo: string, kraj: string, dvojcisli: s
     skoly: data.nastavby.filter(n => n.redizo === redizo),
     kraj: data.nastavby.filter(n => n.redizo !== redizo && n.kraj === kraj && n.kkov.startsWith(dvojcisli)),
   };
+}
+
+/** Nedenní nabídky školy mimo nástavby pro oddíl „Studium při práci a pro dospělé“ (projekt #593, E2). */
+export async function nedenniNabidkySkoly(redizo: string): Promise<NabidkaNedenni[]> {
+  return (await nacti())?.nedenni?.filter(n => n.redizo === redizo) ?? [];
 }
 
 /** Identita školy s nabídkami bez JPZ z rejstříku; null, když škola žádnou denní nabídku bez JPZ nemá. */

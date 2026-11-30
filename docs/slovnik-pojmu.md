@@ -1,6 +1,6 @@
 # Slovník pojmů
 
-Verze 1.56 · 19. 11. 2026 · **Závazný pro všechny texty na webu.** Nový pojem se na stránce nepoužije bez zápisu sem.
+Verze 1.58 · 29. 11. 2026 · **Závazný pro všechny texty na webu.** Nový pojem se na stránce nepoužije bez zápisu sem.
 
 Slovník pojmů říká, **jakými slovy mluvíme k rodičům a uchazečům**, aby tatáž věc nezněla na každé stránce jinak. Doplňuje [slovník ukazatelů](slovnik-ukazatelu.md), který říká, **jak se veličina jmenuje v datech a jak se počítá**. Kde se oba liší, platí: v datech, kódu a API název ze slovníku ukazatelů, v textu stránky pojem odsud.
 
@@ -51,6 +51,9 @@ Slovník pojmů říká, **jakými slovy mluvíme k rodičům a uchazečům**, a
 | **obor bez maturity i výučního listu** | dvouletý obor kategorie J zakončený závěrečnou zkouškou a vysvědčením; nenazývá se učební obor, protože výuční list nedává | „dvouletý obor zakončený závěrečnou zkouškou a vysvědčením, bez maturity i výučního listu“ | učební obor (není), krátký obor |
 | **mimo přehled** | obor, který přehled nezahrnuje z jiného důvodu než kvůli chybějící jednotné zkoušce (například jiná forma studia nebo talentový obor) | jen jako značka v tabulce, vysvětlení nese poznámka pod tabulkou | neznámý obor; **bez údajů** (to je jiný stav: u oboru mimo přehled důvod známe) |
 | **bez údajů** | o oboru na přihlášce nevíme nic: nevede ho katalog a není ani v soupisu oborů mimo přehled, takže o něm neumíme říct ani to, proč ho přehled nezahrnuje | jen jako značka v tabulce; nikdy se nedoplňuje domněnkou, proč obor chybí | mimo přehled, bez jednotné zkoušky (obojí tvrdí důvod, který neznáme) |
+| **studium při práci a pro dospělé** | název oddílu na stránce školy s nedenními nabídkami školy (dálková, kombinovaná, distanční a večerní forma, nástavby po vyučení; projekt #593) | „obory, které škola nabízí i jinak než denně, třeba při zaměstnání“; vždy s větou, že počty jsou z 1. kola a nesrovnávají se s denním studiem, protože se hlásí jiní uchazeči | nedenní studium (v textu pro rodiče), studium pro dospělé bez „při práci“ (formy nejsou jen pro dospělé), večerní škola (obecně) |
+| **dálková forma**, **kombinovaná forma**, **distanční forma**, **večerní forma** | forma studia podle školského zákona: dálková je samostudium s pravidelnými konzultacemi, večerní výuka probíhá pravidelně zpravidla odpoledne a večer, kombinovaná střídá denní a jinou formu, distanční je samostudium hlavně na dálku přes počítač; v datech `dal`, `vec`, `komb`, `dist` | u formy v řádku oboru stačí název; v oddílu jednou: „dálková forma, tedy samostudium s pravidelnými konzultacemi ve škole“ | dálkové studium jako jiný obor (je to tentýž obor v jiné formě), online studium (místo distanční) |
+| **zkrácené studium** | studium oboru pro uchazeče, kteří už mají výuční list nebo maturitu; trvá kratší dobu než běžné studium oboru (v datech CERMAT `zkracene`, délka v datech je délka oboru, ne zkráceného studia) | „zkrácené studium je pro ty, kdo už mají výuční list nebo maturitu z jiného oboru; trvá kratší dobu než běžné studium oboru, kolik přesně, uvádí škola“; u řádku nabídky místo délky | délka oboru u zkráceného studia (neplatí pro něj), rekvalifikace |
 | **nabídka oborů** | obory a počet míst, které školy pro dané přijímací řízení vypíšou; školy je zveřejňují spolu s kritérii přijetí, agregovaná data CERMATu k nim vycházejí až o několik měsíců později | „nabídka oborů pro rok …, tedy obory a počet míst“; termín zveřejnění vždy s rokem a s tím, že ho školy zveřejňují s kritérii | seznam oborů, otevírané obory (bez roku), vyhlášení nabídky (školy vyhlašují kritéria) |
 
 ## 3. Výsledky a obtížnost
@@ -161,6 +164,8 @@ Slovník pojmů říká, **jakými slovy mluvíme k rodičům a uchazečům**, a
 
 | Verze | Změna |
 |---|---|
+| 1.58 | Pojem **zkrácené studium** pro nedenní nabídky na stránce školy; délka oboru se u něj neukazuje (29. 11. 2026, projekt #593, E2, review PR #613). |
+| 1.57 | Pojmy **studium při práci a pro dospělé** (název oddílu na stránce školy, rozhodnutí vlastníka 28. 11. 2026) a formy studia **dálková, kombinovaná, distanční, večerní** (projekt #593, E1). |
 | 1.56 | U pojmu **hlídání škol** doplněna místa nabídky: tlačítko na stránce školy a v simulátoru „Hlídat školy ze zvažovaných oborů“ (19. 11. 2026, issue #523, E6b). |
 | 1.55 | Pojem **stav po podzimním období** pro stav maturity po jarním a podzimním termínu dohromady na stránce školy; nepoužívat „podzimní výsledky“ ani „opravná maturita“, jaro se s ním nesčítá (13. 11. 2026, issue #584). |
 | 1.54 | Pojem **talentová zkouška** se standardním vysvětlením pro přepis kritérií konzervatoří na `/prijimacky-2027` (13. 11. 2026, issue #504). |

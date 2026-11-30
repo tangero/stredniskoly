@@ -247,7 +247,7 @@ export default async function ProvozPage() {
                 </Karta>
                 <Karta titulek="Seznam" poznamka="Číslo vede na PR nebo issue, kam přidat schvaleno nebo odpovědět." siroka>
                   <Tabulka hlavicka={['Druh', 'Číslo', 'Co', 'Čeká (dní)']} cisla={[3]}>
-                    {[...p.ceka].sort((a, b) => b.cekaDni - a.cekaDni).map((r) => (
+                    {p.ceka.toSorted((a, b) => b.cekaDni - a.cekaDni).map((r) => (
                       <tr key={`${r.druh}-${r.cislo}`}>
                         <Td>{r.druh}</Td>
                         <Td><a href={r.odkaz} target="_blank" rel="noopener" className="underline">#{r.cislo}</a></Td>
@@ -302,7 +302,7 @@ export default async function ProvozPage() {
               <Karta titulek="Otevřené PR" poznamka="Na co čekají a jak dlouho se nepohnuly. Červeně přes 48 hodin." siroka>
                 {!p.fronta ? <Nedostupne /> : p.fronta.length === 0 ? <p className="text-sm text-slate-500">Žádný otevřený PR.</p> : (
                   <Tabulka hlavicka={['Číslo', 'PR', 'Režim', 'Čeká na', 'Bez pohybu (h)']} cisla={[4]}>
-                    {[...p.fronta].sort((a, b) => b.hodinBezPohybu - a.hodinBezPohybu).map((r) => (
+                    {p.fronta.toSorted((a, b) => b.hodinBezPohybu - a.hodinBezPohybu).map((r) => (
                       <tr key={r.cislo}>
                         <Td><a href={r.odkaz} target="_blank" rel="noopener" className="underline">#{r.cislo}</a></Td>
                         <Td>{r.titulek}</Td>
@@ -337,7 +337,7 @@ export default async function ProvozPage() {
               <Karta titulek="Projekty" poznamka="Hotové připojené úkoly a dny bez pohybu (červeně přes 14). Projekt bez schvaleno čeká na tebe.">
                 {!p.projekty ? <Nedostupne /> : (
                   <Tabulka hlavicka={['Číslo', 'Projekt', 'Hotovo', 'Bez pohybu (dní)']} cisla={[2, 3]}>
-                    {[...p.projekty].sort((a, b) => b.dniBezPohybu - a.dniBezPohybu).map((r) => (
+                    {p.projekty.toSorted((a, b) => b.dniBezPohybu - a.dniBezPohybu).map((r) => (
                       <tr key={r.cislo}>
                         <Td><a href={r.odkaz} target="_blank" rel="noopener" className="underline">#{r.cislo}</a></Td>
                         <Td>{r.titulek}{!r.schvaleno && <span className="text-amber-800"> (bez schvaleno)</span>}</Td>

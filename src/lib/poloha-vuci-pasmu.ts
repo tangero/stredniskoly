@@ -250,9 +250,9 @@ export function seradNabidky<T>(
   const vyber = o.poradiVyberu;
   if (vyber) {
     const i = (x: T) => vyber(x) ?? Infinity;
-    return [...nabidky].sort((a, c) => (i(a) - i(c)) || o.nazev(a).localeCompare(o.nazev(c), 'cs'));
+    return nabidky.toSorted((a, c) => (i(a) - i(c)) || o.nazev(a).localeCompare(o.nazev(c), 'cs'));
   }
-  return [...nabidky].sort((a, c) => {
+  return nabidky.toSorted((a, c) => {
     if (zpusob === 'hranice') {
       const ha = o.hranice(a), hc = o.hranice(c);
       if (ha !== hc) {

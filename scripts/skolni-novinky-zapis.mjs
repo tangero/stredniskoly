@@ -28,6 +28,7 @@
 // ============================================================================
 
 import { readFileSync, writeFileSync } from 'fs';
+import { SITE_URL } from '../src/lib/site.mjs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { randomUUID } from 'crypto';
@@ -314,6 +315,55 @@ export async function zapisDavku(klient, davka) {
   );
 }
 
+/**
+ * Web, jehož cache se po zápisu zneplatní. Výslovně `SITE_URL_REVALIDACE`;
+ * bez ní jen v produkčním běhu sklízeče (GitHub Actions, Railway), kde zápis
+ * jde do produkční databáze. Místní běh proti větvi Neonu nebo vlastní
+ * databázi tak produkční cache nevyprázdní.
+ */
+export function adresaRevalidace(env = process.env) {
+  if (env.SITE_URL_REVALIDACE) return env.SITE_URL_REVALIDACE.replace(/\/$/, '');
+  if (env.GITHUB_ACTIONS === 'true' || env.RAILWAY_ENVIRONMENT) return SITE_URL.replace(/\/$/, '');
+  return null;
+}
+
+/**
+ * Po zápisu dávky zneplatní 12h kyblíkovou cache novinek na webu
+ * (`/api/skoly/novinky/revalidace`). Bez toho by se automatické skrytí
+ * podezřelé položky projevilo až po vypršení kyblíku. Zápis už proběhl, takže
+ * selhání volání běh neshodí; jen vypíše varování (cache vyprší sama do 12 h).
+ * V GitHub Actions je varování anotací `::warning::`, aby nezapadlo v logu.
+ */
+export async function zneplatniCacheNovinek(env = process.env, fetchFn = fetch) {
+  const varuj = (zprava) =>
+    console.warn(env.GITHUB_ACTIONS === 'true' ? `::warning::${zprava}` : `Varování: ${zprava}`);
+  const zaklad = adresaRevalidace(env);
+  if (!zaklad) {
+    console.log('Cache novinek se nezneplatňuje: místní běh bez SITE_URL_REVALIDACE.');
+    return false;
+  }
+  const tajemstvi = env.CRON_SECRET;
+  if (!tajemstvi) {
+    varuj('CRON_SECRET není nastavený, cache novinek se nezneplatnila (vyprší do 12 h).');
+    return false;
+  }
+  try {
+    const odpoved = await fetchFn(`${zaklad}/api/skoly/novinky/revalidace`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${tajemstvi}` },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!odpoved.ok) {
+      varuj(`zneplatnění cache novinek vrátilo HTTP ${odpoved.status}.`);
+      return false;
+    }
+    return true;
+  } catch (chyba) {
+    varuj(`zneplatnění cache novinek selhalo: ${chyba instanceof Error ? chyba.message : chyba}`);
+    return false;
+  }
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const exportKam = argv[argv.indexOf('--export-stav') + 1];
@@ -330,6 +380,7 @@ async function main() {
     if (argv.includes('--export-stav')) await exportStav(klient, exportKam);
     if (argv.includes('--davka')) {
       await zapisDavku(klient, JSON.parse(readFileSync(davkaZ, 'utf8')));
+      await zneplatniCacheNovinek();
     }
   } finally {
     klient.release();

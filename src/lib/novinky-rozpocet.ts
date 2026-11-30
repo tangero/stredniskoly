@@ -127,7 +127,7 @@ export function otiskTela(telo: string): string {
 
 /** Otisk složení dávky ze setříděných identifikátorů položek. */
 export function otiskClenu(idPolozek: string[]): string {
-  return createHash('sha256').update([...idPolozek].sort().join(',')).digest('hex');
+  return createHash('sha256').update(idPolozek.toSorted().join(',')).digest('hex');
 }
 
 /**

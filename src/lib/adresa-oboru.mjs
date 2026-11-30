@@ -175,7 +175,7 @@ export function adresySkolyMapa(redizo, nazevSkoly, nabidky) {
       // Třetí stupeň: pořadí v rámci shodné adresy, aby na sebe nabídky nepřepsaly.
       // Řadí se podle surových hodnot, ne podle pořadí v souboru: jinak by přegenerování
       // týchž dat mohlo obě adresy prohodit a stránka by se odkazovala na jinou nabídku.
-      const stabilni = [...podskupina].sort((x, y) =>
+      const stabilni = podskupina.toSorted((x, y) =>
         (x.obor || '').localeCompare(y.obor || '', 'cs')
         || (x.zamereni || '').localeCompare(y.zamereni || '', 'cs')
         || (x.delka_studia ?? 0) - (y.delka_studia ?? 0)

@@ -1,5 +1,6 @@
 import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
 import { dotaz, jeDbNastavena } from './novinky-db';
+import { vytvorChraneneCteniDb } from './db-ochrana';
 import { akceSezony } from './veletrhy-sklad';
 import { SEZONA, snimekAkci, type Veletrh } from './veletrhy';
 
@@ -40,15 +41,16 @@ const nactiZDb = unstable_cache(
   { tags: [TAG_VELETRHY], revalidate: false },
 );
 
+const ctiAkce = vytvorChraneneCteniDb<Veletrh[]>({
+  jeDbNastavena,
+  nacti: nactiZDb,
+  zaloha: snimekAkci,
+  zpravaChyby: '❌ Veletrhy: akce nejdou načíst z databáze, čte se snímek',
+  ignorovanaChyba: (e) => e instanceof BezSeedu,
+});
+
 export async function nactiAkce(): Promise<Veletrh[]> {
-  if (!jeDbNastavena()) return snimekAkci();
-  try {
-    return await nactiZDb();
-  } catch (e) {
-    if (e instanceof BezSeedu) return snimekAkci();
-    console.error('❌ Veletrhy: akce nejdou načíst z databáze, čte se snímek', e);
-    return snimekAkci();
-  }
+  return ctiAkce();
 }
 
 /**

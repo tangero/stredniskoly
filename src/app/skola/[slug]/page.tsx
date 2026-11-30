@@ -195,7 +195,7 @@ export default async function SchoolDetailPage({ params }: Props) {
 
     // Stránka školy v pěti otázkách (docs/stranka-skoly-2027.md) nahrazuje obě starší podoby přehledu.
       const nabidky2026 = await get2026DataByRedizo(redizo);
-      const programy = [...overview.programs].sort((a, b) => a.obor.localeCompare(b.obor, 'cs') || b.delka_studia - a.delka_studia || a.id.localeCompare(b.id));
+      const programy = overview.programs.toSorted((a, b) => a.obor.localeCompare(b.obor, 'cs') || b.delka_studia - a.delka_studia || a.id.localeCompare(b.id));
       const vypsane = new Set(programy.filter(p => match2026ToProgram(nabidky2026, p)).map(p => p.id));
       const prehled = `/skola/${redizo}-${createSlug(overview.nazev)}`;
       const [profil, uplnyNazev] = await Promise.all([

@@ -7,16 +7,28 @@ import { getAllSchools, getAllKraje, getSchoolAnalysis } from '@/lib/data';
 import { createSlug } from '@/lib/utils';
 import { SchoolsPageTabs } from '@/components/SchoolsPageTabs';
 import Link from 'next/link';
+import { zobrazeneObdobi } from '@/lib/stav-datovych-sad';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/skoly' },
-  title: 'Nejžádanější studijní obory',
-  description: 'Žebříček nejžádanějších středoškolských oborů v ČR. Převis poptávky 2026 a statistiky podle měst. Historická data nejsou odhadem osobního přijetí.',
-  openGraph: {
-    title: 'Nejžádanější studijní obory | Přijímačky na střední školy',
-    description: 'Žebříček nejžádanějších středoškolských oborů v ČR.',
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // Ukazatel „přihlášky na místo“ stojí na dvou sadách; platí nejstarší zobrazené období.
+  const roky = await Promise.all([
+    zobrazeneObdobi('cermat-prihlasky'),
+    zobrazeneObdobi('cermat-kapacity'),
+  ]);
+  const rok = roky.every(Boolean)
+    ? roky.reduce((a, b) => (Number(b) < Number(a) ? b : a))
+    : null;
+  const vRoce = rok ? ` v roce ${rok}` : '';
+  return {
+    alternates: { canonical: '/skoly' },
+    title: 'Nejžádanější studijní obory',
+    description: `Středoškolské obory v ČR s nejvíce přihláškami na místo v 1. kole přijímacího řízení${vRoce} a statistiky podle měst. Historická data nejsou odhadem osobního přijetí.`,
+    openGraph: {
+      title: 'Nejžádanější studijní obory | Přijímačky na střední školy',
+      description: `Středoškolské obory v ČR s nejvíce přihláškami na místo v 1. kole přijímacího řízení${vRoce}.`,
+    },
+  };
+}
 
 export default async function SchoolsPage() {
   const [schools, kraje, analysis] = await Promise.all([
@@ -31,29 +43,25 @@ export default async function SchoolsPage() {
   const totalKapacita2026 = Object.values(analysis).reduce((sum, s) => sum + (s.kapacita_2026 || 0), 0);
   const schoolsWith2026 = Object.values(analysis).filter(s => (s.prihlasky_2026 || 0) > 0).length;
 
-  // Připravit data pro client komponentu
-  const schoolEntries = schools.map(s => {
+  // Připravit data pro client komponentu (jen záznamy s 2026 daty a jen čtená pole)
+  const schoolEntries = schools.flatMap(s => {
     const sa = analysis[s.id];
+    const prihlasky_2026 = sa?.prihlasky_2026 || 0;
+    const kapacita_2026 = sa?.kapacita_2026 || 0;
+    if (prihlasky_2026 <= 0 || kapacita_2026 <= 0) return [];
     const slug = `${s.id.split('_')[0]}-${createSlug(s.nazev, s.obor)}`;
-    return {
+    return [{
       id: s.id,
       nazev: s.nazev,
       obor: s.obor,
       obec: s.obec,
-      kraj: s.kraj,
-      kraj_kod: s.kraj_kod,
       typ: s.typ,
       delka_studia: s.delka_studia,
       slug,
-      min_body: s.min_body,
-      prihlasky: s.prihlasky,
-      kapacita: s.kapacita,
-      index_poptavky: s.index_poptavky,
-      obtiznost: s.obtiznost,
-      prihlasky_2026: sa?.prihlasky_2026 || 0,
-      kapacita_2026: sa?.kapacita_2026 || 0,
+      prihlasky_2026,
+      kapacita_2026,
       index_poptavky_2026: sa?.index_poptavky_2026 || 0,
-    };
+    }];
   });
 
   return (

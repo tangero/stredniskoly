@@ -60,7 +60,7 @@ export function ProgramTabs({ programs, currentProgramId }: ProgramTabsProps) {
   programs.forEach(p => pocetPodleNazvu.set(nazevBezDelky(p), (pocetPodleNazvu.get(nazevBezDelky(p)) ?? 0) + 1));
 
   // Od nejmladších uchazečů: osmileté (z 5. třídy), šestileté, pak čtyřleté a kratší; uvnitř podle názvu.
-  const serazene = [...programs].sort((a, b) =>
+  const serazene = programs.toSorted((a, b) =>
     (b.delka_studia >= 6 ? b.delka_studia : 0) - (a.delka_studia >= 6 ? a.delka_studia : 0)
     || nazevBezDelky(a).localeCompare(nazevBezDelky(b), 'cs')
     || b.delka_studia - a.delka_studia);

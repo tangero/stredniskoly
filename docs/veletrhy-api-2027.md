@@ -24,6 +24,7 @@ Implementováno 26. 9. 2026 (větev `feat/veletrhy-api`). Oddíly níže jsou p�
 - **Stránka rozhodnutí dostává výsledek jako kód** (`?v=provedeno`), text je v kódu; admin s cookie se vrací na `?id=`, aby token nezůstával v historii prohlížeče.
 - **Zprávy na Telegram nesou odkaz na návrh** (rozhodnutí 27. 9. 2026): podepsaný odkaz jako v e-mailu, takže návrh jde prohlédnout a schválit z telefonu bez přihlášení. Chat s botem čte jen zadavatel; kdo zprávu vidí, může schválit. Bez `VELETRHY_SECRET` vede odkaz do /admin.
 - **Limit těla návrhu 64 kB** (413) a `zdrojUrl` musí být platná http(s) adresa.
+- **Jistič čtení (`src/lib/db-ochrana.ts`):** `nactiAkce()` (stejně jako kritéria, správci a potvrzené údaje portálu) jde přes `vytvorChraneneCteniDb`. Jednotlivá chyba Neonu vrátí snímek jen požadavku, který selhal; po třech chybách po sobě se na 30 s otevře jistič a čte se rovnou snímek bez dalších spojení. Každý volající volá `unstable_cache` sám, aby stránka dostala značku `veletrhy` (docs/gotchas.md).
 - **Přijaté riziko:** když Neon vypadne hned po schválení (cache je po `revalidateTag` prázdná), stránky postavené v tu chvíli nesou snímek JSON až do své další revalidace (u stránky školy nejvýš 12 hodin). Snímek se obnovuje ručním exportem, proto ho po sérii schválení exportujte. Rate limit v paměti platí na instanci, ne globálně; tvrdý strop je 50 čekajících návrhů v databázi.
 - **Otázky z oddílu 13** rozhodnuty takto: migrace jde skriptem i endpointem (1); schvalování e-mailem + `/admin`, Telegram jen jako upozornění, odkaz 14 dní (4); export ručně (5); `checkedAt` se počítá jako max(`overeno`) zobrazitelných akcí (6); sezóna pro varování 1. 8.–31. 7. odvozená od dneška (7); ruční validátory bez zod (9). Otevřené zůstávají 2, 3, 5 (CI), 8, 10, 11.
 
@@ -207,7 +208,7 @@ Varování (neblokují):
 
 `src/lib/veletrhy.ts` se přepíše takhle:
 - čisté funkce `zobrazitelneZ(akce, ke)` a `cekajiciZ(akce)` (dnešní logika beze změny, testy je volají s polem);
-- `async nactiAkce()`: když `jeDbNastavena()`, čte `select data from veletrh_akce where not smazano and sezona = $1` přes `unstable_cache(..., ['veletrhy-akce'], { tags: ['veletrhy'], revalidate: 3600 })`, jinak **a při chybě DB** vrací JSON snímek (vzor `portal-profil-verejne.ts`: stránka nikdy nespadne);
+- `async nactiAkce()`: když `jeDbNastavena()`, čte `select data from veletrh_akce where not smazano and sezona = $1` přes `unstable_cache(..., ['veletrhy-akce'], { tags: ['veletrhy'], revalidate: 3600 })`, jinak **a při chybě DB** vrací JSON snímek (vzor `portal-profil-verejne.ts`: stránka nikdy nespadne; po opakovaných chybách 30s jistič `db-ochrana.ts`);
 - `async zobrazitelneAkce(ke)`, `async cekajiciAkce()`, `async overenoK()` = max(`overeno`) zobrazitelných akcí (náhrada `OVERENO_K`/`checkedAt`, patche stejně navrhují kořenové `checkedAt` posouvat);
 - `overSezonuProtiRegistru()` zůstává, sezóna pro dotaz se bere z registru.
 
@@ -290,7 +291,7 @@ curl -s -X POST "$BASE/api/veletrhy/navrhy?nanecisto=1" \
     }
   }],
   "zdrojUrl": "https://www.ohktrebic.cz/akce-a-seminare/veletrh-vzdelavani-didacta-2026/",
-  "zdrojEmail": "formulář /veletrhy/nahlasit 2026-09-25, Reply-To reditel@ohktrebic.cz",
+  "zdrojEmail": "formulář /veletrhy/nahlasit 2026-09-25, Reply-To poradatel@example.cz",
   "poznamka": "Konec akce pořadatel neuvádí – 16:00 nevymýšlet."
 }
 JSON

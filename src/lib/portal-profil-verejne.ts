@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache';
 import { dotaz, jeDbNastavena } from './novinky-db';
+import { vytvorChraneneCteniDb } from './db-ochrana';
 import { potvrzeneUdaje } from './portal-profil';
 import { TAG_PROFIL } from './portal-api';
 import { getPortalSkolData, type PortalSkolData, type PortalZaznam } from './portal-skol';
@@ -23,14 +24,15 @@ const nactiUdaje = unstable_cache(
   { tags: [TAG_PROFIL], revalidate: 43200 },
 );
 
+const ctiUdaje = vytvorChraneneCteniDb<PortalSkolData>({
+  jeDbNastavena,
+  nacti: nactiUdaje,
+  zaloha: getPortalSkolData,
+  zpravaChyby: '❌ Portál: potvrzené údaje nejdou načíst',
+});
+
 export async function vsechnyPotvrzeneUdaje(): Promise<PortalSkolData> {
-  if (!jeDbNastavena()) return getPortalSkolData();
-  try {
-    return await nactiUdaje();
-  } catch (e) {
-    console.error('❌ Portál: potvrzené údaje nejdou načíst', e);
-    return getPortalSkolData();
-  }
+  return ctiUdaje();
 }
 
 export async function potvrzenyProfil(redizo: string): Promise<PortalZaznam | null> {

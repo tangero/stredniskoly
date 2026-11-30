@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import resultsMeta from '../../public/cermat_results_meta.json';
+import { createCompressedOgResponse } from './og-compress';
 
 export const ogSize = { width: 1200, height: 630 };
 
@@ -29,17 +30,41 @@ const cards = {
   },
 } as const;
 
+type OgAssets = {
+  regular: Buffer;
+  bold: Buffer;
+  illustrationDataUrl: string;
+};
+
+let ogAssetsPromise: Promise<OgAssets> | null = null;
+
+function loadOgAssets(): Promise<OgAssets> {
+  if (!ogAssetsPromise) {
+    ogAssetsPromise = Promise.all([
+      readFile(join(process.cwd(), 'public/og/fonts/NotoSans-Regular.ttf')),
+      readFile(join(process.cwd(), 'public/og/fonts/NotoSans-Bold.ttf')),
+      readFile(join(process.cwd(), 'public/og/school-illustration.png')),
+    ])
+      .then(([regular, bold, illustration]) => ({
+        regular,
+        bold,
+        illustrationDataUrl: `data:image/png;base64,${illustration.toString('base64')}`,
+      }))
+      .catch((err) => {
+        ogAssetsPromise = null;
+        throw err;
+      });
+  }
+  return ogAssetsPromise;
+}
+
 // Full local fonts include Czech glyphs. No request-time font CDN or emoji fallback.
 // Keep the default Node runtime: the former edge wrapper returned HTTP 500.
 export async function createOgImage(kind: keyof typeof cards) {
-  const [regular, bold, illustration] = await Promise.all([
-    readFile(join(process.cwd(), 'public/og/fonts/NotoSans-Regular.ttf')),
-    readFile(join(process.cwd(), 'public/og/fonts/NotoSans-Bold.ttf')),
-    readFile(join(process.cwd(), 'public/og/school-illustration.png')),
-  ]);
+  const { regular, bold, illustrationDataUrl } = await loadOgAssets();
   const card = cards[kind];
 
-  return new ImageResponse(
+  const raw = new ImageResponse(
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: '#ffffff', color: '#17324d', fontFamily: 'Noto Sans', padding: '40px 56px', borderTop: '8px solid #0074e4' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, height: 44, flexShrink: 0 }}>
         <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
@@ -66,7 +91,7 @@ export async function createOgImage(kind: keyof typeof cards) {
         </div>
         {/* Native img is required by ImageResponse; this is not a browser image. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`data:image/png;base64,${illustration.toString('base64')}`} alt="" width={400} height={400} style={{ objectFit: 'contain' }} />
+        <img src={illustrationDataUrl} alt="" width={400} height={400} style={{ objectFit: 'contain' }} />
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0, borderTop: '1px solid #dde6ef', paddingTop: 17 }}>
@@ -82,4 +107,6 @@ export async function createOgImage(kind: keyof typeof cards) {
       ],
     },
   );
+
+  return createCompressedOgResponse(raw);
 }

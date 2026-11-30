@@ -1,6 +1,6 @@
 # Zdroje dat
 
-Verze 1.41 · 13. 11. 2026 · **Závazný soupis. Před návrhem stránky nebo funkce se prochází celý.**
+Verze 1.42 · 28. 11. 2026 · **Závazný soupis. Před návrhem stránky nebo funkce se prochází celý.**
 
 Tenhle dokument vznikl kvůli konkrétní chybě. Návrh stránky školy jsem sestavil z toho, co web už zobrazoval, místo z toho, co je ve zdrojových souborech. Tři užitečné údaje proto ležely nepoužité v souborech, které jsem měl otevřené: rozpad přihlášek podle priority jako podíl, souběžné přihlášky uchazečů a nejnižší výsledek jednotné zkoušky mezi přijatými. Poslední z nich byl dokonce už spočítaný a uložený v katalogu, zatímco [slovník ukazatelů](slovnik-ukazatelu.md) tvrdil, že ho nemáme.
 
@@ -48,6 +48,38 @@ Ukazatel se pak zavádí podle [slovníku ukazatelů](slovnik-ukazatelu.md). Ten
 | Příprava na přijímačky 2027, ohlášené změny (mediální články) | ČT24 (12. 11. 2026) a Novinky (13. 11. 2026), odkazy na stránce `/priprava-na-prijimacky-2027`; použito: vyjádření ministra o cvičném zadání v březnu 2027 a o plánu od jara 2029 (ohlášený plán, ne platné pravidlo) | 2 články | adresa článku | ručně, text na stránce nese datum ověření 13. 11. 2026 (#579) |
 | Příprava na přijímačky 2027, ceny a termíny nabídek | veřejné stránky poskytovatelů: Centrum Eruditio (nanečisto), Jdu na střední (ceník přípravy), Scio (trénink pro 8. třídy); použito: cena, termíny, komu je nabídka určena; nic jiného, žádné hodnocení kvality | 3 poskytovatelé | adresa stránky nabídky | ručně, ověřeno 13. 11. 2026; ceny a termíny se mění, před dalším sezónním použitím ověřit znovu (#579) |
 
+### 2.22 Vibecoding.cz, upoutávka na akce
+
+Zdroj: `https://www.vibecoding.cz/api/active-promotion` (provozovatel webu Vibecoding.cz), aktuálně propagovaná akce pro banner Vibecoding (`src/components/VibecordingPromo.tsx`). Volá ho prohlížeč návštěvníka jedním dotazem `GET` při zobrazení stránky s bannerem; když je banner aspoň z poloviny vidět, odešle prohlížeč jedno hlášení zobrazení (`navigator.sendBeacon` na `impressionUrl` z odpovědi, s náhodným `view_id`, bez osobních údajů). Nic se neukládá ani necommituje. Kontrakt endpointu drží repozitář vibecoding-site. Při chybě nebo prázdné odpovědi se banner nezobrazí. Nejde o data pro rodiče: web z nich nic nepočítá, proto nejsou v registru datových sad ani ve slovníku ukazatelů.
+
+Rodiče se zdroj netýká; sloupec „Účel“ proto říká, k čemu pole slouží v banneru, ne na jakou otázku rodiče odpovídá.
+
+| Pole odpovědi | Účel | Používáme |
+|---|---|---|
+| `slug` | adresa stránky akce na vibecoding.cz | ano: odkaz `/akce/{slug}/`, když chybí `clickUrl` i `externalUrl`; bez `slug` i `isAd` se banner nezobrazí |
+| `title` | název akce nebo reklamy | ano: nadpis banneru a náhradní popisek obrázku |
+| `date` | termín akce (ISO) | ano, jen u akce; u reklamy (`isAd`) ne, protože nese jen dnešní datum kvůli kontraktu |
+| `time` | čas začátku | ne: banner ukazuje jen den, čas je na stránce akce |
+| `location` | místo konání | ano: když chybí `city`, město se vezme z poslední části adresy |
+| `city` | město konání | ano: vedle termínu |
+| `isAd` | slot je reklama, ne akce | ano: jiné vykreslení (kreativa, značka, bez termínu) |
+| `isOwn` | akce pořádaná Vibecodingem | ano: značka „Naše akce“, u cizí akce „Vystupuji“ a název přednášky |
+| `isInternal` | zda je placený odkaz interní | ano, jen pro `rel=sponsored`; v novém okně se odkaz otevírá vždy, protože vibecoding.cz je pro tento web cizí doména |
+| `isPaid` | akce je placená (workshop) | ano: jiné vykreslení banneru (značka „Workshop“, tlačítko „Detaily →“) |
+| `price` | plná cena | ne: banner cenu neuvádí, je na stránce akce |
+| `earlyBirdPrice`, `earlyBirdDeadline` | zvýhodněná cena a do kdy platí | ano, jen lhůta: „Early bird — do {den}“, dokud neuplynula; částku banner neuvádí |
+| `talkTitle` | název přednášky na cizí akci | ano: u cizí akce (`isOwn` = false) za názvem akce |
+| `externalUrl` | odkaz na akci mimo vibecoding.cz | ano: cíl odkazu, když chybí `clickUrl` |
+| `bannerDescription` | popis v banneru (u reklamy i skutečný termín) | ano |
+| `badgeLabel`, `ctaLabel` | vlastní značka a text tlačítka | ano: bez nich výchozí texty podle druhu banneru („Tip“, „Workshop“, „Naše akce“; „Více →“, „Detaily →“) |
+| `highlight` | zvýrazněná lhůta reklamy | ano, jen u reklamy |
+| `imageUrl`, `imageAlt` | kreativa reklamy a její popis | ano, jen u reklamy a jen z povolených cest `/promo-media/` a `/images/` |
+| `dateVariants` | další termíny téže akce | ano: jen jako „a další termíny“, jednotlivá data se nevypisují |
+| `clickUrl` | měřený proklik | ano: přednostní cíl odkazu, s parametry `site` a `surface` |
+| `impressionUrl` | kam ohlásit zobrazení | ano: jedno hlášení `sendBeacon` při zobrazení aspoň poloviny banneru |
+
+Pole, která odpověď nese navíc a komponenta je nezná, se nepoužívají; kontrakt drží repozitář vibecoding-site.
+
 **Co v repozitáři není.** Zdroj patří do soupisu i tehdy, když jeho soubor na disku neleží. Takových je několik:
 
 - `PZ2026_kolo1_skolobory_vysledky.xlsx` a `PZ2025_kolo1_skolobory_vysledky.xlsx` se stahují ručně a předávají skriptu přes `--input-dir`. V repozitáři zůstává odvozený `public/cermat_results_2026.json` a otisk sha256 v `public/cermat_results_meta.json`.
@@ -78,7 +110,7 @@ Identifikace a popis nabídky, sloupce 0 až 30:
 | `TYP ŠKOLY` | GYM, LYC, SOS a další | s čím to srovnávat | ano, se zkrácenou délkou tvoří srovnatelnou skupinu |
 | `SKUPINA OBORŮ (16)` | GY8, GY6, GY4, LYC, ST1, ST2, SEK, SHP, SHU, SZE, SZD, SUM, UTE, UOS, NTE, NOS | jak si tu vedou u maturity | **ano od 19. 9. 2026** jako pole `smo16` v `souhrny_kolo1.json`; je to týž kód, jakým jsou klíčovaná maturitní data, takže obor se na maturitu napojí bez jakékoli mapy `KKOV` → `SMO16`. Do té doby se sloupec zahazoval a mapa se vedla jako chybějící zdroj |
 | `KKOV`, `OBOR - NÁZEV`, `ZAMĚŘENÍ OBORU` | obor a jeho zaměření | co se tam učí | ano |
-| `FORMA VZDĚLÁVÁNÍ`, `DÉLKA STUDIA`, `ZKRÁCENÉ STUDIUM`, `JAZYK STUDIA` | denní či dálkové, počet let | jak dlouho a jak | ano |
+| `FORMA VZDĚLÁVÁNÍ`, `DÉLKA STUDIA`, `ZKRÁCENÉ STUDIUM`, `JAZYK STUDIA` | denní či dálkové, počet let | jak dlouho a jak | ano; od E1 #593 i jako zdroj nedenních nabídek (`nedenni` v `src/data/obory-bez-jpz-2026.json`) |
 | `KAPACITA` | vypsaná místa | kolik jich berou | ano |
 
 Soubor přihlášek přidává:
@@ -276,7 +308,7 @@ Zdroj obsahuje spoje jen na dobu, na kterou je dopravci zveřejnili, PID asi dva
 | `soubeh_prihlasek_2025.json` | data uchazečů 2025 | `build-soubeh-prihlasek.py` | souběžné přihlášky; popis školy z katalogu přes `scripts/nazvy_oboru.py` — ročníky od nejnovějšího, uvnitř ročníku první v pořadí souboru (viz poznámka níže) |
 | `pasma_prijeti_2025.json` | data uchazečů 2025 | `build-pasma-prijeti.py` | podíl přijatých podle bodového pásma a hranice |
 | `okruhy_oboru_{rok}.json` | data uchazečů zobrazeného roku a dvou let před ním, index názvů z rejstříku, kontext a souběh přihlášek téhož roku | `build-okruhy-oboru.py` (výpočet ve `scripts/okruhy_oboru.py`) | okruhy oborů měst přehledu s ukotvením a souběžné přihlášky podle obce u každého oboru (issue #277, [návrh](navrh-shluky-oboru-2027.md)); žádný nový sloupec zdroje; zveřejněné počty se posuzují společně s počty z kontextu a souběhu, aby nešlo dopočítat skupinu pod 10 |
-| `src/data/obory-bez-jpz-2026.json` (mimo `public/`) | CERMAT souhrny 1. kola 2026 a 2025, souhrn 2. kola 2026, rejstřík škol MŠMT (snímek 2026-06-30, druh zařízení H21 a H22) | `build-obory-bez-jpz.py` (issue #244) | nabídky bez jednotné zkoušky: 2 902 denních nezkrácených (H, E, C, J, umělecké M a L, P) a 72 nedenních nástaveb jako „kam dál“, protějšek 2025, 2. kolo, domovy mládeže. Od etapy 3a ho web čte na stránce učebního oboru a v oborech na stránce školy, jen u škol, které katalog vede, a jen když jeho `rok` je zobrazený ročník (`cermat-prihlasky`). Ukazatele (tlak a podíl prvních voleb, přihlášky na místo, podíl přijatých ze soutěžících, obtížnost přijetí slovy) počítá skript stejně jako souhrny; sloupce výsledků jednotné zkoušky (oddíl 2.1, 45–86) jsou u těchto nabídek prázdné a nepoužívají se. Od etapy 3b nese i pole `skoly`: identitu 677 škol s nabídkami bez JPZ z rejstříku (oddíl 2.4: `zkracenyNazev`, `uplnyNazev`, `adresa.*` včetně `cisloObvoduPrahy` a kódu `okres`, `kraj`, `typZrizovatele`); web ji používá u 221 škol, které katalog nevede. `reditel`, `emaily` a `zrizovatele` se nečtou |
+| `src/data/obory-bez-jpz-2026.json` (mimo `public/`) | CERMAT souhrny 1. kola 2026 a 2025, souhrn 2. kola 2026, rejstřík škol MŠMT (snímek 2026-06-30, druh zařízení H21 a H22) | `build-obory-bez-jpz.py` (issue #244) | nabídky bez jednotné zkoušky: 2 902 denních nezkrácených (H, E, C, J, umělecké M a L, P) a 72 nedenních nástaveb jako „kam dál“, protějšek 2025, 2. kolo, domovy mládeže. Od etapy 3a ho web čte na stránce učebního oboru a v oborech na stránce školy, jen u škol, které katalog vede, a jen když jeho `rok` je zobrazený ročník (`cermat-prihlasky`). Ukazatele (tlak a podíl prvních voleb, přihlášky na místo, podíl přijatých ze soutěžících, obtížnost přijetí slovy) počítá skript stejně jako souhrny; sloupce výsledků jednotné zkoušky (oddíl 2.1, 45–86) jsou u těchto nabídek prázdné a nepoužívají se. Od etapy 3b nese i pole `skoly`: identitu 677 škol s nabídkami bez JPZ z rejstříku (oddíl 2.4: `zkracenyNazev`, `uplnyNazev`, `adresa.*` včetně `cisloObvoduPrahy` a kódu `okres`, `kraj`, `typZrizovatele`); web ji používá u 221 škol, které katalog nevede. `reditel`, `emaily` a `zrizovatele` se nečtou. Od etapy E1 projektu #593 (28. 11. 2026, [návrh](navrh-nedenni-formy-2027.md)) nese i pole `nedenni`: ostatní nedenní nabídky 1. kola mimo nástavby (dálková, kombinovaná, distanční, večerní, i zkrácené; 181 nabídek), z nich vydaných 176 u škol, které mají na webu stránku (katalog, nebo škola z pole `skoly` s denní nabídkou bez zkoušky); 5 nabídek 4 škol bez stránky se jen spočítá v `souhrn.nedenni`. U každé jen obor, forma, délka, zkrácení, povinnost zkoušky, místa, přihlášky a přijatí v 1. kole a protějšek 2. kola (párování jako u 2. kola, klíč nese formu; 81 nabídek). Výsledkové sloupce a ukazatele odvozené z nich se u nedenních nabídek nepočítají (návrh, oddíl 4). Web pole zatím nečte (oddíl na stránce školy je etapa E2) |
 | `csi_inspections.json` | seznam ČŠI | `process-csi-data.js` | |
 | `navaznost_notes.json` | rešerše návaznosti | `build-navaznost-notes.py` | ruční poznámky v `school_notes.json` mají přednost |
 | `offer_mapping_2026.json` | párování nabídek | `build-offer-mapping-2026.py` | nabídka 2026 → loňský klíč katalogu; kromě heuristik přebírá ručně ověřené páry z `docs/podklady/overene-pary-nabidek-2026.csv` (sloupce `id_2026`, `katalog_id`, `doklad`); čte ji katalog 2026, souhrny 1. kola i hledání souhrnu na stránce |
@@ -897,6 +929,7 @@ _Vygenerováno z `public/stav_datovych_sad.json` dne 2026-10-17. Neupravovat ru�
 
 | Verze | Změna |
 |---|---|
+| 1.42 | Nedenní nabídky 1. a 2. kola v `src/data/obory-bez-jpz-2026.json` (pole `nedenni`, sloupec `FORMA VZDĚLÁVÁNÍ` jako zdroj nedenní nabídky; projekt #593, E1). |
 | 1.41 | Stav maturity po podzimním období (`MZ{rok}jap`): nová sada `cermat-maturita-podzim`, blok společné části se používá, předmětové bloky ne (oddíl 1, oddíl 2.11, oddíl 5; #584). |
 | 1.40 | Oddíl 2.13a: přepis kritérií konzervatoří (pole `kriteria`, `kriteriaPoznamka`, `prepis`; etapy 2 a 3 #504); zamítnuté údaje přepisu zapsány. |
 | 1.39 | Nový zdroj: odkazy na kritéria přijetí konzervatoří z webů škol (oddíl 1, oddíl 2.13a, #504); všechna pole použita, obsah kritérií soubor nenese. V registru není podle mandátu #504 (sada `dipsy-kriteria` beze změny do únorové etapy #181). |
