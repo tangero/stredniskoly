@@ -49,6 +49,14 @@ Jediné issue „Dostupnost webu: stav monitoringu“ (štítek `oblast:provoz`)
 ani nezavírá; kdyby zmizelo, workflow ho založí znovu a statistika začne od nuly. Do stavu, issue ani Telegramu
 nejdou osobní údaje ani IP adresy, jen cesta, stavový kód, doba a čas.
 
+### Heartbeat: kdo hlídá hlídače (#620)
+
+Po každé úspěšné kontrole pošle workflow jeden GET na adresu heartbeatu v Better Stacku (secret
+`BETTERSTACK_HEARTBEAT_URL`). Heartbeat „prijimackynaskolu.cz: workflow Dostupnost (GitHub Actions)“ čeká signál
+každých 5 minut s tolerancí 15 minut; když nepřijde, Better Stack pošle e-mail. Zachytí tak výpadek cron-job.org,
+Plánovače i GitHub Actions a skript, který padá dřív, než něco ohlásí. Bez secretu se krok přeskočí. Vypnutí:
+pozastavit heartbeat v Better Stacku (Uptime → Heartbeats) a smazat secret.
+
 ### Co etapa 1 nedělá
 
 Nečte 5xx z log drainu (otázka O2, potřebovala by nový secret), nesleduje chyby v prohlížeči (O7) a nemá stavovou
