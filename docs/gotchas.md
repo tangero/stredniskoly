@@ -186,7 +186,12 @@ na nové adrese se shodují s registrem (#593).
 
 ## Sklízeč: obraz na Railway neobsahuje celé `src/`
 
-`Dockerfile.sklizec` kopíruje jen vyjmenované soubory (`scripts/`, spam filtr, `src/lib/site.mjs`, registry feedů a výpisů). `.dockerignore` `src/` nevylučuje a `src/lib/site.mjs` v gitu je; do kontejneru se dostane jen řádkem `COPY`. Zapisovač `scripts/skolni-novinky-zapis.mjs` od 29. 11. 2026 importuje `site.mjs` hned při startu (adresa webu pro zneplatnění cache). Bez `COPY` cron padá na `ERR_MODULE_NOT_FOUND` pro `/app/src/lib/site.mjs` a dávku nezapíše. Nový relativní import zapisovače, který vede mimo `scripts/`, patří do `COPY`; hlídá to `tests/sklizec-obraz.test.mjs`. Záložní běh v GitHub Actions checkoutuje celý repozitář, tam stejný import projde.
+`Dockerfile.sklizec` kopíruje jen vyjmenované soubory (`scripts/`, spam filtr, `src/lib/site.mjs`, registry
+feedů a výpisů). `.dockerignore` `src/` nevylučuje a `src/lib/site.mjs` v gitu je; do kontejneru se dostane jen
+řádkem `COPY`. Zapisovač `scripts/skolni-novinky-zapis.mjs` od 29. 11. 2026 importuje `site.mjs` hned při startu
+(adresa webu pro zneplatnění cache). Bez `COPY` cron padá na `ERR_MODULE_NOT_FOUND` pro `/app/src/lib/site.mjs`
+a dávku nezapíše. Nový relativní import zapisovače, který vede mimo `scripts/`, patří do `COPY`; hlídá to
+`tests/sklizec-obraz.test.mjs`. Záložní běh v GitHub Actions checkoutuje celý repozitář, tam stejný import projde.
 
 ## Školní novinky: 12h cache se po sklizni zneplatní jen s `CRON_SECRET`
 
