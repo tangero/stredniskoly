@@ -25,7 +25,7 @@ ne na další větu v pravidlech.
 | Ukazatele | `ukazatele.py` | `.claude/claude.md`, Slovník ukazatelů, body 1 a 2 | Ukazatel z registru sad bez zápisu ve slovníku ukazatelů; identifikátory ukazatelů bez doloženého výpočtu v kódu `src/` |
 | Nová síťová volání | `sit.py` | `CLAUDE.md`, pravidlo 7 | Domény v adresách v kódu `src/` a `scripts/` mimo seznam `povolene-servery.json` |
 
-Připravená další etapa zadání: pravidlo „podruhé = kontrola“ a týdenní skript opakovaných nálezů (E3).
+Jak vznikají další kontroly, popisuje oddíl „Podruhé = kontrola“ na konci dokumentu.
 
 ### Slova ze slovníku pojmů
 
@@ -88,3 +88,26 @@ Připravená další etapa zadání: pravidlo „podruhé = kontrola“ a týden
 - Nová doména je nález: zdroj zapiš do `docs/zdroje-dat.md`, doménu do seznamu a volání přidej jen podle zadání.
 - Kontrola nevidí adresu složenou za běhu (proměnná prostředí, adresa z dat, například weby škol ve sklízeči).
   Takové volání dál hlídá review.
+
+## Podruhé = kontrola
+
+Když se tentýž druh nálezu z review objeví ve druhém PR, vznikne z něj kontrola v `scripts/pravidla/` podle
+společného tvaru, ne další věta v pravidlech (#559, etapa E3).
+
+- **Skript** `scripts/review/opakovane-nalezy.mjs` projde automatická review (účet `automatika` se značkou
+  `review.znacka_automatiky` z `.github/rezimy.yml`) sloučených PR za posledních 60 dní. Bere nálezy kategorie
+  `pravidla`, `text` a `data`; oddíl „Předchozí nálezy“ a opakované review téhož nálezu v jednom PR se počítají
+  jednou. Dva nálezy z různých PR jsou téhož druhu, když v důkazu nebo popisu citují stejné pravidlo, nebo mají
+  podobný popis (`podobnost` ze `scripts/review/stagnace.mjs`, práh 0,6).
+- **Citované pravidlo** je „pravidlo N“ spolu s dokumentem, ke kterému patří (poslední zmíněný před ním, nebo
+  „pravidlo N v …“ hned za ním; bez zmínky `CLAUDE.md`), v `.claude/claude.md` i s oddílem, protože každý oddíl
+  čísluje body zvlášť. Dále „RAnn“ a slovo citované ze slovníku pojmů nebo ukazatelů (bez slova by do jedné skupiny
+  spadly všechny nálezy ke slovníku).
+- **Spuštění:** rutina jednou týdně v pondělí, `node scripts/review/opakovane-nalezy.mjs --navrh` (podklad
+  v Markdownu), `--seznam` vypíše kandidáty jako JSON; volitelně `--dni` a `--prah`. Skript jen čte GitHub.
+- **Co s kandidátem:** AI ho posoudí (dva nálezy k témuž pravidlu ještě nemusí jít strojově kontrolovat, například
+  když pravidlo vyžaduje úsudek) a vhodného zapíše jako položku zaškrtávacího seznamu do oddílu `## Etapy` issue
+  #559 (RA48) s odkazy na nálezy. Nová kontrola podle společného tvaru patří do rozsahu #559 a další souhlas
+  nepotřebuje; kontrola, která by měnila cesty K nebo H2, jde jako samostatné zadání. Nevhodného kandidáta AI
+  zapíše do téže položky jako zamítnutého s důvodem, aby se příští týden nevracel.
+- Skript nevidí review asistenta zadání ani nálezy bez kategorie (starší tvar review), ty se nepočítají.

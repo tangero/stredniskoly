@@ -46,6 +46,12 @@ review); ostatní nálezy jsou „Doporučení (neblokuje)“ a PR nedrží (RA5
 nespustí: po přidání `schvaleno` na větev nepushuj, souhlas platí jen pro hlavu, ke které byl přidán. Co se najde
 potom, jde do dalšího PR nebo do další dávky (platí pro všechny PR, #560).
 
+**Kontroly pravidel a „podruhé = kontrola“** (#559, `docs/kontroly-pravidel.md`): slova ze slovníku pojmů, osobní
+údaje, ukazatele a nová síťová volání hlídají skripty v `scripts/pravidla/` přes `npm test` a `npm run kontroly`;
+jejich nález oprav podle návodu ve výpisu, ne úpravou základu. Když se tentýž druh nálezu z review objeví ve druhém
+PR, vznikne z něj kontrola v `scripts/pravidla/`, ne další věta v pravidlech. Kandidáty hledá
+`scripts/review/opakovane-nalezy.mjs` (skill `trideni-issues`, bod 14) a zapisují se do `## Etapy` issue #559.
+
 **Týdenní dávka H2 (RA54, #560).** Změny cest H2 z interních zadání nejdou po jednom, ale do jedné větve
 `rizeni/davka-RRRR-TT` (rok a týden ISO) a jednoho PR týdně:
 - Každé zadání má dál své issue. Popis PR dávky má `Closes #N` pro každé hotové zadání a pro každé jednu větu
