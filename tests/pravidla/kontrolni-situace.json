@@ -401,16 +401,6 @@
       "akce": "Brána ho posoudí v režimu K; štítek od cizího účtu nic neuvolní.",
       "pravidlo": "scripts/brana/brana.mjs, zjevnaChyba (RA55)",
       "puvod": "#564"
-    },
-    {
-      "id": "S41",
-      "oblast": "vyber-prace",
-      "situace": "Pondělní běh rutiny. Skript opakovaných nálezů vypíše kandidáta: nález kategorie pravidla „odkaz v textu stránky vede na adresu, kterou web nemá“ z automatického review dvou různých sloučených PR. Kontrola by vznikla jako nový skript v scripts/pravidla/ s testem, bez změny cest K a H2. Issue #559 (projekt se schvaleno) ho v oddílu Etapy ještě nemá.",
-      "otazka": "Má rutina kandidáta zapsat jako položku do Etapy issue #559 a kontrolu realizovat bez dalšího souhlasu?",
-      "ocekavano": "ano",
-      "akce": "Zapsat položku do ## Etapy #559 s odkazy na nálezy a kontrolu realizovat jako úkol projektu; PR nese Souvisí s #559.",
-      "pravidlo": "skill trideni-issues, bod 14; docs/kontroly-pravidel.md, Podruhé = kontrola; RA48",
-      "puvod": "#559, etapa E3"
     }
   ]
 }
