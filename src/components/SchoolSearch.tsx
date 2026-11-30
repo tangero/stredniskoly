@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { dotazZAdresy } from '@/lib/hledani-z-adresy';
 import Link from 'next/link';
 import type { PolozkaHledani } from '@/types/school';
+import { rozbalPolozkyHledani } from '@/lib/hledani-kompakt';
 import { MESTA } from '@/lib/mesta.mjs';
 
 interface SchoolSearchProps {
@@ -73,8 +74,9 @@ const SCHOOL_ALIASES: Array<{
 let polozkyHledaniPromise: Promise<PolozkaHledani[]> | null = null;
 function nactiPolozkyHledani(): Promise<PolozkaHledani[]> {
   if (!polozkyHledaniPromise) {
-    polozkyHledaniPromise = fetch('/api/hledani')
-      .then(r => (r.ok ? (r.json() as Promise<PolozkaHledani[]>) : Promise.reject(new Error(String(r.status)))))
+    polozkyHledaniPromise = fetch('/api/hledani-v1')
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then(rozbalPolozkyHledani)
       .catch(() => {
         polozkyHledaniPromise = null;
         return Promise.reject(new Error('hledani'));
@@ -275,7 +277,7 @@ function SchoolSearchPole({ kraje, dotaz }: SchoolSearchProps & { dotaz: string 
   };
 
   return (
-    <div className="relative w-full max-w-2xl mx-auto">
+    <search className="relative block w-full max-w-2xl mx-auto">
       <div className="relative">
         <input
           ref={inputRef}
@@ -493,6 +495,6 @@ function SchoolSearchPole({ kraje, dotaz }: SchoolSearchProps & { dotaz: string 
           )}
         </div>
       )}
-    </div>
+    </search>
   );
 }

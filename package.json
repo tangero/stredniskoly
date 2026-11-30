@@ -5,10 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/generate-sitemap.mjs && next build",
+    "images:compress": "node scripts/compress-images.mjs",
+    "images:kontrola": "node scripts/compress-images.mjs --kontrola",
     "start": "next start",
     "lint": "eslint",
     "test": "python3 -m unittest discover -s tests",
-    "kontroly": "python3 scripts/stav-datovych-sad.py kontrola && python3 scripts/kontrola-letopoctu.py && python3 scripts/pravidla/slova.py && python3 scripts/pravidla/osobni_udaje.py && npx tsc --noEmit",
+    "kontroly": "python3 scripts/stav-datovych-sad.py kontrola && python3 scripts/kontrola-letopoctu.py && python3 scripts/pravidla/slova.py && python3 scripts/pravidla/osobni_udaje.py && python3 scripts/pravidla/ukazatele.py && python3 scripts/pravidla/sit.py && npx tsc --noEmit",
     "update:csi": "node scripts/process-csi-data.js",
     "inspis:build-data": "node scripts/import-inspis-data.js",
     "sitemap:build": "node scripts/generate-sitemap.mjs",
@@ -38,6 +40,7 @@
     "next": "16.4.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
+    "sharp": "^0.35.5",
     "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {

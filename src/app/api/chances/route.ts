@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSchools2026Data, getChancesData, getAllSchools } from '@/lib/data';
 import { createSlug } from '@/lib/utils';
 
+const CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+};
+
 /**
  * GET /api/chances?search=...
  * Vyhledává školy pro kalkulačku šancí (data 2026)
@@ -61,12 +65,12 @@ export async function GET(request: NextRequest) {
       prijati_2024: chancesData.data2024?.prijati,
       min_body_2024: null,
       index_poptavky_2024: chancesData.data2024?.index_poptavky,
-    });
+    }, { headers: CACHE_HEADERS });
   }
 
   // Vyhledávání škol
   if (search.length < 2) {
-    return NextResponse.json([]);
+    return NextResponse.json([], { headers: CACHE_HEADERS });
   }
 
   const schools2026 = await getSchools2026Data();
@@ -123,5 +127,5 @@ export async function GET(request: NextRequest) {
       };
     });
 
-  return NextResponse.json(results);
+  return NextResponse.json(results, { headers: CACHE_HEADERS });
 }

@@ -56,6 +56,27 @@ class VyberNabidek(unittest.TestCase):
         self.assertEqual(len(denni), 1)
         self.assertEqual(len(nastavby), 1)
 
+    def test_nedenni_mimo_nastavby(self):
+        """Projekt #593, E1: všechny nedenní nabídky kromě nezkrácených nástaveb, které už jsou v `nastavby`."""
+        radky = [
+            radek(ID_SOF=1),                                             # denní: ne
+            radek(forma="dal", ID_SOF=2),                                # dálková H: ano
+            radek("75-31-M/01", forma="komb", jpz=1, ID_SOF=3),          # kombinovaná M: ano
+            radek("63-41-M/02", forma="vec", zkracene="ano", ID_SOF=4),  # večerní zkrácená: ano
+            radek("64-41-L/51", forma="dal", jpz=1, ID_SOF=5),           # nástavba: ne (je v nastavby)
+            radek("64-41-L/51", forma="komb", jpz=1, zkracene="ano", ID_SOF=6),  # zkrácená nástavba: ano
+        ]
+        self.assertEqual([r["ID_SOF"] for r in bj.vybrat_nedenni(radky)], [2, 3, 4, 6])
+
+    def test_zaznam_nedenni_bez_bodu(self):
+        r = radek("75-31-M/01", forma="komb", jpz=1, zkracene="ano", ID_SOF=7, REDIZO=600000001,
+                  **{"OBOR - NÁZEV": "Předškolní a mimoškolní pedagogika", "ZAMĚŘENÍ OBORU": None,
+                     "DÉLKA STUDIA": 3.0, "JAZYK STUDIA": "čeština", "MATURITNÍ STATUS": "maturitní",
+                     "KAPACITA": 30, "PŘIHLÁŠKY CELKEM": 41, "PŘIJATÍ": None})
+        z = bj.zaznam_nedenni(r)
+        self.assertEqual((z["forma"], z["delka"], z["zkracene"], z["jpz"], z["kategorie"]), ("komb", 3, True, True, "M"))
+        self.assertEqual((z["kapacita"], z["prihlasky"], z["prijati"]), (30, 41, None))
+
     def test_stavajici_filtr_importu_obory_bez_jpz_dal_vyhazuje(self):
         self.assertFalse(is_valid_flat({"FORMA VZDĚLÁVÁNÍ": "den", "ZKRÁCENÉ STUDIUM": "ne", "POVINNOST JPZ": 2}))
 
@@ -110,6 +131,29 @@ class Vystup(unittest.TestCase):
         self.assertEqual(s["druhe_kolo"]["vypsano"], 1412)  # 1261 + 151 druhým průchodem bez zaměření (#282)
         self.assertEqual(s["druhe_kolo"]["vypsano_bez_zamereni"], 151)
         self.assertEqual(sum(1 for n in self.d["nabidky"] if n["kolo_2"]), 1412)
+
+    def test_nedenni_pocty_z_navrhu(self):
+        """Projekt #593, E1: 253 nedenních nabídek 1. kola = 72 nástaveb + 181 ostatních (návrh, oddíl 3.5);
+        z 181 se vydají jen nabídky škol se stránkou na webu, vyřazené se jen spočítají."""
+        s = self.d["souhrn"]["nedenni"]
+        ned = self.d["nedenni"]
+        self.assertEqual(len(ned), s["vydano"])
+        self.assertEqual(s["vydano"] + s["vyrazeno_bez_stranky"]["nabidek"], 181)
+        self.assertEqual(len(self.d["nastavby"]) + 181, 253)
+        self.assertEqual(s["vyrazeno_bez_stranky"], {"nabidek": 5, "skol": 4})
+        self.assertEqual(sum(s["podle_formy"].values()), s["vydano"])
+        self.assertTrue(all(n["forma"] in ("dal", "komb", "dist", "vec") for n in ned))
+        self.assertEqual(s["s_2_kolem"], sum(1 for n in ned if n["kolo_2"]))
+        ids = [n["id_sof"] for n in ned] + [n["id_sof"] for n in self.d["nastavby"] + self.d["nabidky"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        for n in ned:
+            self.assertNotIn("index_poptavky", n)
+            self.assertIsInstance(n["zkracene"], bool)
+
+    def test_nedenni_jen_skoly_se_strankou(self):
+        katalog = {str(r.get("redizo")) for r in json.loads((KOREN / "public/schools_data.json").read_text(encoding="utf-8"))["2026"]}
+        se_strankou = katalog | {n["redizo"] for n in self.d["nabidky"] if n["redizo"] in self.d["skoly"]}
+        self.assertTrue(all(n["redizo"] in se_strankou for n in self.d["nedenni"]))
 
     def test_zbyla_mista_jen_kdyz_jsou_oba_sloupce(self):
         bez = 0

@@ -12,17 +12,9 @@ interface SchoolEntry {
   nazev: string;
   obor: string;
   obec: string;
-  kraj: string;
-  kraj_kod: string;
   typ: string;
   delka_studia: number;
   slug: string;
-  // 2025 data
-  min_body: number;
-  prihlasky: number;
-  kapacita: number;
-  index_poptavky: number;
-  obtiznost: number;
   // 2026 data
   prihlasky_2026?: number;
   kapacita_2026?: number;
@@ -336,7 +328,7 @@ export function SchoolsPageTabs({ schools }: SchoolsPageTabsProps) {
                   <tr key={s.id} className="border-t hover:bg-slate-50">
                     <td className="px-3 py-2 text-slate-400">{idx + 1}</td>
                     <td className="px-3 py-2">
-                      <Link href={`/skola/${s.slug}`} className="text-blue-600 hover:underline font-medium">
+                      <Link href={`/skola/${s.slug}`} prefetch={false} className="text-blue-600 hover:underline font-medium">
                         {s.nazev}
                       </Link>
                     </td>
@@ -367,7 +359,7 @@ export function SchoolsPageTabs({ schools }: SchoolsPageTabsProps) {
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-slate-400 text-sm font-medium shrink-0">{idx + 1}.</span>
-                    <Link href={`/skola/${s.slug}`} className="text-blue-600 hover:underline font-medium text-sm truncate">
+                    <Link href={`/skola/${s.slug}`} prefetch={false} className="text-blue-600 hover:underline font-medium text-sm truncate">
                       {s.nazev}
                     </Link>
                   </div>
@@ -422,7 +414,7 @@ export function SchoolsPageTabs({ schools }: SchoolsPageTabsProps) {
                         <div className="flex items-center gap-4">
                           <span className="w-32 text-sm font-medium shrink-0">
                             {isSingleSchool ? (
-                              <Link href={`/skola/${g.schools[0].slug}`} className="text-blue-600 hover:underline">
+                              <Link href={`/skola/${g.schools[0].slug}`} prefetch={false} className="text-blue-600 hover:underline">
                                 {g.label}
                               </Link>
                             ) : (
@@ -456,7 +448,7 @@ export function SchoolsPageTabs({ schools }: SchoolsPageTabsProps) {
                             {g.schools.map((school, si) => (
                               <span key={school.slug}>
                                 {si > 0 && ', '}
-                                <Link href={`/skola/${school.slug}`} className="text-slate-500 hover:text-blue-600 hover:underline">
+                                <Link href={`/skola/${school.slug}`} prefetch={false} className="text-slate-500 hover:text-blue-600 hover:underline">
                                   {school.nazev}
                                 </Link>
                               </span>

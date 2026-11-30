@@ -1,0 +1,230 @@
+{
+ "popis": "Domény, které smí být v adresách v kódu volajícím síť (src/, scripts/). Stav při zavedení kontroly 4 (#559, E2); nová doména jen podle zadání a se zápisem do docs/zdroje-dat.md. Od opravy review (#592) kontrola prochází všechny soubory kódu, proto seznam vede i domény, které jsou jen odkazem (účel „Není volání“).",
+ "servery": [
+  {
+   "domena": "api.dipsy.gov.cz",
+   "ucel": "Kritéria přijetí a nabídka oborů z DiPSy (skripty dipsy-*).",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "data.cermat.cz",
+   "ucel": "Agregovaná data CERMAT o přijímacím řízení a maturitě.",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "portal.csicr.cz",
+   "ucel": "Sonda portálu InspIS ČŠI.",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "data.pid.cz",
+   "ucel": "Jízdní řády PID pro dostupnost škol v Praze.",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "pid.cz",
+   "ucel": "Odkaz na zdroj jízdních řádů PID v odpovědi dostupnosti.",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "services.cuzk.gov.cz",
+   "ucel": "Hranice krajů z ČÚZK pro mapu krajů.",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "chromeuxreport.googleapis.com",
+   "ucel": "Rychlost stránek z CrUX pro týdenní signály.",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "ma.hlidacstatu.cz",
+   "ucel": "Matomo: návštěvnost webu pro přehledy a signály.",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "www.prijimackynaskolu.cz",
+   "ucel": "Vlastní web: ověření produkce, dostupnost a absolutní adresy v oznámeních.",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "nominatim.openstreetmap.org",
+   "ucel": "Geokódování adres (poloha škol, našeptávač adresy).",
+   "dokumentace": "docs/dojezdovost-postup.md"
+  },
+  {
+   "domena": "ares.gov.cz",
+   "ucel": "Dohledání školy v ARES podle IČO.",
+   "dokumentace": "docs/INSPIS_MISSING_DATA.md"
+  },
+  {
+   "domena": "openrouter.ai",
+   "ucel": "Přepis kritérií a čtení novinek modelem (placená služba, schválená zadáním).",
+   "dokumentace": "docs/predani-kriteria-prijeti-2026-09-25.md"
+  },
+  {
+   "domena": "api.fetch.tinyfish.ai",
+   "ucel": "Čtení výpisů aktualit škol bez RSS.",
+   "dokumentace": "docs/sonda-mimo-rss-2026.md"
+  },
+  {
+   "domena": "api.exa.ai",
+   "ucel": "Jednorázová sonda služeb pro čtení webů škol bez RSS.",
+   "dokumentace": "docs/sonda-mimo-rss-2026.md"
+  },
+  {
+   "domena": "api.parallel.ai",
+   "ucel": "Jednorázová sonda služeb pro čtení webů škol bez RSS.",
+   "dokumentace": "docs/sonda-mimo-rss-2026.md"
+  },
+  {
+   "domena": "api.resend.com",
+   "ucel": "Odesílání e-mailů (odběry, portál škol, hlášení chyb).",
+   "dokumentace": "docs/oznameni-opravy-oznamovateli.md"
+  },
+  {
+   "domena": "api.telegram.org",
+   "ucel": "Zprávy vlastníkovi z brány, přehledů a monitoringu.",
+   "dokumentace": "docs/monitoring-produkce.md"
+  },
+  {
+   "domena": "api.github.com",
+   "ucel": "GitHub API tohoto repozitáře (brána, přehledy, hlášení chyb).",
+   "dokumentace": "docs/spoluprace-na-githubu.md"
+  },
+  {
+   "domena": "github.com",
+   "ucel": "Odkazy na issues a PR ve zprávách; není volání dat.",
+   "dokumentace": "docs/spoluprace-na-githubu.md"
+  },
+  {
+   "domena": "www.hlidacstatu.cz",
+   "ucel": "Odkaz v hlavičce webu; není volání.",
+   "dokumentace": "src/components/Header.tsx"
+  },
+  {
+   "domena": "www.vibecoding.cz",
+   "ucel": "Volání API upoutávky na akce (GET /api/active-promotion) a hlášení zobrazení přes sendBeacon z prohlížeče; také odkaz banneru.",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "creativecommons.org",
+   "ucel": "Odkaz na text licence; není volání.",
+   "dokumentace": "src/components/portal/PortalEditForm.tsx"
+  },
+  {
+   "domena": "www.w3.org",
+   "ucel": "Jmenný prostor SVG; není volání.",
+   "dokumentace": "src/components/Header.tsx"
+  },
+  {
+   "domena": "opendata.csicr.cz",
+   "ucel": "Volání: seznam inspekcí ČŠI z otevřených dat (scripts/process-csi-data.js, týdenní workflow).",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "www.clarity.ms",
+   "ucel": "Volání: měřicí skript Microsoft Clarity v prohlížeči (src/components/MereniClarity.tsx) a Data Export API (scripts/clarity-export.mjs).",
+   "dokumentace": "docs/zdroje-dat.md"
+  },
+  {
+   "domena": "static.getclicky.com",
+   "ucel": "Volání: měřicí skript Clicky načítaný v prohlížeči (<script src> v src/app/layout.tsx).",
+   "dokumentace": "src/app/layout.tsx"
+  },
+  {
+   "domena": "schema.org",
+   "ucel": "Není volání: identifikátor slovníku strukturovaných dat (@context) v JSON-LD.",
+   "dokumentace": "src/lib/drobecky.ts"
+  },
+  {
+   "domena": "www.sitemaps.org",
+   "ucel": "Není volání: jmenný prostor XML v sitemap.",
+   "dokumentace": "scripts/generate-sitemap.mjs"
+  },
+  {
+   "domena": "prijimackynaskolu.cz",
+   "ucel": "Není volání: agency_url v generovaném GTFS.",
+   "dokumentace": "scripts/tt_to_gtfs.py"
+  },
+  {
+   "domena": "claude.ai",
+   "ucel": "Není volání: odkaz v patičce komentářů brány.",
+   "dokumentace": "scripts/brana/overeni-nahledu.mjs"
+  },
+  {
+   "domena": "prijimacky.cermat.cz",
+   "ucel": "Není volání: odkaz na web přijímaček CERMAT.",
+   "dokumentace": "src/components/Footer.tsx"
+  },
+  {
+   "domena": "tau.cermat.cz",
+   "ucel": "Není volání: odkaz na zadání testů v TAU CERMAT.",
+   "dokumentace": "src/components/obor/ZadaniTestu.tsx"
+  },
+  {
+   "domena": "www.dipsy.cz",
+   "ucel": "Není volání: odkaz na podání přihlášky v DiPSy.",
+   "dokumentace": "src/components/obor/ProfilUcebnihoOboru.tsx"
+  },
+  {
+   "domena": "www.csicr.cz",
+   "ucel": "Není volání: odkaz na web ČŠI.",
+   "dokumentace": "src/components/SchoolInspections.tsx"
+  },
+  {
+   "domena": "mapy.cz",
+   "ucel": "Není volání: odkaz na adresu školy v mapě.",
+   "dokumentace": "src/components/skola/ProfilSkoly.tsx"
+  },
+  {
+   "domena": "cs.wikipedia.org",
+   "ucel": "Není volání: odkaz v textu stránky.",
+   "dokumentace": "src/components/Footer.tsx"
+  },
+  {
+   "domena": "www.infoabsolvent.cz",
+   "ucel": "Není volání: odkaz v průvodci výběrem školy.",
+   "dokumentace": "src/app/jak-vybrat-skolu/page.tsx"
+  },
+  {
+   "domena": "msmt.gov.cz",
+   "ucel": "Není volání: odkaz na MŠMT v průvodci přípravou.",
+   "dokumentace": "src/app/priprava-na-prijimacky-2027/page.tsx"
+  },
+  {
+   "domena": "www.novinky.cz",
+   "ucel": "Není volání: odkaz na článek v průvodci přípravou.",
+   "dokumentace": "src/app/priprava-na-prijimacky-2027/page.tsx"
+  },
+  {
+   "domena": "ct24.ceskatelevize.cz",
+   "ucel": "Není volání: odkaz na článek v průvodci přípravou.",
+   "dokumentace": "src/app/priprava-na-prijimacky-2027/page.tsx"
+  },
+  {
+   "domena": "jdunastredni.cz",
+   "ucel": "Není volání: odkaz na přípravné materiály v průvodci přípravou.",
+   "dokumentace": "src/app/priprava-na-prijimacky-2027/page.tsx"
+  },
+  {
+   "domena": "www2.scio.cz",
+   "ucel": "Není volání: odkaz na přípravné materiály v průvodci přípravou.",
+   "dokumentace": "src/app/priprava-na-prijimacky-2027/page.tsx"
+  },
+  {
+   "domena": "centrum-eruditio.cz",
+   "ucel": "Není volání: odkaz na přípravné materiály v průvodci přípravou.",
+   "dokumentace": "src/app/priprava-na-prijimacky-2027/page.tsx"
+  },
+  {
+   "domena": "rejstriky.msmt.cz",
+   "ucel": "Není volání: odkaz v textu vygenerované analýzy.",
+   "dokumentace": "scripts/analyze-year-change-matrix.py"
+  },
+  {
+   "domena": "mozarako.cz",
+   "ucel": "Není volání: odkaz na web školy jako doklad v textu vygenerované analýzy.",
+   "dokumentace": "scripts/analyze-year-change-matrix.py"
+  }
+ ]
+}

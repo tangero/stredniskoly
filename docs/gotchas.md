@@ -103,8 +103,10 @@ ve kterém na něj narazíš (krátce: co se stane, proč, co s tím). Oprava, k
 ## Hledání škol se stahuje až při prvním použití (#419)
 
 `SchoolSearch` už nedostává položky hledání jako prop. Titulka, `/skoly` a `/regiony` je nevkládají do HTML (bylo to
-přes 3 MB na stránku); pole je stáhne z `/api/hledani` (statický výstup buildu, `getPolozkyHledani`) při prvním
-zaměření. Do zdrojů, které stránky čtou, proto nepatří nic, co by hledání potřebovalo před prvním zaměřením pole.
+přes 3 MB na stránku); pole je stáhne z `/api/hledani-v1` (statický výstup buildu, `getPolozkyHledani`) při prvním
+zaměření. `/api/hledani-v1` vrací kompaktní sloupcový formát (`src/lib/hledani-kompakt.ts`), `/api/hledani` dál prosté
+pole: otevřená karta se starým bundlem po nasazení čte starou adresu a nesmí dostat nový formát. Formát na staré
+adrese neměň; nový formát patří na novou adresu. Do zdrojů, které stránky čtou, proto nepatří nic, co by hledání potřebovalo před prvním zaměřením pole.
 
 ## Události sledování škol z portálu (#523, E4)
 
@@ -181,3 +183,37 @@ Adresy souborů v registru (`data.cermat.cz/files/…`) vracejí od nejpozději 
 na `data.cermat.gov.cz`. `curl` bez `-L` uloží místo souboru 169bajtovou stránku přesměrování a skript pak spadne
 na neplatném XLSX; `urllib` (detekce `stav-datovych-sad.py zjisti`) přesměrování následuje sám. Otisky souborů
 na nové adrese se shodují s registrem (#593).
+
+## Školní novinky: 12h cache se po sklizni zneplatní jen s `CRON_SECRET`
+
+Veřejné čtení novinek jde přes 10 kyblíků Data Cache s platností 12 h (`src/lib/skolni-novinky-verejne.ts`). Zápis
+sklizně a automatické skrytí podezřelé položky (`skola_prepinac`) se na webu projeví hned jen tehdy, když zapisovač
+po zápisu zavolá `POST /api/skoly/novinky/revalidace` s `CRON_SECRET`. Bez tajemství v prostředí sklizně (GitHub
+Actions `sklizec-novinek.yml`, Railway `scripts/sklizec-beh.sh`) se jen varuje a skrytý spam, který už byl ve snímku,
+zůstane viditelný až 12 h. Nově sklizená položka skrytá v téže dávce se neukáže, protože ji starý snímek neobsahuje.
+Místní běh zapisovače bez `SITE_URL_REVALIDACE` produkční cache nevolá. Jistič výpadku DB je v paměti jedné instance,
+invalidace ho zavře jen na té, která ji obsloužila.
+
+## Testy veletrhů nad snímkem akcí závisí na dnešku
+
+API `/api/veletrhy/akce` i kontrola návrhu (`cesskyDen()`) skrývají a odmítají proběhlé akce. Test, který si cílovou
+akci vybírá ze snímku `src/data/veletrhy-2027.json` podle dnešního data, přestane po skončení vhodných akcí akci
+nacházet a spadne na `undefined` (29. 11. 2026 povinná kontrola TypeScript na `main` i ve všech PR). Takový test má
+pevný den v sezóně přes `t.mock.timers.enable({ apis: ['Date'], now })`. Mock zamrazí i hodiny PGlite (WASM bere čas z
+globálního `Date`): `now()` i `clock_timestamp()` vrací pevný čas, takže řádky založené pod mockem jsou starší než
+řádky z testů v reálném čase a mezi sebou mají stejný čas. Test, který bere `navrhy[0]` nebo `audit[0]`, proto nesmí
+spoléhat na řazení podle času; vybírej řádek podle id a výsledek `find` ověř `assert.ok`.
+
+## Čtení z Neonu: singleflight by obešel značky `unstable_cache`
+
+`unstable_cache` zapisuje značky (`veletrhy`, `kriteria`, …) a lhůtu revalidace do `workUnitStore` požadavku, ve kterém
+se zavolá (`next/dist/server/web/spec-extension/unstable-cache.js`). Kdyby se souběžné stránky jen připojily ke
+sdílenému promise prvního volajícího, značku by nedostaly a `revalidateTag` by je po schválení neobnovil. Jistič
+v `src/lib/db-ochrana.ts` proto nechává každého volajícího volat `unstable_cache` sám a otevírá se až po třech chybách
+po sobě: jediná přechodná chyba nesmí na 30 s plnit ISR stránek zálohou (prázdná kritéria by visela 12 hodin).
+
+## Obrázky v `public/` se komprimují ručně, ne při buildu
+
+`scripts/compress-images.mjs` ztrátově přepisuje sledované soubory (paleta u PNG, JPEG q85), proto není součástí
+`npm run build`. Po přidání obrázku spusť `npm run images:compress` a výsledek commitni; `npm run images:kontrola`
+(a test `tests/og-komprese.test.mjs`) jen ověří, že nic dalšího zmenšit nejde, a nic nezapisuje.

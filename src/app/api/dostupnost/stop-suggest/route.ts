@@ -21,6 +21,10 @@ let graphCache: TransitGraphData | null = null;
 let stopIndex: StopEntry[] | null = null;
 let prefixMap: Map<string, number[]> | null = null;
 
+const CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+};
+
 const REGION_TAG_TO_LABEL: Record<string, string> = {
   PID: 'Praha + Středočeský kraj',
   PID_ASW: 'Praha + Středočeský kraj',
@@ -166,7 +170,7 @@ export async function GET(request: NextRequest) {
   const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(30, limitRaw)) : 10;
 
   if (query.length < 2) {
-    return NextResponse.json({ suggestions: [] });
+    return NextResponse.json({ suggestions: [] }, { headers: CACHE_HEADERS });
   }
 
   try {
@@ -186,7 +190,7 @@ export async function GET(request: NextRequest) {
       candidates = candidateIndices.map((i) => index[i]);
     } else {
       // No prefix match at all — return empty
-      return NextResponse.json({ suggestions: [], totalFound: 0 });
+      return NextResponse.json({ suggestions: [], totalFound: 0 }, { headers: CACHE_HEADERS });
     }
 
     // Filter candidates
@@ -232,7 +236,7 @@ export async function GET(request: NextRequest) {
       context: e.context ?? undefined,
     }));
 
-    return NextResponse.json({ suggestions: results, totalFound });
+    return NextResponse.json({ suggestions: results, totalFound }, { headers: CACHE_HEADERS });
   } catch (error) {
     console.error('Stop suggest error:', error);
     return NextResponse.json({ suggestions: [] }, { status: 500 });

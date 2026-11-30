@@ -254,7 +254,7 @@ export function VeletrhySeznam({ akce, den, varianta, otazky, bezVyberuKraje }: 
       .map((k) => {
         // Řazení podle data tady, ne spoléhat na volajícího: pořadí karet
         // i řádku měst je smlouva komponenty.
-        const seznam = [...podleKraje.get(k.kod)!].sort((a, b) => a.start.localeCompare(b.start));
+        const seznam = podleKraje.get(k.kod)!.toSorted((a, b) => a.start.localeCompare(b.start));
         // Města v pořadí, v jakém se v kraji konají — čtenář je pak
         // potká v kartách pod řádkem ve stejném sledu.
         return { ...k, pocet: seznam.length, akce: seznam, mesta: [...new Set(seznam.map(mistoAkce))] };

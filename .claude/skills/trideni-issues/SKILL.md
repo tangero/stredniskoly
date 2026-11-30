@@ -92,4 +92,11 @@ Pravidla: `CLAUDE.md` (pravidla 1 a 4) a `docs/navrh-rizeni-vyvoje-2027.md`, odd
     v `## Pro vlastníka`. Pravidlo platí až po souhlasu s dávkou; do té doby se na stejnou věc dál ptej podle
     pravidla 8. Bez skupiny se nic nezapisuje. Skupinu, kterou vlastník v dávce odmítl, znovu nenavrhuj.
 
+14. **Podruhé = kontrola (#559).** Jednou týdně v pondělí spusť `node scripts/review/opakovane-nalezy.mjs --navrh`.
+    Vypíše opakované nálezy automatického review ze sloučených PR za 60 dní (kategorie pravidla, text, data, ve dvou
+    a více PR). Každého kandidáta posuď: dá-li se pravidlo hlídat strojově, zapiš ho jako položku zaškrtávacího
+    seznamu do `## Etapy` issue #559 (RA48) s odkazy na nálezy a kontrolu pak realizuj jako úkol projektu; když ne,
+    zapiš ho tamtéž jako zamítnutý s důvodem. Kandidáta, který už v `## Etapy` je, znovu nezapisuj. Kontrola, která
+    by měnila cesty K nebo H2, je samostatné zadání. Bez kandidátů se nic nezapisuje.
+
 Štítky `schvaleno` a `zamitnuto` nepřidávej nikdy, `stop` nikoho jiného neodebírej.

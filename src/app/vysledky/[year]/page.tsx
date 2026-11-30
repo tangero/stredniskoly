@@ -6,7 +6,12 @@ import { Footer } from '@/components/Footer';
 import { getResultsMeta, getResultsForYear } from '@/lib/data';
 import { ResultsClient } from './ResultsClient';
 
-export const dynamic = 'force-dynamic';
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  const meta = await getResultsMeta();
+  return meta.available_years.map((year) => ({ year: String(year) }));
+}
 
 interface Props {
   params: Promise<{ year: string }>;
