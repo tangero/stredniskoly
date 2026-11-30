@@ -99,6 +99,11 @@ se kolo oprav nespouští. Ve vlastním review se drž stejného měřítka: P2 
    a když přesto přijde šesté `@claude`. Štítek `stop`
    na PR nebo propojeném issue zastaví i opravy. Zastavit smyčku smíš i ty: přidej `stop` nebo
    `potrebuje-cloveka`, když se opravy točí v kruhu.
+8. **Podruhé = kontrola.** Když se tentýž druh nálezu z review objeví ve druhém PR, vznikne z něj kontrola
+   v `scripts/pravidla/`, ne další věta v pravidlech. Opakované nálezy automatického review hledá rutina jednou
+   týdně skriptem `scripts/review/opakovane-nalezy.mjs` a kandidáty zapisuje do #559
+   ([kontroly pravidel](kontroly-pravidel.md), oddíl „Podruhé = kontrola“). Opakovaný nález z tvého review,
+   který skript nevidí, zapiš do #559 sama.
 
 ## Otázky a odpovědi vlastníka
 
