@@ -8,6 +8,11 @@ ve kterém na něj narazíš (krátce: co se stane, proč, co s tím). Oprava, k
 - **Push tokenem `GITHUB_TOKEN` nespustí testy normálně.** Události z tohoto tokenu nové běhy workflow nezakládají
   nebo je nechají čekat na ruční schválení (`action_required`), takže commit nedostane testy ani bránu. Workflow, která pushují nebo mění štítky, proto používají token App `prijimacky-ai`
   (`docs/spoluprace-na-githubu.md`, oddíl 4a).
+- **Better Stack hlásí výpadek Dostupnosti, ale všechny běhy jsou zelené.** Web nespadl, jen kontroly běží po delších
+  mezerách než 20 minut, protože Plánovač nespouští cron-job.org a jede jen nepravidelný plán GitHubu. Ověř to:
+  `gh run list --workflow planovac.yml --event workflow_dispatch -L 5`. Odmítnuté volání v GitHubu stopu nenechá,
+  příčinu ukáže Test run na cron-job.org (kódy v `docs/spoluprace-na-githubu.md`, oddíl Plánovač). Do 3. 12. 2026
+  cron-job.org Plánovač ani jednou nespustil, i když to dokumentace popisovala jako hotové (#461).
 - **Stažení artefaktu přes API potřebuje token i u veřejného repozitáře.** `GET .../actions/artifacts/{id}/zip`
   bez tokenu vrací 401, fine-grained token potřebuje „Actions: Read“. Odpověď je přesměrování na úložiště
   artefaktů; `fetch` při něm hlavičku `Authorization` sám zahodí, což je správně. ZIP z `upload-artifact` má

@@ -5,8 +5,9 @@ Projekt #355 ve třech etapách: dostupnost webu, triáž hlášení a čerstvos
 ## Etapa 1: dostupnost
 
 Workflow `.github/workflows/dostupnost.yml` každých 5 minut spustí `scripts/provoz/dostupnost.mjs`. Spouští ho
-Plánovač, kterého volá cron-job.org (#461); plán GitHubu je jen záloha, protože GitHub spouštěl plánované běhy
-tohoto repozitáře jen 4 až 5krát denně. Issue se stavem (#436) má štítek `trvale`, rutina ho nebere jako úkol. Skript načte pět stránek na
+Plánovač, kterého volá cron-job.org (#461, v provozu od 3. 12. 2026); plán GitHubu je jen záloha, protože plánované
+běhy zpožďuje: v říjnu 2026 přišly jen 4 až 5krát denně, na přelomu listopadu a prosince byly mezi nimi mezery až
+44 minut. Issue se stavem (#436) má štítek `trvale`, rutina ho nebere jako úkol. Skript načte pět stránek na
 `https://www.prijimackynaskolu.cz` (GET, bez cookies a formulářů, nejvýš 10 dotazů na běh).
 
 | adresa | klíčový text |
@@ -56,6 +57,9 @@ Po každé úspěšné kontrole pošle workflow jeden GET na adresu heartbeatu v
 každých 5 minut s tolerancí 15 minut; když nepřijde, Better Stack pošle e-mail. Zachytí tak výpadek cron-job.org,
 Plánovače i GitHub Actions a skript, který padá dřív, než něco ohlásí. Bez secretu se krok přeskočí. Vypnutí:
 pozastavit heartbeat v Better Stacku (Uptime → Heartbeats) a smazat secret.
+
+Když upozornění chodí a běhy Dostupnosti jsou přitom zelené, web nespadl: nejspíš nevolá cron-job.org (postup je
+v `docs/gotchas.md`). Interval 5 minut neprodlužuj na 10: po jednom vynechaném běhu by mezera přesáhla 20 minut.
 
 ### Co etapa 1 nedělá
 

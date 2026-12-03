@@ -256,7 +256,17 @@ Nastavení cron-job.org (vlastník, jednou, asi 10 minut):
    5 minut. V Advanced: metoda **POST**, hlavičky `Authorization: Bearer <token>`,
    `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, tělo `{"ref":"main"}`. Úspěch je
    odpověď 204. Zapni upozornění e-mailem při selhání.
-3. Ověř v Actions, že Plánovač běží každých 5 minut a spouští Dostupnost.
+3. Dej Test run a pak v Actions ověř, že Plánovač běží každých 5 minut (událost `workflow_dispatch`) a spouští
+   Dostupnost.
+
+Úloha běží od 3. 12. 2026, token má podle názvu úlohy platit do 12/2027. Když Test run nevrátí 204:
+
+| odpověď | příčina |
+|---|---|
+| 404 | metoda je GET místo POST, nebo překlep v URL |
+| 401 | hlavička `Authorization` chybí, nebo v ní není celý platný token po slově `Bearer` |
+| 403 | token nemá Actions: Read and write nebo přístup k tomuto repozitáři |
+| 422 | v těle požadavku chybí `{"ref":"main"}` |
 
 Únik tokenu dovolí jen spouštět a rušit workflow v tomto repozitáři (ne číst secrets ani měnit kód); token pak
 zruš v nastavení GitHubu a vytvoř nový. Expiraci hlídej podle data v názvu úkolu na cron-job.org.
