@@ -3,6 +3,7 @@
 Podrobná dokumentace jednotlivých oblastí projektu. Nový dokument zapiš sem, ve stejné dávce, ve které vzniká.
 `CLAUDE.md` na tento soubor odkazuje (nenačítá ho celý); pravidla projektu jsou v `CLAUDE.md` a `.claude/claude.md`.
 
+- [Kde jsme skončili](todo.md) — předávka poslední session Claude Code: stav, první krok příště a otevřené otázky; úkoly jsou v issues
 - [Gotchas](gotchas.md) — neočekávané chování a předpoklady, které nejsou vidět z kódu
 - [Slovník ukazatelů](slovnik-ukazatelu.md) — závazné názvy, definice a výpočty všech čísel na webu
 - [Slovník pojmů](slovnik-pojmu.md) — závazné pojmy pro texty na webu, jejich vysvětlení při prvním výskytu a zakázaná slova

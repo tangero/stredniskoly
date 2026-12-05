@@ -2,6 +2,14 @@
 
 Záznam změn chování systému: požadavek, co se změnilo a proč, datum. Nejnovější nahoře.
 
+## 2026-12-03: Plánovač opravdu spouští cron-job.org (#461, #620)
+
+- **Požadavek:** vlastník 3. 12. 2026 (chodila upozornění z Better Stacku); bez nového issue.
+- **Co:** vlastník založil na cron-job.org úlohu, která každých 5 minut spouští workflow Plánovač. Kód se neměnil.
+  Za prvních 10 hodin byla největší mezera mezi kontrolami dostupnosti 8 minut.
+- **Proč:** cron-job.org Plánovač od jeho zavedení ani jednou nespustil a kontroly běžely jen podle zpožďovaného plánu GitHubu, takže
+  heartbeat s tolerancí 15 minut hlásil výpadek hlídání několikrát denně.
+
 ## 2026-11-20: nezalistovaný prototyp rozložení stránky města (varianta B)
 
 - **Požadavek:** vlastník v rozhovoru 20. 11. 2026 (uložit rozdělanou práci z 8. 10. 2026 do PR); bez issue.
