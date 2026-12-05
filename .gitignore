@@ -102,3 +102,6 @@ public/novinky/
 
 # Manifest měření karet DiPSy u nabídek bez JPZ (#244); commituje se jen souhrn v docs/podklady/.
 /data/dipsy-karty-bez-jpz-2026/
+
+# Logy Playwright MCP (mohou obsahovat tajné údaje), necommitovat.
+/.playwright-mcp/
