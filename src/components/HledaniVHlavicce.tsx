@@ -202,6 +202,11 @@ export function HledaniVHlavicce({
 
   const sirkaVysledku =
     varianta === 'lista' ? 'right-0 w-[min(34rem,calc(100vw-2rem))]' : 'left-0 right-0';
+  // Panel začíná pod hlavičkou (asi 127 px od horního okraje), proto odečítá víc než pole v řádku.
+  const maxVyska =
+    varianta === 'lista'
+      ? 'max-h-[min(400px,calc(100dvh-6rem))]'
+      : 'max-h-[min(400px,calc(100dvh-9rem))]';
 
   return (
     <search className="relative block w-full">
@@ -252,7 +257,7 @@ export function HledaniVHlavicce({
           {isSearchOpen && searchQuery.trim().length >= SEARCH_MIN_LENGTH && (searchResults.length > 0 || searchMesta.length > 0 || matchedKraje.length > 0) && (
             <div
               ref={searchDropdownRef}
-              className={`absolute z-50 mt-2 ${sirkaVysledku} bg-white rounded-lg shadow-xl border border-slate-200 overflow-hidden max-h-[min(400px,calc(100dvh-6rem))] overflow-y-auto`}
+              className={`absolute z-50 mt-2 ${sirkaVysledku} bg-white rounded-lg shadow-xl border border-slate-200 overflow-hidden ${maxVyska} overflow-y-auto`}
             >
               {/* Města s přehledem škol. Nahoře záměrně: „Pardubice“ nejčastěji
                   znamená „co je u nás za školy“, ne jednu konkrétní nabídku. */}
