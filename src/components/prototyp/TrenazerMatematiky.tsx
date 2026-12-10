@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
   ROCNIKY_POPIS,
@@ -26,12 +26,28 @@ type Rezim = 'petiminutovka' | 'diagnostika' | 'volne';
 
 const ROCNIKY: readonly Rocnik[] = [9, 7, 5];
 
+// Stejný počet jako v `sestavPetiminutovku`; text úvodní obrazovky ho potřebuje
+// ještě před hydratací, kdy sada neexistuje.
+const POCET_PETI = 5;
+
 function dnesIso(): string {
   const d = new Date();
   const r = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const den = String(d.getDate()).padStart(2, '0');
   return `${r}-${m}-${den}`;
+}
+
+// Datum se čte až v prohlížeči. Stránka se předgeneruje při buildu, takže datum
+// spočítané při renderu by zůstalo v HTML natvrdo (datum buildu, navíc v UTC)
+// a v další dny by se neshodovalo s klientem. Server proto vrací `null`
+// a stránka do hydratace ukáže zástupný text.
+function odebirejNic(): () => void {
+  return () => {};
+}
+
+function useDnesniDatum(): string | null {
+  return useSyncExternalStore(odebirejNic, dnesIso, () => null);
 }
 
 function formatCas(sekundy: number): string {
@@ -60,16 +76,19 @@ const STAV_TEXT: Record<StavOkruhu, { text: string; barva: string }> = {
 export function TrenazerMatematiky() {
   const [rocnik, setRocnik] = useState<Rocnik>(9);
   const [rezim, setRezim] = useState<Rezim>('petiminutovka');
-  const [datum] = useState<string>(() => dnesIso());
+  const datum = useDnesniDatum();
   const [meritCas, setMeritCas] = useState<boolean>(true);
 
   const generatory = useMemo(() => generatoryProRocnik(rocnik), [rocnik]);
 
   // --- Dnešní pětiminutovka ---
   const [petiSpusteno, setPetiSpusteno] = useState(false);
-  const [petiSada, setPetiSada] = useState<Uloha[]>(() => sestavPetiminutovku(dnesIso(), 9));
+  const petiSada = useMemo<Uloha[]>(
+    () => (datum ? sestavPetiminutovku(datum, rocnik) : []),
+    [datum, rocnik],
+  );
   const [petiIndex, setPetiIndex] = useState(0);
-  const [petiOdpovedi, setPetiOdpovedi] = useState<OdpovedVTestu[]>(() => prazdneOdpovedi(5));
+  const [petiOdpovedi, setPetiOdpovedi] = useState<OdpovedVTestu[]>(() => prazdneOdpovedi(POCET_PETI));
   const [petiAktualniVysl, setPetiAktualniVysl] = useState<VysledekVyhodnoceni | null>(null);
   const [petiSerie, setPetiSerie] = useState(0);
   const [petiNejSerie, setPetiNejSerie] = useState(0);
@@ -129,11 +148,9 @@ export function TrenazerMatematiky() {
 
   function zmenRocnik(novy: Rocnik) {
     setRocnik(novy);
-    const novePeti = sestavPetiminutovku(datum, novy);
     setPetiSpusteno(false);
-    setPetiSada(novePeti);
     setPetiIndex(0);
-    setPetiOdpovedi(prazdneOdpovedi(novePeti.length));
+    setPetiOdpovedi(prazdneOdpovedi(POCET_PETI));
     setPetiAktualniVysl(null);
     setPetiSerie(0);
     setPetiNejSerie(0);
@@ -184,10 +201,8 @@ export function TrenazerMatematiky() {
   }
 
   function restartujPetiminutovku() {
-    const nova = sestavPetiminutovku(datum, rocnik);
-    setPetiSada(nova);
     setPetiIndex(0);
-    setPetiOdpovedi(prazdneOdpovedi(nova.length));
+    setPetiOdpovedi(prazdneOdpovedi(petiSada.length));
     setPetiAktualniVysl(null);
     setPetiSerie(0);
     setPetiNejSerie(0);
@@ -225,7 +240,7 @@ export function TrenazerMatematiky() {
     setPetiOpravnyVysl(null);
     if (petiIndex + 1 >= petiSada.length) {
       setPetiSouhrn(
-        vyhodnotDiagnostiku(datum, rocnik, 'petiminutovka', petiSada, petiOdpovedi),
+        vyhodnotDiagnostiku(datum ?? dnesIso(), rocnik, 'petiminutovka', petiSada, petiOdpovedi),
       );
       return;
     }
@@ -255,7 +270,7 @@ export function TrenazerMatematiky() {
   const aktualniDiagOdp = diagOdpovedi[diagIndex];
 
   function odevzdejDiagnostiku() {
-    setDiagSouhrn(vyhodnotDiagnostiku(datum, rocnik, 'diagnostika', diagSada, diagOdpovedi));
+    setDiagSouhrn(vyhodnotDiagnostiku(datum ?? dnesIso(), rocnik, 'diagnostika', diagSada, diagOdpovedi));
   }
 
   // --- Volné procvičování ---
@@ -566,14 +581,15 @@ export function TrenazerMatematiky() {
                   Dnešní pětiminutovka pro {rocnik}. ročník
                 </h2>
                 <p className="trenazer-cisla text-sm text-slate-600">
-                  {ROCNIKY_POPIS[rocnik].nazev} · {petiSada.length} úloh · sada ze dne {datum}
+                  {ROCNIKY_POPIS[rocnik].nazev} · {POCET_PETI} úloh ·{' '}
+                  {datum ? `sada ze dne ${datum}` : 'připravuji dnešní sadu…'}
                 </p>
               </div>
 
               <ul className="max-w-[60ch] space-y-3 text-base text-[#243447] leading-relaxed list-disc pl-5">
                 <li>
                   <strong className="text-[#0f1b2d]">Stejná pětice pro všechny:</strong> dnešní sada
-                  má {petiSada.length} vybraných úloh, takže si výsledek můžete porovnat se
+                  má {POCET_PETI} vybraných úloh, takže si výsledek můžete porovnat se
                   spolužáky.
                 </li>
                 <li>
@@ -591,7 +607,8 @@ export function TrenazerMatematiky() {
                 <button
                   type="button"
                   onClick={() => setPetiSpusteno(true)}
-                  className="trenazer-prechod rounded-xl bg-[#0062cc] px-5 py-3 text-sm font-semibold text-white hover:bg-[#004fa8] cursor-pointer active:scale-[0.99]"
+                  disabled={petiSada.length === 0}
+                  className="trenazer-prechod rounded-xl bg-[#0062cc] disabled:opacity-60 disabled:cursor-wait px-5 py-3 text-sm font-semibold text-white hover:bg-[#004fa8] cursor-pointer active:scale-[0.99]"
                 >
                   Spustit dnešní pětiminutovku →
                 </button>

@@ -203,3 +203,51 @@ test('fuzz test: 1 000 seedů pro každý ze 16 generátorů (16 000 úloh) + p�
     }
   }
 });
+
+test('předgenerovaná stránka trenažéru neobsahuje datum ani denní sadu z doby buildu', async () => {
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  // Při buildu (a v každém serverovém renderu) se datum nesmí spočítat: v HTML
+  // by zůstalo datum buildu a v další dny by se neshodovalo s prohlížečem.
+  // Podstrčený `Date` ukazuje jiný den než dnešek, aby se otisk nedal splést.
+  class PevneDatum extends Date {
+    constructor(...args) {
+      super(...(args.length ? args : ['2031-03-15T22:30:00Z']));
+    }
+  }
+  const nacti = zavadec(
+    React,
+    { './trenazer.css': {}, 'katex/dist/katex.min.css': {} },
+    { Date: PevneDatum },
+  );
+  const { TrenazerMatematiky } = nacti('src/components/prototyp/TrenazerMatematiky.tsx');
+  const html = renderToStaticMarkup(React.createElement(TrenazerMatematiky));
+  assert.match(html, /připravuji dnešní sadu/);
+  assert.doesNotMatch(html, /sada ze dne/);
+  assert.doesNotMatch(html, /2031-03-1[56]/);
+  assert.match(html, /disabled=""[^>]*>Spustit dnešní pětiminutovku/);
+});
+
+test('zadání a kroky řešení skloňují počty správně a zlomek v zadání je v základním tvaru', () => {
+  const texty = (u) => [u.zadani, ...(u.krokyReseni ?? []), u.nacrtek?.popis ?? ''].join(' ');
+  for (let seed = 1; seed <= 1500; seed++) {
+    const cerpadla = texty(vygenerujUlohu('m7-neprima-umernost', seed));
+    assert.doesNotMatch(cerpadla, /\b([5-9]|\d\d+) stejná čerpadla/, `seed ${seed}: ${cerpadla}`);
+    assert.doesNotMatch(cerpadla, /zvládne stejnou práci [2-4] brigádníci/, `seed ${seed}: ${cerpadla}`);
+    assert.doesNotMatch(cerpadla, /zvládnou stejnou práci (1|[5-9]|\d\d+) /, `seed ${seed}: ${cerpadla}`);
+
+    const obrazce = texty(vygenerujUlohu('m9-rostouci-obrazec', seed));
+    assert.doesNotMatch(obrazce, /(?<![\d,])[2-4] kostiček/, `seed ${seed}: ${obrazce}`);
+    assert.doesNotMatch(obrazce, /(?<![\d,])([5-9]|\d\d+) kostičky/, `seed ${seed}: ${obrazce}`);
+
+    const nakup = texty(vygenerujUlohu('m5-slovni-dvoukrok', seed));
+    assert.doesNotMatch(nakup, /Za (sešitů|fixů):/, `seed ${seed}: ${nakup}`);
+
+    const zlomek = vygenerujUlohu('m5-zlomek-z-celku', seed).zadani;
+    const m = zlomek.match(/\\frac\{(\d+)\}\{(\d+)\}/);
+    assert.ok(m, `seed ${seed}: ${zlomek}`);
+    const [c, j] = [Number(m[1]), Number(m[2])];
+    let [a, b] = [c, j];
+    while (b) [a, b] = [b, a % b];
+    assert.equal(a, 1, `seed ${seed}: zlomek ${c}/${j} není v základním tvaru`);
+  }
+});

@@ -17,6 +17,7 @@ import { formatCislo, sklonuj, vytvorRng, type Rng } from './rng';
 import type { GeneratorDefinice, Rocnik, Uloha } from './typy';
 import {
   formatZlomek,
+  nsd,
   odectiZlomky,
   sectiZlomky,
   vydelZlomky,
@@ -242,7 +243,11 @@ const m5ZlomekZCelku: GeneratorDefinice = {
   vytvor(seed) {
     const rng = vytvorRng(seed);
     const jmenovatel = rng.vyber([4, 5, 6, 8, 9]);
-    const citatel = rng.cele(2, jmenovatel - 1);
+    // Zlomek v zadání je v základním tvaru jako v testech CERMAT (žádné 2/8 ani 6/9).
+    const nesoudelne = Array.from({ length: jmenovatel - 2 }, (_, i) => i + 2).filter(
+      (c) => nsd(c, jmenovatel) === 1,
+    );
+    const citatel = rng.vyber(nesoudelne);
     const dil = rng.cele(4, 15);
     const celek = jmenovatel * dil;
     const precteno = citatel * dil;
@@ -334,8 +339,8 @@ const m5SlovniDvoukrok: GeneratorDefinice = {
       moznosti,
       spravnyIndex,
       krokyReseni: [
-        `Za ${slovoSesit}: $${kusyA} \\cdot ${cenaA} = ${kusyA * cenaA}\\text{ Kč}$.`,
-        `Za ${slovoFix}: $${kusyB} \\cdot ${cenaB} = ${kusyB * cenaB}\\text{ Kč}$.`,
+        `Za ${sklonuj(kusyA, 'sešit', 'sešity', 'sešity')}: $${kusyA} \\cdot ${cenaA} = ${kusyA * cenaA}\\text{ Kč}$.`,
+        `Za ${sklonuj(kusyB, 'fix', 'fixy', 'fixy')}: $${kusyB} \\cdot ${cenaB} = ${kusyB * cenaB}\\text{ Kč}$.`,
         `Celý nákup stál $${kusyA * cenaA} + ${kusyB * cenaB} = ${utrata}\\text{ Kč}$.`,
         `Pokladní vrátila $${latexCislo(platba)} - ${utrata} = ${zbytek}\\text{ Kč}$.`,
       ],
@@ -484,7 +489,7 @@ const m7NeprimaUmernost: GeneratorDefinice = {
         okruh: this.okruh,
         nazevOkruhu: this.nazevOkruhu,
         typ: 'cislo',
-        zadani: `${pocet1} stejná čerpadla napustí bazén za ${cas1} ${sklonuj(cas1, 'hodinu', 'hodiny', 'hodin')}. Za kolik hodin napustí stejný bazén ${pocet2} ${sklonuj(pocet2, 'čerpadlo', 'čerpadla', 'čerpadel')}?`,
+        zadani: `${pocet1} ${sklonuj(pocet1, 'stejné čerpadlo', 'stejná čerpadla', 'stejných čerpadel')} napustí bazén za ${cas1} ${sklonuj(cas1, 'hodinu', 'hodiny', 'hodin')}. Za kolik hodin napustí stejný bazén ${pocet2} ${sklonuj(pocet2, 'čerpadlo', 'čerpadla', 'čerpadel')}?`,
         jednotka: sklonuj(cas2, 'hodina', 'hodiny', 'hodin'),
         spravnaOdpoved: formatCislo(cas2),
         napovedaVstupu: 'Zadejte počet hodin.',
@@ -503,7 +508,7 @@ const m7NeprimaUmernost: GeneratorDefinice = {
       okruh: this.okruh,
       nazevOkruhu: this.nazevOkruhu,
       typ: 'cislo',
-      zadani: `Parta ${pocet1} brigádníků uklidí park za ${cas1} ${sklonuj(cas1, 'den', 'dny', 'dnů')}. Za kolik dnů zvládne stejnou práci ${pocet2} ${sklonuj(pocet2, 'brigádník', 'brigádníci', 'brigádníků')} při stejném tempu?`,
+      zadani: `Parta ${pocet1} brigádníků uklidí park za ${cas1} ${sklonuj(cas1, 'den', 'dny', 'dnů')}. Za kolik dnů ${sklonuj(pocet2, 'zvládne', 'zvládnou', 'zvládne')} stejnou práci ${pocet2} ${sklonuj(pocet2, 'brigádník', 'brigádníci', 'brigádníků')} při stejném tempu?`,
       jednotka: sklonuj(cas2, 'den', 'dny', 'dnů'),
       spravnaOdpoved: formatCislo(cas2),
       napovedaVstupu: 'Zadejte počet dnů.',
@@ -1112,6 +1117,7 @@ const m9RostouciObrazec: GeneratorDefinice = {
     const obracena = rng.cele(0, 1) === 1;
     const cilN = rng.cele(8, 22);
     const cilPocet = krok * cilN + zaklad;
+    const kosticek = (n: number) => `${n} ${sklonuj(n, 'kostičku', 'kostičky', 'kostiček')}`;
 
     // SVG ukázka 1., 2. a 3. obrazce jako sloupečků kostiček
     const velikost = 10;
@@ -1143,12 +1149,12 @@ const m9RostouciObrazec: GeneratorDefinice = {
       nazevOkruhu: this.nazevOkruhu,
       typ: 'cislo',
       zadani: obracena
-        ? `Obrazce z kostiček rostou pravidelně: 1. obrazec má ${a1} kostiček, 2. obrazec má ${a2} kostiček a 3. obrazec má ${a3} kostiček. Kolikátý obrazec má celkem ${cilPocet} kostiček?`
-        : `Obrazce z kostiček rostou pravidelně: 1. obrazec má ${a1} kostiček, 2. obrazec má ${a2} kostiček a 3. obrazec má ${a3} kostiček. Kolik kostiček bude mít ${cilN}. obrazec?`,
+        ? `Obrazce z kostiček rostou pravidelně: 1. obrazec má ${kosticek(a1)}, 2. obrazec má ${kosticek(a2)} a 3. obrazec má ${kosticek(a3)}. Kolikátý obrazec má celkem ${kosticek(cilPocet)}?`
+        : `Obrazce z kostiček rostou pravidelně: 1. obrazec má ${kosticek(a1)}, 2. obrazec má ${kosticek(a2)} a 3. obrazec má ${kosticek(a3)}. Kolik kostiček bude mít ${cilN}. obrazec?`,
       nacrtek: {
         sirka: 320,
         vyska: 118,
-        popis: `První tři obrazce složené ze čtverečků: 1. má ${a1}, 2. má ${a2}, 3. má ${a3} kostiček.`,
+        popis: `První tři obrazce složené ze čtverečků: 1. má ${kosticek(a1)}, 2. má ${kosticek(a2)}, 3. má ${kosticek(a3)}.`,
         vnitrekSvg: castiSvg.join(''),
       },
       jednotka: obracena ? undefined : 'kostiček',

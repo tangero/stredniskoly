@@ -1,6 +1,6 @@
 /**
  * Dvouvrstvé vyhodnocení odpovědí bez externích závislostí (Etapa 1):
- * 1. Přesná racionální aritmetika (BigInt zlomky) pro celá čísla, desetinná
+ * 1. Přesná racionální aritmetika (zlomky nad `number`, krácené přes NSD) pro celá čísla, desetinná
  *    čísla s čárkou/tečkou, zlomky a smíšená čísla.
  * 2. Symbolický vyhodnocovač jedno-proměnných polynomů (x, a, y, n) pro
  *    úpravy výrazů včetně kontroly zjednodušeného tvaru bez závorek.
