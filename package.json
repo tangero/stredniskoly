@@ -36,6 +36,7 @@
     "@simplewebauthn/server": "13.3.3",
     "@vercel/analytics": "^1.6.1",
     "clsx": "^2.1.1",
+    "katex": "^0.19.1",
     "lucide-react": "^0.563.0",
     "next": "16.4.6",
     "react": "19.2.3",
@@ -46,6 +47,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",
     "@tailwindcss/postcss": "^4",
+    "@types/katex": "^0.16.8",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
