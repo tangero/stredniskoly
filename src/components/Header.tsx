@@ -82,10 +82,10 @@ export function Header() {
           </Link>
           {sekce && (
             <>
-              <span aria-hidden="true" className="hidden text-lg text-slate-300 2xl:inline">
+              <span aria-hidden="true" className="hidden text-lg text-slate-300">
                 /
               </span>
-              <span className="hidden truncate text-sm font-semibold text-slate-600 2xl:inline">{sekce}</span>
+              <span className="hidden truncate text-sm font-semibold text-slate-600">{sekce}</span>
             </>
           )}
         </div>
