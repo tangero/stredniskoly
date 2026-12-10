@@ -241,6 +241,21 @@ class TestDatovaLinka(unittest.TestCase):
         self.assertEqual([fronta2["ulohy"][k]["sada"] for k in beh2["nove_ulohy"]], ["sada-stara"])
         self.assertEqual(fronta2["ulohy"][beh2["nove_ulohy"][0]]["druh"], "revize")
 
+    def test_znamy_soubor_v_nove_sade_bez_obdobi_zalozi_ulohu(self):
+        # #635: soubor sledovala dřív jiná sada, fronta ho zná beze změny. Nová sada, která na webu
+        # ještě nic nezobrazuje, musí dostat úlohu nového období (dřív ji nedostala nikdy).
+        a = self.server.adresa
+        fronta, _ = self.zjisti()
+        jadro.uloz_frontu(fronta)
+        self.assertIn(a + "/S/PZ2026_stary.xlsx", fronta["zname"])
+        self.registr["sady"]["sada-nova"] = dict(self.registr["sady"]["sada-stara"], zobrazeno={"obdobi": None})
+        fronta2, beh2 = self.zjisti()
+        nove = [fronta2["ulohy"][k] for k in beh2["nove_ulohy"]]
+        self.assertEqual([(u["sada"], u["druh"], u["obdobi"]) for u in nove], [("sada-nova", "nove_obdobi", "2026")])
+        jadro.uloz_frontu(fronta2)
+        _, beh3 = self.zjisti()
+        self.assertEqual(beh3["nove_ulohy"], [], "opakovaný běh nezaloží druhou úlohu")
+
     def test_kod_je_stabilni_a_citelny(self):
         k = jadro.kod("a", "b")
         self.assertEqual(k, jadro.kod("a", "b"))
