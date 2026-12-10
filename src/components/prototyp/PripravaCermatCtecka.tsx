@@ -294,7 +294,7 @@ export function PripravaCermatCtecka({
             </div>
             <div className="flex flex-wrap items-center gap-4 shrink-0">
               <Link
-                href="/prototyp/trenazer"
+                href="/trenazer-matematiky"
                 className="trenazer-prechod rounded-xl bg-[#0062cc] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#004fa8]"
               >
                 Otevřít trenažér →

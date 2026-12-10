@@ -10,6 +10,7 @@ import { HledaniVHlavicce } from './HledaniVHlavicce';
 const NAV_ODKAZY = [
   { href: '/skoly', label: 'Přehled škol' },
   { href: '/simulator', label: 'Simulátor přijímaček' },
+  { href: '/trenazer-matematiky', label: 'Trenažér matematiky' },
   { href: '/prijimacky-2027', label: 'Kalendář 2027' },
 ] as const;
 
@@ -21,6 +22,7 @@ const SEKCE: readonly { predpona: string; nazev: string }[] = [
   { predpona: '/skoly', nazev: 'Přehled škol' },
   { predpona: '/skola', nazev: 'Přehled škol' },
   { predpona: '/simulator', nazev: 'Simulátor přijímaček' },
+  { predpona: '/trenazer-matematiky', nazev: 'Trenažér matematiky' },
   { predpona: '/prijimacky-2027', nazev: 'Kalendář 2027' },
   { predpona: '/vysledky', nazev: 'Výsledky přijímaček' },
   { predpona: '/veletrhy', nazev: 'Veletrhy škol' },
@@ -51,7 +53,7 @@ function jeAktivni(cesta: string | null, href: string): boolean {
 
 /**
  * Jednořádková hlavička webu podle prototypu trenažéru (#627, #629): logo, název sekce,
- * tři odkazy, hledání a zvažované obory. Při posunu stránky zůstává nahoře.
+ * čtyři odkazy, hledání a zvažované obory. Při posunu stránky zůstává nahoře.
  */
 export function Header() {
   const [otevreneMenu, setOtevreneMenu] = useState(false);
@@ -80,10 +82,10 @@ export function Header() {
           </Link>
           {sekce && (
             <>
-              <span aria-hidden="true" className="hidden text-lg text-slate-300 xl:inline">
+              <span aria-hidden="true" className="hidden text-lg text-slate-300 2xl:inline">
                 /
               </span>
-              <span className="hidden truncate text-sm font-semibold text-slate-600 xl:inline">{sekce}</span>
+              <span className="hidden truncate text-sm font-semibold text-slate-600 2xl:inline">{sekce}</span>
             </>
           )}
         </div>
@@ -106,7 +108,8 @@ export function Header() {
           })}
         </nav>
 
-        <div className="ml-auto hidden w-56 shrink md:block lg:ml-0 xl:w-64">
+        {/* Mezi 1024 a 1279 px by se pole vedle čtyř odkazů stlačilo; tam hledání otevírá lupa (#632). */}
+        <div className="ml-auto hidden w-72 shrink md:block lg:hidden xl:ml-0 xl:block xl:shrink-0">
           <HledaniVHlavicce varianta="lista" />
         </div>
 
@@ -117,14 +120,14 @@ export function Header() {
           {zvazovane}
         </Link>
 
-        <div className="ml-auto flex items-center gap-1 md:ml-0 lg:hidden">
+        <div className="ml-auto flex items-center gap-1 md:ml-0 xl:hidden">
           <button
             type="button"
             onClick={() => {
               setOtevreneHledani((o) => !o);
               setOtevreneMenu(false);
             }}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden lg:inline-flex"
             aria-label={otevreneHledani ? 'Zavřít hledání' : 'Hledat školu, obor, město nebo kraj'}
             aria-expanded={otevreneHledani}
           >
@@ -139,7 +142,7 @@ export function Header() {
               setOtevreneMenu((o) => !o);
               setOtevreneHledani(false);
             }}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 lg:hidden"
             aria-label={otevreneMenu ? 'Zavřít menu' : 'Otevřít menu'}
             aria-expanded={otevreneMenu}
           >
@@ -162,8 +165,10 @@ export function Header() {
       </div>
 
       {otevreneHledani && (
-        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
-          <HledaniVHlavicce varianta="panel" autoFocus onVyber={() => setOtevreneHledani(false)} />
+        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden lg:block xl:hidden">
+          <div className="mx-auto max-w-3xl">
+            <HledaniVHlavicce varianta="panel" autoFocus onVyber={() => setOtevreneHledani(false)} />
+          </div>
         </div>
       )}
 

@@ -16,7 +16,7 @@ export function TrenazerHeader({ sekce = 'trenazer' }: { sekce?: AktivniSekce })
   const odkazy =
     sekce === 'materialy'
       ? ([
-          { href: '/prototyp/trenazer', label: 'Trenažér matematiky' },
+          { href: '/trenazer-matematiky', label: 'Trenažér matematiky' },
           { href: '/simulator', label: 'Simulátor' },
           { href: '/skoly', label: 'Přehled škol' },
         ] as const)

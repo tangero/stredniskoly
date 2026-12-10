@@ -5,7 +5,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { zavadec } from './_zavadec.mjs';
 
-// #629: jednořádková hlavička podle prototypu trenažéru. Menu má jen tři odkazy a zvažované
+// #629: jednořádková hlavička podle prototypu trenažéru. Menu má jen čtyři odkazy (#632 přidal trenažér) a zvažované
 // obory; ostatní nástroje jsou v bloku „Další nástroje“ na titulní stránce a v patičce.
 
 const vykresli = (cesta) => {
@@ -22,9 +22,9 @@ const odkazyVNavigaci = (html, popisek) => {
   return [...nav[1].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
 };
 
-test('hlavní menu má jen přehled škol, simulátor a kalendář; zvažované obory vedle', () => {
+test('hlavní menu má jen přehled škol, simulátor, trenažér a kalendář; zvažované obory vedle', () => {
   const { html } = vykresli('/skoly');
-  assert.deepEqual(odkazyVNavigaci(html, 'Hlavní navigace'), ['/skoly', '/simulator', '/prijimacky-2027']);
+  assert.deepEqual(odkazyVNavigaci(html, 'Hlavní navigace'), ['/skoly', '/simulator', '/trenazer-matematiky', '/prijimacky-2027']);
   assert.match(html, /href="\/simulator\?vyber=1"[^>]*>Zvažované obory</);
   for (const vypustene of ['/veletrhy', '/dostupnost', '/regiony', '/jak-vybrat-skolu', '/novinky']) {
     assert.ok(!html.includes(`href="${vypustene}"`), `${vypustene} nemá být v hlavičce`);
@@ -40,6 +40,7 @@ test('název sekce vedle loga podle adresy, nejdelší předpona vyhrává', () 
   assert.equal(nazevSekce('/skola/600170039-nejaka-skola'), 'Přehled škol');
   assert.equal(nazevSekce('/veletrhy/nahlasit'), 'Veletrhy škol');
   assert.equal(nazevSekce('/simulator'), 'Simulátor přijímaček');
+  assert.equal(nazevSekce('/trenazer-matematiky'), 'Trenažér matematiky');
   assert.equal(nazevSekce('/skolni'), null);
   assert.equal(nazevSekce('/'), null);
   assert.equal(nazevSekce(null), null);
@@ -69,4 +70,24 @@ test('hledání v hlavičce jde odeslat i bez Enteru a výsledky se vejdou do v�
   assert.match(hledani, /onClick=\{handleSearch\}\s+aria-label="Hledat"/);
   assert.match(hledani, /max-h-\[min\(400px,calc\(100dvh-6rem\)\)\]/);
   assert.match(hledani, /enterKeyHint="search"/);
+});
+
+// #632: trenažér je veřejná stránka v menu a sitemapě; prototyp přesměrovává a pasti zůstávají skryté.
+test('trenažér matematiky je veřejný, v sitemapě a neodkazuje na nezalistované pasti', async () => {
+  const stranka = fs.readFileSync('src/app/trenazer-matematiky/page.tsx', 'utf8');
+  assert.match(stranka, /canonical:\s*'\/trenazer-matematiky'/);
+  assert.match(stranka, /<Header \/>/);
+  assert.doesNotMatch(stranka, /noindex|index:\s*false/);
+  const prototyp = fs.readFileSync('src/app/prototyp/trenazer/page.tsx', 'utf8');
+  assert.match(prototyp, /permanentRedirect\('\/trenazer-matematiky'\)/);
+  const { buildSitemapPaths } = await import('../scripts/generate-sitemap.mjs');
+  const paths = buildSitemapPaths(
+    { a: { id: '100_A', nazev: 'Škola Praha', kraj_kod: 'CZ010' } },
+    { 2026: [{ id: '100_A', redizo: '100', obor: 'Gymnázium' }] },
+    2026, { schools: {} }, [2026],
+  );
+  assert.ok(paths.includes('/trenazer-matematiky'));
+  assert.ok(!paths.some((p) => p.startsWith('/prototyp')));
+  const trenazer = fs.readFileSync('src/components/prototyp/TrenazerMatematiky.tsx', 'utf8');
+  assert.match(trenazer, /const ODKAZY_NA_MATERIALY = false;/);
 });

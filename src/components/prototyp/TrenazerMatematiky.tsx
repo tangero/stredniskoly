@@ -30,6 +30,12 @@ const ROCNIKY: readonly Rocnik[] = [9, 7, 5];
 // ještě před hydratací, kdy sada neexistuje.
 const POCET_PETI = 5;
 
+/**
+ * Pasti a taháky (/prototyp/priprava-cermat) zůstávají nezalistované, dokud není vyřešená licence
+ * převzatých materiálů; veřejný trenažér na ně proto zatím neodkazuje (#632).
+ */
+const ODKAZY_NA_MATERIALY = false;
+
 function dnesIso(): string {
   const d = new Date();
   const r = d.getFullYear();
@@ -378,7 +384,7 @@ export function TrenazerMatematiky() {
                     <p className="max-w-[62ch] text-base text-slate-600 leading-relaxed">
                       {dop.duvod}
                     </p>
-                    {dop.odkazMaterial && (
+                    {ODKAZY_NA_MATERIALY && dop.odkazMaterial && (
                       <p className="pt-0.5 text-sm">
                         <Link
                           href={`/prototyp/priprava-cermat/${dop.odkazMaterial.slug}${dop.odkazMaterial.kotva ? `#${dop.odkazMaterial.kotva}` : ''}`}
