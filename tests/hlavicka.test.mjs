@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { zavadec } from './_zavadec.mjs';
+
+// #629: jednořádková hlavička podle prototypu trenažéru. Menu má jen tři odkazy a zvažované
+// obory; ostatní nástroje jsou v bloku „Další nástroje“ na titulní stránce a v patičce.
+
+const vykresli = (cesta) => {
+  const load = zavadec(React, {
+    'next/navigation': { usePathname: () => cesta, useRouter: () => ({ push() {} }) },
+  });
+  const { Header, nazevSekce } = load('src/components/Header.tsx');
+  return { html: renderToStaticMarkup(React.createElement(Header)), nazevSekce };
+};
+
+const odkazyVNavigaci = (html, popisek) => {
+  const nav = html.match(new RegExp(`<nav aria-label="${popisek}"[^>]*>(.*?)</nav>`, 's'));
+  assert.ok(nav, `chybí navigace ${popisek}`);
+  return [...nav[1].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+};
+
+test('hlavní menu má jen přehled škol, simulátor a kalendář; zvažované obory vedle', () => {
+  const { html } = vykresli('/skoly');
+  assert.deepEqual(odkazyVNavigaci(html, 'Hlavní navigace'), ['/skoly', '/simulator', '/prijimacky-2027']);
+  assert.match(html, /href="\/simulator\?vyber=1"[^>]*>Zvažované obory</);
+  for (const vypustene of ['/veletrhy', '/dostupnost', '/regiony', '/jak-vybrat-skolu', '/novinky']) {
+    assert.ok(!html.includes(`href="${vypustene}"`), `${vypustene} nemá být v hlavičce`);
+  }
+  // Hlavička zůstává při posunu nahoře a hledání je v ní, ne v samostatném pruhu.
+  assert.match(html, /<header class="sticky top-0/);
+  assert.match(html, /<search /);
+  assert.match(html, /aria-current="page"[^>]*>Přehled škol</);
+});
+
+test('název sekce vedle loga podle adresy, nejdelší předpona vyhrává', () => {
+  const { nazevSekce, html } = vykresli('/skola/600170039-nejaka-skola');
+  assert.equal(nazevSekce('/skola/600170039-nejaka-skola'), 'Přehled škol');
+  assert.equal(nazevSekce('/veletrhy/nahlasit'), 'Veletrhy škol');
+  assert.equal(nazevSekce('/simulator'), 'Simulátor přijímaček');
+  assert.equal(nazevSekce('/skolni'), null);
+  assert.equal(nazevSekce('/'), null);
+  assert.equal(nazevSekce(null), null);
+  assert.match(html, />Přehled škol<\/span>/);
+});
+
+test('titulní stránka má blok Další nástroje se všemi odkazy vypuštěnými z menu', () => {
+  const titulka = fs.readFileSync('src/app/page.tsx', 'utf8');
+  const blok = titulka.slice(titulka.indexOf('const DALSI_NASTROJE'), titulka.indexOf('function DalsiNastroje'));
+  for (const adresa of ['/veletrhy', '/dostupnost', '/regiony', '/jak-vybrat-skolu', '/novinky']) {
+    assert.ok(blok.includes(`href: '${adresa}'`), `${adresa} chybí v bloku Další nástroje`);
+  }
+  assert.match(titulka, /<DalsiNastroje \/>/);
+  assert.match(titulka, /id="dalsi-nastroje"/);
+});
+
+test('patička dál odkazuje na všechny stránky vypuštěné z menu i na Hlídač státu', () => {
+  const paticka = fs.readFileSync('src/components/Footer.tsx', 'utf8');
+  for (const adresa of ['/veletrhy', '/dostupnost', '/regiony', '/jak-vybrat-skolu', '/novinky', 'https://www.hlidacstatu.cz']) {
+    assert.ok(paticka.includes(adresa), `${adresa} chybí v patičce`);
+  }
+});
+
+test('hledání v hlavičce jde odeslat i bez Enteru a výsledky se vejdou do výšky okna', () => {
+  // Review #630: dotaz kratší než tři znaky nemá nabídku; bez tlačítka by šel odeslat jen Enterem.
+  const hledani = fs.readFileSync('src/components/HledaniVHlavicce.tsx', 'utf8');
+  assert.match(hledani, /onClick=\{handleSearch\}\s+aria-label="Hledat"/);
+  assert.match(hledani, /max-h-\[min\(400px,calc\(100dvh-6rem\)\)\]/);
+  assert.match(hledani, /enterKeyHint="search"/);
+});

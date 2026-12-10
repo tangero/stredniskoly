@@ -97,7 +97,7 @@ export function ProfilUcebnihoOboru({ data, adresa, obec, skolaHref }: Props) {
 
   return (
     <div className="bg-[#f4f7fb]">
-      <nav aria-label="Otázky na stránce" className="sticky top-0 z-20 border-b border-slate-200 bg-[#f4f7fb]/95 backdrop-blur">
+      <nav aria-label="Otázky na stránce" className="sticky top-16 z-20 border-b border-slate-200 bg-[#f4f7fb]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2 text-[15px] font-semibold [scrollbar-width:none]">
           {otazky.map((o, i) => (
             <a key={o.id} href={`#${o.id}`} className="whitespace-nowrap rounded-full px-3 py-1.5 text-slate-600 hover:bg-white hover:text-[#16325c]">{i + 1} {o.nadpis}</a>

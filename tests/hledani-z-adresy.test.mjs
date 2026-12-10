@@ -17,7 +17,9 @@ test('bez parametru search zůstane hledání prázdné', () => {
 });
 
 test('hledání na stránce /skoly čte dotaz z adresy, kam vede hledání v hlavičce', () => {
-  const hlavicka = fs.readFileSync('src/components/Header.tsx', 'utf8');
+  // Hledání v hlavičce je od #629 ve vlastní komponentě, kterou Header vkládá.
+  assert.match(fs.readFileSync('src/components/Header.tsx', 'utf8'), /<HledaniVHlavicce\b/);
+  const hlavicka = fs.readFileSync('src/components/HledaniVHlavicce.tsx', 'utf8');
   assert.match(hlavicka, /\/skoly\?search=/);
   const hledani = fs.readFileSync('src/components/SchoolSearch.tsx', 'utf8');
   // Změna ?search= na již otevřené stránce (bez odmountování) musí dotaz přepsat: dotaz je závislostí efektu.
