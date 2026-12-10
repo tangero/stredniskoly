@@ -21,6 +21,11 @@ export const metadata: Metadata = {
     type: 'website',
     url: '/trenazer-matematiky',
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: TITULEK,
+    description: POPISEK,
+  },
 };
 
 export default function TrenazerMatematikyPage() {
