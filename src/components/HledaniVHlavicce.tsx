@@ -330,7 +330,6 @@ export function HledaniVHlavicce({
                           setIsSearchOpen(false);
                           setSearchQuery('');
                           onVyber?.();
-                        onVyber?.();
                         }}
                       >
                         <div className="font-medium text-slate-900">
