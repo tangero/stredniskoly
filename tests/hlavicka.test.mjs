@@ -5,7 +5,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { zavadec } from './_zavadec.mjs';
 
-// #629: jednořádková hlavička podle prototypu trenažéru. Menu má jen tři odkazy a zvažované
+// #629: jednořádková hlavička podle prototypu trenažéru. Menu má jen čtyři odkazy (#632 přidal trenažér) a zvažované
 // obory; ostatní nástroje jsou v bloku „Další nástroje“ na titulní stránce a v patičce.
 
 const vykresli = (cesta) => {
@@ -22,9 +22,9 @@ const odkazyVNavigaci = (html, popisek) => {
   return [...nav[1].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
 };
 
-test('hlavní menu má jen přehled škol, simulátor a kalendář; zvažované obory vedle', () => {
+test('hlavní menu má jen přehled škol, simulátor, test z matematiky a kalendář; zvažované obory vedle', () => {
   const { html } = vykresli('/skoly');
-  assert.deepEqual(odkazyVNavigaci(html, 'Hlavní navigace'), ['/skoly', '/simulator', '/prijimacky-2027']);
+  assert.deepEqual(odkazyVNavigaci(html, 'Hlavní navigace'), ['/skoly', '/simulator', '/test-z-matematiky', '/prijimacky-2027']);
   assert.match(html, /href="\/simulator\?vyber=1"[^>]*>Zvažované obory</);
   for (const vypustene of ['/veletrhy', '/dostupnost', '/regiony', '/jak-vybrat-skolu', '/novinky']) {
     assert.ok(!html.includes(`href="${vypustene}"`), `${vypustene} nemá být v hlavičce`);
@@ -40,6 +40,8 @@ test('název sekce vedle loga podle adresy, nejdelší předpona vyhrává', () 
   assert.equal(nazevSekce('/skola/600170039-nejaka-skola'), 'Přehled škol');
   assert.equal(nazevSekce('/veletrhy/nahlasit'), 'Veletrhy škol');
   assert.equal(nazevSekce('/simulator'), 'Simulátor přijímaček');
+  assert.equal(nazevSekce('/test-z-matematiky'), 'Test z matematiky');
+  assert.equal(nazevSekce('/pasti-a-tahaky/pasti-matematika'), 'Pasti a taháky');
   assert.equal(nazevSekce('/skolni'), null);
   assert.equal(nazevSekce('/'), null);
   assert.equal(nazevSekce(null), null);
@@ -69,4 +71,40 @@ test('hledání v hlavičce jde odeslat i bez Enteru a výsledky se vejdou do v�
   assert.match(hledani, /onClick=\{handleSearch\}\s+aria-label="Hledat"/);
   assert.match(hledani, /max-h-\[min\(400px,calc\(100dvh-6rem\)\)\]/);
   assert.match(hledani, /enterKeyHint="search"/);
+});
+
+// #632: test z matematiky a pasti a taháky jsou veřejné stránky v sitemapě, prototypy přesměrovávají.
+test('test z matematiky a pasti a taháky jsou veřejné, v sitemapě a prototypy přesměrují', async () => {
+  for (const [soubor, adresa] of [
+    ['src/app/test-z-matematiky/page.tsx', '/test-z-matematiky'],
+    ['src/app/pasti-a-tahaky/page.tsx', '/pasti-a-tahaky'],
+  ]) {
+    const stranka = fs.readFileSync(soubor, 'utf8');
+    assert.match(stranka, new RegExp(`canonical:\\s*'${adresa}'`));
+    assert.match(stranka, /<Header \/>/);
+    assert.doesNotMatch(stranka, /noindex|index:\s*false/);
+  }
+  const detail = fs.readFileSync('src/app/pasti-a-tahaky/[slug]/page.tsx', 'utf8');
+  assert.doesNotMatch(detail, /noindex|index:\s*false/);
+  assert.match(fs.readFileSync('src/app/prototyp/trenazer/page.tsx', 'utf8'), /permanentRedirect\('\/test-z-matematiky'\)/);
+  assert.match(fs.readFileSync('src/app/prototyp/priprava-cermat/page.tsx', 'utf8'), /permanentRedirect\('\/pasti-a-tahaky'\)/);
+  assert.match(
+    fs.readFileSync('src/app/prototyp/priprava-cermat/[slug]/page.tsx', 'utf8'),
+    /permanentRedirect\(`\/pasti-a-tahaky\//,
+  );
+  const { buildSitemapPaths } = await import('../scripts/generate-sitemap.mjs');
+  const paths = buildSitemapPaths(
+    { a: { id: '100_A', nazev: 'Škola Praha', kraj_kod: 'CZ010' } },
+    { 2026: [{ id: '100_A', redizo: '100', obor: 'Gymnázium' }] },
+    2026, { schools: {} }, [2026],
+  );
+  const index = JSON.parse(fs.readFileSync('content/priprava-cermat/index.json', 'utf8'));
+  for (const p of ['/test-z-matematiky', '/pasti-a-tahaky', ...index.dokumenty.map((d) => `/pasti-a-tahaky/${d.slug}`)]) {
+    assert.ok(paths.includes(p), `${p} chybí v sitemapě`);
+  }
+  assert.ok(!paths.some((p) => p.startsWith('/prototyp')));
+  // Z veřejných stránek už nevede odkaz na prototypové adresy.
+  for (const soubor of ['src/components/prototyp/TrenazerMatematiky.tsx', 'src/components/prototyp/PripravaCermatCtecka.tsx', 'src/app/pasti-a-tahaky/page.tsx']) {
+    assert.doesNotMatch(fs.readFileSync(soubor, 'utf8'), /href=[{"`]+\/prototyp\//, soubor);
+  }
 });

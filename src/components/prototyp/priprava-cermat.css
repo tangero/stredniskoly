@@ -1,4 +1,4 @@
-/* Typografie, tabulky a MathML pro pilot /prototyp/priprava-cermat
+/* Typografie, tabulky a MathML pro pasti a taháky (/pasti-a-tahaky)
    sladěné s designovým systémem trenažéru (/prototyp/trenazer). */
 
 .cermat-prose {
@@ -159,7 +159,9 @@
 }
 
 @media print {
-  .cermat-no-print {
+  .cermat-no-print,
+  header.sticky {
+    /* header.sticky: hlavní hlavička webu se na vytištěném taháku nemá objevit (#632) */
     display: none !important;
   }
 
