@@ -220,7 +220,8 @@ export function HledaniVHlavicce({
         </svg>
         <input
           ref={searchInputRef}
-          type="search"
+          type="text"
+          enterKeyHint="search"
           value={searchQuery}
           autoFocus={autoFocus}
           aria-label="Hledat školu, obor, město nebo kraj"
@@ -230,8 +231,20 @@ export function HledaniVHlavicce({
           placeholder="Hledej školu, obor, město…"
           className="hs-search w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-16 text-[16px] text-[#28313b] outline-none transition-colors placeholder:text-slate-400 focus:border-[#0074e4] focus:ring-2 focus:ring-[#0074e4]/20 md:text-sm"
         />
-        {isLoading && (
+        {isLoading ? (
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">Hledám…</span>
+        ) : (
+          searchQuery.trim() && (
+            // Bez tlačítka by se dotaz kratší než tři znaky (bez nabídky) dal odeslat jen Enterem.
+            <button
+              type="button"
+              onClick={handleSearch}
+              aria-label="Hledat"
+              className="absolute right-1.5 top-1/2 inline-flex h-7 -translate-y-1/2 items-center rounded-md bg-[#0074e4] px-2.5 text-xs font-semibold text-white hover:bg-[#005fbd]"
+            >
+              Hledat
+            </button>
+          )
         )}
       </div>
 
@@ -239,7 +252,7 @@ export function HledaniVHlavicce({
           {isSearchOpen && searchQuery.trim().length >= SEARCH_MIN_LENGTH && (searchResults.length > 0 || searchMesta.length > 0 || matchedKraje.length > 0) && (
             <div
               ref={searchDropdownRef}
-              className={`absolute z-50 mt-2 ${sirkaVysledku} bg-white rounded-lg shadow-xl border border-slate-200 overflow-hidden max-h-[400px] overflow-y-auto`}
+              className={`absolute z-50 mt-2 ${sirkaVysledku} bg-white rounded-lg shadow-xl border border-slate-200 overflow-hidden max-h-[min(400px,calc(100dvh-6rem))] overflow-y-auto`}
             >
               {/* Města s přehledem škol. Nahoře záměrně: „Pardubice“ nejčastěji
                   znamená „co je u nás za školy“, ne jednu konkrétní nabídku. */}

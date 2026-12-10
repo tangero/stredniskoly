@@ -62,3 +62,11 @@ test('patička dál odkazuje na všechny stránky vypuštěné z menu i na Hlíd
     assert.ok(paticka.includes(adresa), `${adresa} chybí v patičce`);
   }
 });
+
+test('hledání v hlavičce jde odeslat i bez Enteru a výsledky se vejdou do výšky okna', () => {
+  // Review #630: dotaz kratší než tři znaky nemá nabídku; bez tlačítka by šel odeslat jen Enterem.
+  const hledani = fs.readFileSync('src/components/HledaniVHlavicce.tsx', 'utf8');
+  assert.match(hledani, /onClick=\{handleSearch\}\s+aria-label="Hledat"/);
+  assert.match(hledani, /max-h-\[min\(400px,calc\(100dvh-6rem\)\)\]/);
+  assert.match(hledani, /enterKeyHint="search"/);
+});
