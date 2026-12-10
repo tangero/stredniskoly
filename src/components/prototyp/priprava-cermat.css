@@ -1,0 +1,178 @@
+/* Typografie, tabulky a MathML pro pilot /prototyp/priprava-cermat
+   sladěné s designovým systémem trenažéru (/prototyp/trenazer). */
+
+.cermat-prose {
+  color: #243447;
+  font-size: 1rem;
+  line-height: 1.72;
+  max-width: 65ch;
+  overflow-wrap: break-word;
+}
+
+.cermat-prose p {
+  margin-top: 0.8rem;
+  margin-bottom: 0.8rem;
+}
+
+.cermat-prose p:first-child {
+  margin-top: 0;
+}
+
+.cermat-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.cermat-prose h3 {
+  color: #0f1b2d;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 1.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.cermat-prose h4 {
+  color: #0f1b2d;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 1.15rem;
+  margin-bottom: 0.4rem;
+}
+
+.cermat-prose strong {
+  color: #0f1b2d;
+  font-weight: 600;
+}
+
+.cermat-prose em {
+  font-style: italic;
+}
+
+.cermat-prose ul {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+  margin-top: 0.65rem;
+  margin-bottom: 0.95rem;
+}
+
+.cermat-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.35rem;
+  margin-top: 0.65rem;
+  margin-bottom: 0.95rem;
+}
+
+.cermat-prose li {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.cermat-prose li > p {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+/* Zvýrazněný pruh pro chytáky a rychlé kontroly (sladěný s nápovědou trenažéru) */
+.cermat-prose blockquote {
+  margin: 1.15rem 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid #d97706;
+  background-color: #fffbeb;
+  color: #451a03;
+  font-size: 1rem;
+}
+
+.cermat-prose blockquote strong {
+  color: #78350f;
+}
+
+/* Responzivní tabulky bez vertikálních posuvníků a bez vnořených rámečků */
+.cermat-prose .cermat-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.15rem 0;
+  border-top: 1px solid #dce4ef;
+  border-bottom: 1px solid #dce4ef;
+  background-color: #ffffff;
+}
+
+.cermat-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.cermat-prose thead th {
+  background-color: #f4f8fe;
+  color: #0f1b2d;
+  font-weight: 700;
+  text-align: left;
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid #cfd9e6;
+  vertical-align: bottom;
+}
+
+.cermat-prose tbody td {
+  padding: 0.6rem 0.8rem;
+  border-top: 1px solid #edf2f7;
+  vertical-align: top;
+}
+
+.cermat-prose tbody tr:nth-child(even) {
+  background-color: #fafcff;
+}
+
+/* Nativní MathML bez vertikálního posuvníku a bez přetékání na 390px mobilu */
+.cermat-prose math {
+  font-family: 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', 'Apple Symbols', 'Times New Roman', serif;
+  font-size: 1.05em;
+  color: #0f1b2d;
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+  padding-block: 0.12em;
+}
+
+.cermat-prose .cermat-math-block {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid #0062cc;
+  background-color: #f4f8fe;
+  border-radius: 0 0.75rem 0.75rem 0;
+}
+
+.cermat-prose .cermat-math-block math {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+
+@media print {
+  .cermat-no-print {
+    display: none !important;
+  }
+
+  .trenazer-platno {
+    background: #ffffff !important;
+  }
+
+  .cermat-prose .cermat-table-wrap,
+  .cermat-prose .cermat-math-block {
+    overflow: visible;
+  }
+
+  .cermat-sekce-blok {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "autor": "zdenekmach",
+  "repoUrl": "https://github.com/zdenekmach/prijimacky-cermat",
+  "zipUrl": "https://github.com/zdenekmach/prijimacky-cermat/releases/latest/download/prijimacky-cermat-cestina-matematika.zip",
+  "licenceNazev": "CC BY-NC 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/deed.cs",
+  "commitZdroje": "b57c286",
+  "poznamkaUpravy": "Převedeno z formátu DOCX do webové podoby (HTML5 + MathML) se zachováním odborného textu; rozvržení nadpisů a tabulek bylo upraveno pro čtení na mobilu a doplněno o vyhledávání.",
+  "dokumenty": [
+    {
+      "slug": "pasti-cestina",
+      "titulek": "Čeština — pasti, na které padají i nejlepší",
+      "podtitulek": "Rozbor ostrých testů CERMAT 2022–2026 · 9. třída",
+      "predmet": "cestina",
+      "predmetNazev": "Český jazyk",
+      "typ": "pasti",
+      "typNazev": "Pasti z ostrých testů",
+      "kratkyPopis": "Opakující se chytáky v porozumění textu, zájmenech, pravopisu a čárkách doložené na datech z ostrých testů.",
+      "pdfUrl": "https://github.com/zdenekmach/prijimacky-cermat/raw/main/PDF/05-pasti-cestina.pdf",
+      "docxUrl": "https://github.com/zdenekmach/prijimacky-cermat/raw/main/DOCX/05-pasti-cestina.docx",
+      "pocetSekci": 15,
+      "pocetRovnic": 0,
+      "pocetTabulek": 1
+    },
+    {
+      "slug": "pasti-matematika",
+      "titulek": "Matematika — pasti, na které padají i nejlepší",
+      "podtitulek": "Rozbor ostrých testů CERMAT 2022–2026 · 9. třída",
+      "predmet": "matematika",
+      "predmetNazev": "Matematika",
+      "typ": "pasti",
+      "typNazev": "Pasti z ostrých testů",
+      "kratkyPopis": "Dvanáct opakujících se pastí v procentech, rovnicích, geometrii a poslední úloze včetně strategie práce s časem.",
+      "pdfUrl": "https://github.com/zdenekmach/prijimacky-cermat/raw/main/PDF/06-pasti-matematika.pdf",
+      "docxUrl": "https://github.com/zdenekmach/prijimacky-cermat/raw/main/DOCX/06-pasti-matematika.docx",
+      "pocetSekci": 16,
+      "pocetRovnic": 213,
+      "pocetTabulek": 4
+    },
+    {
+      "slug": "tahak-cestina",
+      "titulek": "Tahák z češtiny · CERMAT, 9. třída",
+      "podtitulek": "",
+      "predmet": "cestina",
+      "predmetNazev": "Český jazyk",
+      "typ": "tahak",
+      "typNazev": "Přehled k opakování",
+      "kratkyPopis": "Stručný přehled dvanácti okruhů mluvnice, skladby, pravopisu a literární teorie pro rychlé opakování.",
+      "pdfUrl": "https://github.com/zdenekmach/prijimacky-cermat/raw/main/PDF/07-tahak-cestina.pdf",
+      "docxUrl": "https://github.com/zdenekmach/prijimacky-cermat/raw/main/DOCX/07-tahak-cestina.docx",
+      "pocetSekci": 12,
+      "pocetRovnic": 0,
+      "pocetTabulek": 12
+    },
+    {
+      "slug": "tahak-matematika",
+      "titulek": "Tahák z matematiky · CERMAT, 9. třída",
+      "podtitulek": "",
+      "predmet": "matematika",
+      "predmetNazev": "Matematika",
+      "typ": "tahak",
+      "typNazev": "Přehled k opakování",
+      "kratkyPopis": "Přehled dvanácti oblastí od zlomků a procent přes rovnice a tělesa po konstrukce a logické úlohy.",
+      "pdfUrl": "https://github.com/zdenekmach/prijimacky-cermat/raw/main/PDF/08-tahak-matematika.pdf",
+      "docxUrl": "https://github.com/zdenekmach/prijimacky-cermat/raw/main/DOCX/08-tahak-matematika.docx",
+      "pocetSekci": 12,
+      "pocetRovnic": 172,
+      "pocetTabulek": 9
+    }
+  ]
+}
