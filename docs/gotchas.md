@@ -231,3 +231,26 @@ po sobě: jediná přechodná chyba nesmí na 30 s plnit ISR stránek zálohou (
 `scripts/compress-images.mjs` ztrátově přepisuje sledované soubory (paleta u PNG, JPEG q85), proto není součástí
 `npm run build`. Po přidání obrázku spusť `npm run images:compress` a výsledek commitni; `npm run images:kontrola`
 (a test `tests/og-komprese.test.mjs`) jen ověří, že nic dalšího zmenšit nejde, a nic nezapisuje.
+
+## GitHub Actions: `pull_request_target` běží jen s politikou Actions (#628)
+
+**Příznak:** od 3. 12. 2026 končily všechny běhy workflow na `pull_request_target` (Brána sloučení, Review, Tabule,
+Oblasti PR) stavem `startup_failure` bez jediného jobu, zatímco workflow na `push` a `issue_comment` běžela dál.
+Důvod je vidět jen v anotaci na stránce běhu, API ho nevrací, a v repozitáři ho najít nejde (#622).
+
+**Příčina:** GitHub od 2. 12. 2026 ve veřejných repozitářích bez politiky událostí Actions ve výchozím stavu blokuje
+workflow spouštěná `pull_request_target`
+([Securely using pull_request_target](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target),
+[changelog](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/)).
+
+**Nastavení:** Settings → Actions → Policies, politika „Skoly“ (založil ji vlastník 10. 12. 2026). Cílí na
+`brana-slouceni.yml`, `review.yml`, `tabule.yml` a `oblasti-pr.yml`, povolené události `pull_request_target`, `issues`,
+`issue_comment`, `schedule`, `workflow_dispatch` a `workflow_run`, enforcement `active`. Kontrola:
+`gh api -H "X-GitHub-Api-Version: 2026-03-10" repos/tangero/stredniskoly/actions/policies`.
+
+**Past:** politika omezuje události u svých cílových workflow. Nový trigger v kterémkoli ze čtyř souborů je proto
+potřeba přidat i do politiky, jinak se workflow na tu událost tiše přestane spouštět. Nové workflow na
+`pull_request_target` je potřeba přidat mezi cíle politiky.
+
+**Po obnově:** štítek `schvaleno` přidaný během výpadku se bráně nezapsal (workflow na událost štítku neběželo).
+Štítek je potřeba odebrat a přidat znovu.
