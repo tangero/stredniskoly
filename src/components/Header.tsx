@@ -10,7 +10,7 @@ import { HledaniVHlavicce } from './HledaniVHlavicce';
 const NAV_ODKAZY = [
   { href: '/skoly', label: 'Přehled škol' },
   { href: '/simulator', label: 'Simulátor přijímaček' },
-  { href: '/trenazer-matematiky', label: 'Trenažér matematiky' },
+  { href: '/test-z-matematiky', label: 'Test z matematiky' },
   { href: '/prijimacky-2027', label: 'Kalendář 2027' },
 ] as const;
 
@@ -22,7 +22,8 @@ const SEKCE: readonly { predpona: string; nazev: string }[] = [
   { predpona: '/skoly', nazev: 'Přehled škol' },
   { predpona: '/skola', nazev: 'Přehled škol' },
   { predpona: '/simulator', nazev: 'Simulátor přijímaček' },
-  { predpona: '/trenazer-matematiky', nazev: 'Trenažér matematiky' },
+  { predpona: '/test-z-matematiky', nazev: 'Test z matematiky' },
+  { predpona: '/pasti-a-tahaky', nazev: 'Pasti a taháky' },
   { predpona: '/prijimacky-2027', nazev: 'Kalendář 2027' },
   { predpona: '/vysledky', nazev: 'Výsledky přijímaček' },
   { predpona: '/veletrhy', nazev: 'Veletrhy škol' },

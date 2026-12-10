@@ -69,6 +69,11 @@ const DALSI_NASTROJE = [
     popis: 'Veletrhy středních škol, tedy akce, kde se na jednom místě představí školy z kraje najednou.',
   },
   {
+    href: '/pasti-a-tahaky',
+    nazev: 'Pasti a taháky',
+    popis: 'Chytáky z testů jednotné zkoušky a přehledy učiva z češtiny a matematiky.',
+  },
+  {
     href: '/jak-vybrat-skolu',
     nazev: 'Jak vybrat školu',
     popis: 'Praktický průvodce výběrem školy a přípravou na přijímačky.',

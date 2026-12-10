@@ -58,7 +58,7 @@ export function PripravaCermatCtecka({
       {/* Horní navigace: návrat na přehled + propojený segmentový přepínač 4 materiálů */}
       <div className="cermat-no-print flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link
-          href="/prototyp/priprava-cermat"
+          href="/pasti-a-tahaky"
           className="trenazer-prechod text-sm font-semibold text-slate-600 hover:text-[#0f1b2d]"
         >
           ← Všechny materiály
@@ -75,7 +75,7 @@ export function PripravaCermatCtecka({
             return (
               <Link
                 key={polozka.slug}
-                href={`/prototyp/priprava-cermat/${polozka.slug}`}
+                href={`/pasti-a-tahaky/${polozka.slug}`}
                 aria-current={aktivni ? 'page' : undefined}
                 className={`trenazer-prechod rounded-lg px-3 py-1.5 text-sm font-semibold ${
                   aktivni
@@ -282,7 +282,7 @@ export function PripravaCermatCtecka({
             )}
           </div>
 
-          {/* Navazující akce: propojení zpět do trenažéru a simulátoru */}
+          {/* Navazující akce: propojení zpět do testu z matematiky a simulátoru */}
           <div className="cermat-no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-[#dce4ef] bg-white px-6 py-5">
             <div className="space-y-0.5">
               <h2 className="text-base font-bold text-[#0f1b2d]">
@@ -294,10 +294,10 @@ export function PripravaCermatCtecka({
             </div>
             <div className="flex flex-wrap items-center gap-4 shrink-0">
               <Link
-                href="/trenazer-matematiky"
+                href="/test-z-matematiky"
                 className="trenazer-prechod rounded-xl bg-[#0062cc] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#004fa8]"
               >
-                Otevřít trenažér →
+                Otevřít test z matematiky →
               </Link>
               <Link
                 href="/simulator"
@@ -311,7 +311,7 @@ export function PripravaCermatCtecka({
           {/* Atribuce CC BY-NC 4.0 */}
           <footer className="border-t border-slate-200/80 pt-5 text-sm text-slate-500 space-y-1.5 leading-relaxed">
             <p>
-              Rozpracovaný pilot. Původní studijní materiál zveřejnil autor{' '}
+              Původní studijní materiál zveřejnil autor{' '}
               <strong className="text-slate-700">{index.autor}</strong> v repozitáři{' '}
               <a
                 href={index.repoUrl}

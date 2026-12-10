@@ -3,23 +3,23 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { TrenazerMatematiky } from '@/components/prototyp/TrenazerMatematiky';
 
-// Trenažér matematiky na přijímačky (#632). Úlohy generuje web sám (src/lib/trenazer),
+// Test z matematiky na přijímačky (#632), dřív „trenažér“. Úlohy generuje web sám (src/lib/trenazer),
 // nepřebírá zkušební dokumentaci CERMAT. Dřív nezalistovaný prototyp na /prototyp/trenazer,
 // odkud se teď trvale přesměrovává.
 
-const TITULEK = 'Trenažér matematiky na přijímačky';
+const TITULEK = 'Test z matematiky na přijímačky';
 const POPISEK =
   'Matematika na jednotnou přijímací zkoušku: dnešní pětiminutovka, krátká diagnostika slabých míst a volný trénink s nápovědou po krocích. Zdarma, bez registrace.';
 
 export const metadata: Metadata = {
   title: TITULEK,
   description: POPISEK,
-  alternates: { canonical: '/trenazer-matematiky' },
+  alternates: { canonical: '/test-z-matematiky' },
   openGraph: {
     title: TITULEK,
     description: POPISEK,
     type: 'website',
-    url: '/trenazer-matematiky',
+    url: '/test-z-matematiky',
   },
   twitter: {
     card: 'summary_large_image',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function TrenazerMatematikyPage() {
+export default function TestZMatematikyPage() {
   return (
     <>
       <Header />

@@ -30,12 +30,6 @@ const ROCNIKY: readonly Rocnik[] = [9, 7, 5];
 // ještě před hydratací, kdy sada neexistuje.
 const POCET_PETI = 5;
 
-/**
- * Pasti a taháky (/prototyp/priprava-cermat) zůstávají nezalistované, dokud není vyřešená licence
- * převzatých materiálů; veřejný trenažér na ně proto zatím neodkazuje (#632).
- */
-const ODKAZY_NA_MATERIALY = false;
-
 function dnesIso(): string {
   const d = new Date();
   const r = d.getFullYear();
@@ -384,10 +378,10 @@ export function TrenazerMatematiky() {
                     <p className="max-w-[62ch] text-base text-slate-600 leading-relaxed">
                       {dop.duvod}
                     </p>
-                    {ODKAZY_NA_MATERIALY && dop.odkazMaterial && (
+                    {dop.odkazMaterial && (
                       <p className="pt-0.5 text-sm">
                         <Link
-                          href={`/prototyp/priprava-cermat/${dop.odkazMaterial.slug}${dop.odkazMaterial.kotva ? `#${dop.odkazMaterial.kotva}` : ''}`}
+                          href={`/pasti-a-tahaky/${dop.odkazMaterial.slug}${dop.odkazMaterial.kotva ? `#${dop.odkazMaterial.kotva}` : ''}`}
                           className="font-semibold text-[#0062cc] hover:underline"
                         >
                           Otevřít postup: {dop.odkazMaterial.popisek} →
@@ -491,8 +485,8 @@ export function TrenazerMatematiky() {
             Ukázka anonymního záznamu chyb pro provozovatele (bez osobních údajů)
           </summary>
           <p className="mt-2 max-w-[65ch] text-sm leading-relaxed">
-            V pilotu se nikam neodesílá. V ostrém provozu lze tento anonymní souhrn agregovat po
-            dnech a okruzích bez ukládání uživatelských identifikátorů.
+            Nikam se neodesílá. Takový anonymní souhrn by šlo agregovat po dnech a okruzích bez
+            ukládání uživatelských identifikátorů.
           </p>
           <pre className="mt-3 overflow-x-auto rounded-xl bg-[#0f1b2d] p-4 text-slate-100 text-xs">
             {JSON.stringify(souhrn.anonymniSouhrn, null, 2)}
@@ -1048,9 +1042,12 @@ export function TrenazerMatematiky() {
       {/* Klidná informační poznámka dole bez vnořených boxů */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-200/80 pt-5 text-sm text-slate-600">
         <p className="max-w-[58ch]">
-          Rozpracovaný pilot bez registrace. Zadání, náčrtky i postupy vznikají přímo v prohlížeči.
+          Bez registrace. Zadání, náčrtky i postupy vznikají přímo v prohlížeči.
         </p>
         <div className="flex flex-wrap gap-5 shrink-0 font-semibold">
+          <Link href="/pasti-a-tahaky" className="text-[#0062cc] hover:underline">
+            Pasti a taháky →
+          </Link>
           <Link href="/simulator" className="text-[#0062cc] hover:underline">
             Simulátor přijímaček →
           </Link>
