@@ -8,7 +8,7 @@ uzitecnost_dni: 14
 
 Dobrý den,
 
-do přijímaček {{rocnik}} zbývají necelé čtyři měsíce. Posíláme tři věci, které se ti mohou hodit v přípravě i při výběru oboru.
+do přijímaček {{rocnik}} zbývají čtyři měsíce. Posíláme tři věci, které se ti mohou hodit v přípravě i při výběru oboru.
 
 **Test z matematiky na přijímačky.** Na webu je nový [Test z matematiky](https://www.prijimackynaskolu.cz/test-z-matematiky) pro deváťáky: každý den pětiminutovka, krátká diagnostika slabých míst a volný trénink s nápovědou po krocích. Úlohy web skládá sám, takže se neopakují dokola. Je zdarma a bez registrace. K tomu jsou [Pasti a taháky](https://www.prijimackynaskolu.cz/pasti-a-tahaky): úlohy, ve kterých chybují i jinak úspěšní uchazeči, a stručný tahák k matematice i češtině. Neváhejte využít. 
 
