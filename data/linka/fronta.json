@@ -1409,18 +1409,5 @@
       }
     }
   ],
-  "zpracovane_zpravy": {
-    "telegram:180939664": "2026-10-05T18:30:41+00:00",
-    "github:https://github.com/tangero/stredniskoly/issues/473#issuecomment-6169772305": "2026-10-14T13:43:09+00:00",
-    "github:https://github.com/tangero/stredniskoly/issues/492#issuecomment-6184934445": "2026-10-15T05:12:10+00:00",
-    "github:https://github.com/tangero/stredniskoly/issues/497#issuecomment-6185132071": "2026-10-15T05:28:12+00:00",
-    "github:https://github.com/tangero/stredniskoly/issues/473#issuecomment-6169783776": "2026-10-15T15:37:05+00:00",
-    "github:https://github.com/tangero/stredniskoly/issues/473#issuecomment-6169785440": "2026-10-15T15:37:05+00:00",
-    "github:https://github.com/tangero/stredniskoly/issues/473#issuecomment-6176380637": "2026-10-15T15:37:05+00:00",
-    "github:https://github.com/tangero/stredniskoly/issues/492#issuecomment-6184941647": "2026-10-15T15:37:05+00:00",
-    "github:https://github.com/tangero/stredniskoly/issues/492#issuecomment-6184952206": "2026-10-15T15:37:05+00:00",
-    "github:https://github.com/tangero/stredniskoly/issues/473#issuecomment-6189595068": "2026-10-15T15:37:05+00:00",
-    "github:https://github.com/tangero/stredniskoly/issues/473#issuecomment-6195266050": "2026-10-15T15:37:05+00:00",
-    "github:https://github.com/tangero/stredniskoly/issues/492#issuecomment-6195272140": "2026-10-15T15:37:05+00:00"
-  }
+  "zpracovane_zpravy": {}
 }
