@@ -1080,7 +1080,7 @@
       "last_modified": "Thu, 17 Sep 2026 08:03:32 GMT",
       "vytvoreno": "2026-12-11T05:26:16+00:00",
       "zobrazene_obdobi": null,
-      "stav": "oznameno",
+      "stav": "predano",
       "historie": [
         {
           "cas": "2026-12-11T05:26:16+00:00",
@@ -1093,10 +1093,24 @@
         {
           "cas": "2026-12-11T05:26:39+00:00",
           "stav": "oznameno"
+        },
+        {
+          "cas": "2026-12-11T09:45:13+00:00",
+          "stav": "schvaleno",
+          "poznamka": "github, tangero"
+        },
+        {
+          "cas": "2026-12-11T09:45:25+00:00",
+          "stav": "pripraveno"
+        },
+        {
+          "cas": "2026-12-11T09:45:33+00:00",
+          "stav": "predano",
+          "poznamka": "https://github.com/tangero/stredniskoly/pull/640"
         }
       ],
       "priprava": {
-        "cas": "2026-12-11T05:26:31+00:00",
+        "cas": "2026-12-11T09:45:15+00:00",
         "stazeno": {
           "velikost": 2153157,
           "sha256": "acaf03b57e1bc6a6865540dc5db8ffecd9585c050602e6d7a3f6f83a2d14097f",
@@ -1129,8 +1143,8 @@
         },
         "dopad": "Doplní do public/maturita_skoly.json klíč stav_po_podzimu; jarní výsledky se nemění. Web stav po podzimu ukáže až po přepnutí sady cermat-maturita-podzim v registru, odděleně od jarních výsledků.",
         "artefakt": {
-          "beh": "48720486407",
-          "nazev": "datova-linka-48720486407"
+          "beh": "48756976947",
+          "nazev": "datova-linka-48756976947"
         }
       },
       "issue": "https://github.com/tangero/stredniskoly/issues/637",
@@ -1145,6 +1159,23 @@
         "telegram_zpravy": [
           717
         ]
+      },
+      "rozhodnuti": {
+        "cas": "2026-12-11T09:44:38Z",
+        "rozhodnuti": "schvaleno",
+        "kanal": "github",
+        "od": "tangero"
+      },
+      "predani": {
+        "plan": {
+          "vetev": "data/cermat-maturita-podzim-2026-vkkaa",
+          "soubory": {
+            "/home/runner/work/stredniskoly/stredniskoly/data/linka/prace/VKKAA/maturita_skoly.json": "public/maturita_skoly.json"
+          },
+          "nadpis": "data: cermat-maturita-podzim 2026 (VKKAA)",
+          "telo": "Připravila datová linka, schváleno 2026-12-11T09:44:38Z přes github.\n\nZdroj: https://data.cermat.cz/files/files/MZ/agregovana_data_skoly/MZ2026jap_SC_skolobory.xlsx\nsha256: acaf03b57e1bc6a6865540dc5db8ffecd9585c050602e6d7a3f6f83a2d14097f\n\nDoplní do public/maturita_skoly.json klíč stav_po_podzimu; jarní výsledky se nemění. Web stav po podzimu ukáže až po přepnutí sady cermat-maturita-podzim v registru, odděleně od jarních výsledků.\n\nPo sloučení přepni období v registru: `python3 scripts/stav-datovych-sad.py prepni …`."
+        },
+        "pull_request": "https://github.com/tangero/stredniskoly/pull/640"
       }
     }
   },
@@ -1409,5 +1440,7 @@
       }
     }
   ],
-  "zpracovane_zpravy": {}
+  "zpracovane_zpravy": {
+    "github:https://github.com/tangero/stredniskoly/issues/637#issuecomment-7616420271": "2026-12-11T09:45:13+00:00"
+  }
 }
