@@ -852,7 +852,7 @@ Plné převzetí bez člověka se nedoporučuje: CERMAT soubory přepisuje i mě
 
 <!-- stav-datovych-sad:od -->
 
-_Vygenerováno z `public/stav_datovych_sad.json` dne 2026-10-17. Neupravovat ručně._
+_Vygenerováno z `public/stav_datovych_sad.json` dne 2026-12-11. Neupravovat ručně._
 
 | Sada | Použití | Zobrazujeme | Odkud | Zveřejněno, nepřevzato | Čekáme | Kdy | Po přepnutí |
 |---|---|---|---|---|---|---|---|
@@ -863,7 +863,7 @@ _Vygenerováno z `public/stav_datovych_sad.json` dne 2026-10-17. Neupravovat ru�
 | `cermat-uchazeci-kolo2` | web | 2026 | `data/PZ2026_kolo2_uchazeci_prihlasky_vysledky.xlsx` | — | — | 2027-06, odhad | Předchozí ročník se nezobrazuje; soubor zůstává v data/ jako doklad. |
 | `cermat-polozkova-jpz` | analýza | 2025 | `data/JPZ2025_M6_polozkova_data.xlsx` | 2026 | 2027 | 2027-05, odhad | Není na webu; slouží dokladu teze 4. |
 | `cermat-maturita` | web | 2026 | `MZ2026j_SC_skolobory.xlsx` | — | — | 2027-08, odhad | Předchozí jarní ročníky zůstávají ve výstupu; stránka školy z nich počítá počet let nad skupinou oborů. |
-| `cermat-maturita-podzim` | web | nic | `Zatím nepřevzato; převezme datová linka úlohou ze souboru MZ{rok}jap (#584).` | — | 2026 | 2026-12, odhad | Stav po podzimu předchozích let zůstává ve výstupu; stránka školy ukazuje jen stav po podzimu téhož roku jako nejnovější jarní výsledky, odděleně od nich. |
+| `cermat-maturita-podzim` | web | 2026 | `MZ2026jap_SC_skolobory.xlsx` | — | — | 2027-12, odhad | Stav po podzimu předchozích let zůstává ve výstupu; stránka školy ukazuje jen stav po podzimu téhož roku jako nejnovější jarní výsledky, odděleně od nich. |
 | `cermat-jpz-skoly-2017-2023` | nepoužito | nic | `Uzavřená řada, soubory nejsou stažené.` | — | — | neznámo | Nepřepíná se. |
 | `msmt-rejstrik-snimky` | web | 2026-09-30 | `data/msmt_rejstrik/rssz-2026-09-30.jsonld` | 2025-06-30, 2025-09-30 | — | 2027-01, odhad | Starší snímky zůstávají pro návaznost oborů mezi roky. |
 | `msmt-rejstrik-csv` | web | 2026-02-11 | `data/Rejstrik_skol/SkolyAMista.csv` | — | — | neznámo | Nahrazuje se celý. |
