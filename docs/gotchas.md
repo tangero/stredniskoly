@@ -240,3 +240,13 @@ posun nahoru rozjede animovaně a Next.js (`layout-router.js`) mezitím měří 
 vždy nad `scroll-padding-top`, takže Next.js zavolá `scrollIntoView()` na celý fragment stránky. Stránka, která vrací
 fragment (hlavička, obsah, patička), se pak otevřela u patičky. Atribut neodstraňuj; hlídá ho test v
 `tests/hlavicka.test.mjs`. `scroll-padding-top` zůstává: oddíly profilu školy na něj skládají své `scroll-mt-*`.
+
+## Přepínače čtené při buildu nesmí být ve Vercelu citlivé (#641)
+
+Produkční build běží na GitHubu (`scripts/vercel-deploy.sh`: `vercel pull`, pak `vercel build`). `vercel pull` citlivé
+(Sensitive) proměnné nestáhne: zapíše místo nich `[SENSITIVE]` nebo prázdnou hodnotu (v logu „Secret values cannot be
+pulled“). Proměnná, kterou čte statická stránka při buildu, pak platí jako vypnutá, přestože na Vercelu je `1`. Tak se
+11. 12. 2026 zaseklo zapnutí hlídání: simulátor (statický) měl `hlidani:false`, stránky škol přegenerované na Vercelu
+(ISR) tlačítko ukazovaly. Přepínače `NOVINKY_ZAPNUTO` a `HLIDANI_ZAPNUTO` proto nastav jako Config (ne Sensitive), po
+změně spusť produkční nasazení a ověř výsledek v HTML simulátoru (`"hlidani":true`). Citlivé nech jen tajné údaje, které
+čte server za běhu. Hodnotu bez vypsání ověříš přes `vercel env pull <soubor mimo repozitář> --environment=production`.
