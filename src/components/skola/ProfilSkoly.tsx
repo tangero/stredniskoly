@@ -376,7 +376,7 @@ export function ProfilSkoly({ data, skola, odkazy }: ProfilSkolyProps) {
         </div>
       </header>
 
-      <nav aria-label="Oddíly stránky" className="sticky top-0 z-20 border-b border-slate-200 bg-[#f4f7fb]/95 backdrop-blur">
+      <nav aria-label="Oddíly stránky" className="sticky top-16 z-20 border-b border-slate-200 bg-[#f4f7fb]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2 text-[15px] font-semibold [scrollbar-width:none]">
           {[['#obory', 'Obory'], ['#vede', 'Jak si škola vede'], ['#jaka', 'Jaká škola je'], ['#kde', 'Kde je a okolí']].map(([h, t]) => (
             <a key={h} href={h} className="whitespace-nowrap rounded-full px-3 py-1.5 text-slate-600 hover:bg-white hover:text-[#16325c]">{t}</a>

@@ -16,7 +16,8 @@ import { readFileSync } from 'node:fs';
 import { GET } from '../src/app/api/schools/search/route.ts';
 import { MESTA } from '../src/lib/mesta.mjs';
 
-const HEADER = readFileSync(new URL('../src/components/Header.tsx', import.meta.url), 'utf-8');
+// Hledání v hlavičce je od #629 ve vlastní komponentě, kterou Header vkládá.
+const HEADER = readFileSync(new URL('../src/components/HledaniVHlavicce.tsx', import.meta.url), 'utf-8');
 
 async function hledej(dotaz, limit = 10) {
   const url = `http://localhost/api/schools/search?search=${encodeURIComponent(dotaz)}&limit=${limit}`;

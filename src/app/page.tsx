@@ -58,6 +58,82 @@ function terminyJednotneZkousky(): string | null {
   return `Jednotná přijímací zkouška ${rok}: čtyřleté obory ${dny[0]} a ${dny[1]}, víceletá gymnázia ${dny[2]} a ${dny[3]}, náhradní termín ${dny[4]} a ${dny[5]} ${rok}.`;
 }
 
+/**
+ * Nástroje, které nejsou v hlavním menu hlavičky (#629). Zarovnaný seznam: název, jedna věta, šipka.
+ * Pořadí podle sezóny: v prosinci a lednu jsou nahoře veletrhy a výběr školy.
+ */
+const DALSI_NASTROJE = [
+  {
+    href: '/veletrhy',
+    nazev: 'Veletrhy škol',
+    popis: 'Veletrhy středních škol, tedy akce, kde se na jednom místě představí školy z kraje najednou.',
+  },
+  {
+    href: '/pasti-a-tahaky',
+    nazev: 'Pasti a taháky',
+    popis: 'Chytáky z testů jednotné zkoušky a přehledy učiva z češtiny a matematiky.',
+  },
+  {
+    href: '/jak-vybrat-skolu',
+    nazev: 'Jak vybrat školu',
+    popis: 'Praktický průvodce výběrem školy a přípravou na přijímačky.',
+  },
+  {
+    href: '/dostupnost',
+    nazev: 'Dojezdovost MHD',
+    popis: 'Do jaké školy ve vašem okolí se dostanete MHD za rozumnou dobu.',
+  },
+  {
+    href: '/regiony',
+    nazev: 'Regiony',
+    popis: 'Školy a obory v každém kraji.',
+  },
+  {
+    href: '/mesto',
+    nazev: 'Města',
+    popis: 'Jak si vedou školy ve 20 největších městech ČR.',
+  },
+  {
+    href: '/novinky',
+    nazev: 'Termíny e-mailem',
+    popis: 'Připomínky termínů přijímaček do e-mailu.',
+  },
+] as const;
+
+function DalsiNastroje() {
+  return (
+    <section id="dalsi-nastroje" aria-labelledby="dalsi-nastroje-nadpis" className="mt-10 text-left">
+      <h2 id="dalsi-nastroje-nadpis" className="mb-3 text-xl font-bold" style={{ color: '#28313b' }}>
+        Další nástroje
+      </h2>
+      <ul className="divide-y overflow-hidden rounded-lg border bg-white" style={{ borderColor: '#e0e6ed' }}>
+        {DALSI_NASTROJE.map((nastroj) => (
+          <li key={nastroj.href} style={{ borderColor: '#e0e6ed' }}>
+            <Link
+              href={nastroj.href}
+              className="group grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-0.5 px-4 py-3.5 text-left no-underline transition-colors hover:bg-slate-50 sm:grid-cols-[11rem_1fr_auto]"
+            >
+              <span className="col-start-1 row-start-1 font-semibold" style={{ color: '#0074e4' }}>
+                {nastroj.nazev}
+              </span>
+              <span className="col-start-1 row-start-2 text-sm text-slate-600 sm:col-start-2 sm:row-start-1">
+                {nastroj.popis}
+              </span>
+              <span
+                aria-hidden="true"
+                className="col-start-2 row-start-1 transition-transform group-hover:translate-x-1 sm:col-start-3"
+                style={{ color: '#0074e4' }}
+              >
+                &rarr;
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default async function HomePage() {
   const schools = await getPolozkyHledani();
   const kraje = await getAllKraje();
@@ -128,65 +204,10 @@ export default async function HomePage() {
             >
               Prozkoumat školy
             </Link>
-            <Link
-              href="/veletrhy"
-              className="inline-block px-8 py-3.5 font-semibold text-base no-underline uppercase tracking-wide transition-all hover:opacity-80"
-              style={{ color: '#0074e4', border: '2px solid #0074e4', borderRadius: '4px', letterSpacing: '1px' }}
-            >
-              Veletrhy škol
-            </Link>
           </div>
 
-          {/* Novinka: výsledky 2026 */}
-          <div className="mt-10 pt-6" style={{ borderTop: '1px solid #e0e6ed' }}>
-            <Link
-              href="/vysledky/2026"
-              className="inline-flex items-center gap-2 text-base no-underline group font-semibold"
-              style={{ color: '#16a34a' }}
-            >
-              <span>Výsledky přijímaček 2026 jsou venku — porovnej výsledky své školy</span>
-              <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
-            </Link>
-            <p className="mt-1 text-sm" style={{ color: '#818c99' }}>
-              Průměr JPZ přijatých v denních nezkrácených oborech s JPZ. Data CERMAT k 17. 8. 2026.
-            </p>
-          </div>
-
-          {/* Přehled měst */}
-          <div className="mt-6 pt-6" style={{ borderTop: '1px solid #e0e6ed' }}>
-            <Link
-              href="/mesto"
-              className="inline-flex items-center gap-2 text-base no-underline group font-semibold"
-              style={{ color: '#0074e4' }}
-            >
-              <span>Jak si vedou školy ve tvém městě? Přehled 20 největších měst ČR</span>
-              <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
-            </Link>
-          </div>
-
-          {/* Průvodce link */}
-          <div className="mt-6 pt-6" style={{ borderTop: '1px solid #e0e6ed' }}>
-            <Link
-              href="/jak-vybrat-skolu"
-              className="inline-flex items-center gap-2 text-base no-underline group"
-              style={{ color: '#0074e4' }}
-            >
-              <span>Jak vybrat školu a uspět u přijímaček – praktický průvodce</span>
-              <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
-            </Link>
-          </div>
-
-          {/* Odkaz na dopravní analýzu */}
-          <div className="mt-6 pt-6" style={{ borderTop: '1px solid #e0e6ed' }}>
-            <Link
-              href="/dostupnost"
-              className="inline-flex items-center gap-2 text-base no-underline group"
-              style={{ color: '#0074e4' }}
-            >
-              <span>Do jaké školy ve vašem okolí se dostanete MHD za rozumnou dobu?</span>
-              <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
-            </Link>
-          </div>
+          {/* Další nástroje: položky, které nejsou v hlavním menu hlavičky (#629) */}
+          <DalsiNastroje />
 
           {/* Stats */}
           <div className="flex flex-wrap justify-center gap-8 md:gap-16 mt-12">

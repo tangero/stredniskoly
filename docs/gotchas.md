@@ -254,3 +254,12 @@ potřeba přidat i do politiky, jinak se workflow na tu událost tiše přestane
 
 **Po obnově:** štítek `schvaleno` přidaný během výpadku se bráně nezapsal (workflow na událost štítku neběželo).
 Štítek je potřeba odebrat a přidat znovu.
+
+## Plynulé posouvání a přechod mezi stránkami: `data-scroll-behavior` na `<html>` (#638)
+
+`globals.css` dává `html` `scroll-behavior: smooth` a `scroll-padding-top: 4.5rem` (lepivá hlavička). Next.js 16 vypne
+plynulé posouvání při přechodu jen s atributem `data-scroll-behavior="smooth"` na `<html>` v `layout.tsx`. Bez něj se
+posun nahoru rozjede animovaně a Next.js (`layout-router.js`) mezitím měří starou pozici. Lepivá hlavička navíc leží
+vždy nad `scroll-padding-top`, takže Next.js zavolá `scrollIntoView()` na celý fragment stránky. Stránka, která vrací
+fragment (hlavička, obsah, patička), se pak otevřela u patičky. Atribut neodstraňuj; hlídá ho test v
+`tests/hlavicka.test.mjs`. `scroll-padding-top` zůstává: oddíly profilu školy na něj skládají své `scroll-mt-*`.

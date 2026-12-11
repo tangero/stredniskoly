@@ -79,7 +79,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="cs" suppressHydrationWarning>
+    // data-scroll-behavior: Next.js vypne plynulé posouvání z globals.css při přechodu mezi stránkami,
+    // jinak se nová stránka otevře posunutá (#638).
+    <html lang="cs" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className={`antialiased min-h-screen ${cabin.className}`} style={{ backgroundColor: '#ffffff', color: '#28313b' }}>
         {children}
         <BugReportButton />

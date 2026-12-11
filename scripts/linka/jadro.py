@@ -218,6 +218,9 @@ def zjisti(registr: dict, fronta: dict, head_fn=head) -> dict:
         zobrazeno = sada.get("zobrazeno", {}).get("obdobi")
         reference = referencni_datum(sada)
         jizdni_rad = akt.get("obdobi") == "jizdni-rad"
+        # Sada, která na webu ještě nic nezobrazuje, potřebuje úlohu i pro soubor, který fronta zná
+        # beze změny: mohla ho dřív sledovat jiná sada (#635, podzim maturity). Duplicity hlídá kód úlohy.
+        bez_obdobi = zobrazeno is None and sada.get("pouziti") in UKOLOVE_POUZITI
         kandidati = []  # (druh, obdobi, url, last_modified)
         for vzor in vzory:
             dostupne = []
@@ -242,7 +245,7 @@ def zjisti(registr: dict, fronta: dict, head_fn=head) -> dict:
             for obdobi, url, zmena in dostupne:
                 zname = fronta["zname"].get(url)
                 cmp = porovnej(obdobi, zobrazeno)
-                if zname and zname.get("last_modified") == zmena and not jizdni_rad:
+                if zname and zname.get("last_modified") == zmena and not jizdni_rad and not bez_obdobi:
                     pass  # u jízdního řádu určuje období datum, ne soubor; duplicitu hlídá kód úlohy
                 elif obdobi is not None and (zobrazeno is None or cmp == 1):
                     kandidati.append(("nove_obdobi", obdobi, url, zmena))

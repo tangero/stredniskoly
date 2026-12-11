@@ -128,6 +128,12 @@ function buildKrajSlugs(analysisData) {
     .sort((a, b) => a.localeCompare(b, 'cs'));
 }
 
+/** Stránky jednotlivých pastí a taháků podle obsahu v content/priprava-cermat (#632). */
+function pastiATahakySlugs() {
+  const soubor = path.join(process.cwd(), 'content', 'priprava-cermat', 'index.json');
+  return JSON.parse(fs.readFileSync(soubor, 'utf8')).dokumenty.map((d) => d.slug);
+}
+
 /**
  * Jen kanonické cesty. Lastmod záměrně vynecháváme: mtime dat při buildu
  * neříká, kdy se významně změnila konkrétní stránka.
@@ -136,7 +142,7 @@ export function buildSitemapPaths(analysisData, schoolsData, rocnik, inspections
   const schoolSlugs = buildSchoolSlugs(analysisData, schoolsData, rocnik, oboryBezJpz);
   const schoolSet = new Set(schoolSlugs);
   const paths = new Set([
-    '/', '/prijimacky-2027', '/priprava-na-prijimacky-2027', '/simulator', '/skoly', '/regiony', '/mesto',
+    '/', '/prijimacky-2027', '/priprava-na-prijimacky-2027', '/test-z-matematiky', '/pasti-a-tahaky', '/simulator', '/skoly', '/regiony', '/mesto',
     '/dostupnost', '/jak-vybrat-skolu', '/changelog', '/novinky',
     '/veletrhy', '/veletrhy/nahlasit', '/pro-novinare',
     '/pro-skoly', '/ochrana-osobnich-udaju',
@@ -145,6 +151,7 @@ export function buildSitemapPaths(analysisData, schoolsData, rocnik, inspections
   for (const kraj of buildKrajSlugs(analysisData)) paths.add(`/regiony/${kraj}`);
   for (const nazev of Object.values(krajNames)) paths.add(`/veletrhy/${slugify(nazev)}`);
   for (const mesto of MESTA) paths.add(`/mesto/${mesto.slug}`);
+  for (const slug of pastiATahakySlugs()) paths.add(`/pasti-a-tahaky/${slug}`);
   for (const slug of schoolSlugs) paths.add(`/skola/${slug}`);
 
   // Stejný název a podmínka publikace jako v data.ts. Jedna inspekce za školu,
