@@ -108,3 +108,11 @@ test('test z matematiky a pasti a taháky jsou veřejné, v sitemapě a prototyp
     assert.doesNotMatch(fs.readFileSync(soubor, 'utf8'), /href=[{"`]+\/prototyp\//, soubor);
   }
 });
+
+test('Next.js vypíná plynulé posouvání při přechodu mezi stránkami (#638)', () => {
+  // globals.css dává html scroll-behavior: smooth. Next.js 16 ho při přechodu vypne jen s atributem
+  // data-scroll-behavior="smooth" na <html>; bez něj se nová stránka otevřela posunutá, u patičky.
+  const css = fs.readFileSync('src/app/globals.css', 'utf8');
+  assert.match(css, /scroll-behavior:\s*smooth/);
+  assert.match(fs.readFileSync('src/app/layout.tsx', 'utf8'), /<html[^>]*data-scroll-behavior="smooth"/);
+});

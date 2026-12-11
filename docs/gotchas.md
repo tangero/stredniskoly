@@ -231,3 +231,12 @@ po sobě: jediná přechodná chyba nesmí na 30 s plnit ISR stránek zálohou (
 `scripts/compress-images.mjs` ztrátově přepisuje sledované soubory (paleta u PNG, JPEG q85), proto není součástí
 `npm run build`. Po přidání obrázku spusť `npm run images:compress` a výsledek commitni; `npm run images:kontrola`
 (a test `tests/og-komprese.test.mjs`) jen ověří, že nic dalšího zmenšit nejde, a nic nezapisuje.
+
+## Plynulé posouvání a přechod mezi stránkami: `data-scroll-behavior` na `<html>` (#638)
+
+`globals.css` dává `html` `scroll-behavior: smooth` a `scroll-padding-top: 4.5rem` (lepivá hlavička). Next.js 16 vypne
+plynulé posouvání při přechodu jen s atributem `data-scroll-behavior="smooth"` na `<html>` v `layout.tsx`. Bez něj se
+posun nahoru rozjede animovaně a Next.js (`layout-router.js`) mezitím měří starou pozici. Lepivá hlavička navíc leží
+vždy nad `scroll-padding-top`, takže Next.js zavolá `scrollIntoView()` na celý fragment stránky. Stránka, která vrací
+fragment (hlavička, obsah, patička), se pak otevřela u patičky. Atribut neodstraňuj; hlídá ho test v
+`tests/hlavicka.test.mjs`. `scroll-padding-top` zůstává: oddíly profilu školy na něj skládají své `scroll-mt-*`.
