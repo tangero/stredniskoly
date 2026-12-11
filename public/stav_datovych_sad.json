@@ -1,6 +1,6 @@
 {
  "verze": 1,
- "aktualizovano": "2026-10-17",
+ "aktualizovano": "2026-12-11",
  "popis": "Registr stavu datových sad. Pro každou sadu říká, které období web zobrazuje, odkud je, jaké období čekáme a kdy, co se stane se starými daty po přepnutí a které ukazatele ze slovníku na sadě stojí. Postup a pravidla: docs/zdroje-dat.md, oddíl Stav datových sad. Měnit jen přes scripts/stav-datovych-sad.py.",
  "pravidla": {
   "jistota": "znamo = datum doložené zdrojem; odhad = odvozeno z předchozího období, uveď zdůvodnění; neznamo = nelze odhadnout",
@@ -436,14 +436,15 @@
    "cyklus": "rocni",
    "pouziti": "web",
    "zobrazeno": {
-    "obdobi": null,
-    "poznamka": "Zatím nepřevzato; převezme datová linka úlohou ze souboru MZ{rok}jap (#584)."
+    "obdobi": "2026",
+    "soubor": "https://data.cermat.cz/files/files/MZ/agregovana_data_skoly/MZ2026jap_SC_skolobory.xlsx",
+    "prepnuto": "2026-12-11"
    },
    "ocekavano": {
-    "obdobi": "2026",
-    "kdy": "2026-12",
+    "obdobi": null,
+    "kdy": "2027-12",
     "jistota": "odhad",
-    "zduvodneni": "Soubor MZ2026jap je na data.cermat.cz zveřejněný (ověřeno v #370 23. 10. 2026 a v #584 13. 11. 2026); převezme ho datová linka po sloučení zpracovatele."
+    "zduvodneni": "Stav po podzimním období 2027 CERMAT zveřejní na podzim 2027, jako MZ2026jap."
    },
    "po_prepnuti": "Stav po podzimu předchozích let zůstává ve výstupu; stránka školy ukazuje jen stav po podzimu téhož roku jako nejnovější jarní výsledky, odděleně od nich.",
    "vystupy": [
@@ -467,7 +468,13 @@
    "kontrola_obdobi": {
     "soubor": "public/maturita_skoly.json",
     "cesta": "stav_po_podzimu.meta.nejnovejsi_rok"
-   }
+   },
+   "historie_obdobi": [
+    {
+     "obdobi": null,
+     "poznamka": "Zatím nepřevzato; převezme datová linka úlohou ze souboru MZ{rok}jap (#584)."
+    }
+   ]
   },
   "cermat-jpz-skoly-2017-2023": {
    "nazev": "CERMAT, školní agregáty JPZ 2017–2023",
@@ -1292,6 +1299,13 @@
    "z": "2026-06-30",
    "na": "2026-09-30",
    "doklad": "Snímek https://lkod-ftp.msmt.gov.cz/00022985/250d6b3f-71a2-4441-b8a0-4df141071f13/rssz-cela-cr-2026-09-30.jsonld, zveřejněn 2026-10-02 (Last-Modified), staženo 2026-10-17, sha256 e602fdd8f2bf91dad67b7a3ac69f6379dacea2c6af20bc9acb1ad118e8d06fcf; zadání #478 (odpověď vlastníka 17. 10. 2026)"
+  },
+  {
+   "datum": "2026-12-11",
+   "sada": "cermat-maturita-podzim",
+   "z": null,
+   "na": "2026",
+   "doklad": "PR #640, úloha VKKAA schválená vlastníkem 2026-12-11 (#637)"
   }
  ]
 }
