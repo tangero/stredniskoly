@@ -7,7 +7,7 @@ export interface PripravaPolozka {
   podtitulek: string;
   predmet: 'cestina' | 'matematika';
   predmetNazev: string;
-  typ: 'pasti' | 'tahak';
+  typ: 'pasti' | 'tahak' | 'strategie' | 'typove-ulohy';
   typNazev: string;
   kratkyPopis: string;
   pdfUrl: string;

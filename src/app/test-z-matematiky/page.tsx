@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { TrenazerMatematiky } from '@/components/prototyp/TrenazerMatematiky';
@@ -34,6 +35,21 @@ export default function TestZMatematikyPage() {
       <Header />
       <main className="trenazer-platno">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 pt-8 pb-14 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <Link
+              href="/testy-na-prijimacky"
+              className="trenazer-prechod font-semibold text-slate-600 hover:text-[#0f1b2d]"
+            >
+              ← Testy na přijímačky
+            </Link>
+            <Link
+              href="/test-z-cestiny"
+              className="trenazer-prechod font-semibold text-[#0062cc] hover:underline underline-offset-4"
+            >
+              Přejít na češtinu →
+            </Link>
+          </div>
+
           <header className="space-y-2">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0f1b2d]">
               Matematika na přijímačky

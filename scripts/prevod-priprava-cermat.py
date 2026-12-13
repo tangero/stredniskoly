@@ -72,6 +72,26 @@ PILOTNI_DOKUMENTY: list[dict[str, str]] = [
         "typNazev": "Přehled k opakování",
         "kratkyPopis": "Přehled dvanácti oblastí od zlomků a procent přes rovnice a tělesa po konstrukce a logické úlohy.",
     },
+    {
+        "slug": "strategie-cestina",
+        "soubor": "01-strategie-cestina.docx",
+        "pdfSoubor": "01-strategie-cestina.pdf",
+        "predmet": "cestina",
+        "predmetNazev": "Český jazyk",
+        "typ": "strategie",
+        "typNazev": "Zásobník strategií",
+        "kratkyPopis": "Hlavní studijní materiál z češtiny: pravidla, postupy a řešené příklady ke každé oblasti jednotného testu.",
+    },
+    {
+        "slug": "typove-ulohy-cestina",
+        "soubor": "03-typove-ulohy-cestina.docx",
+        "pdfSoubor": "03-typove-ulohy-cestina.pdf",
+        "predmet": "cestina",
+        "predmetNazev": "Český jazyk",
+        "typ": "typove-ulohy",
+        "typNazev": "Typové úlohy",
+        "kratkyPopis": "Přehled typů úloh z češtiny tak, jak vypadají v testu, včetně postupu řešení, chytáků a bodování.",
+    },
 ]
 
 POVOLENE_HTML_TAGY = {
@@ -378,12 +398,15 @@ def main() -> None:
     commit_zdroje = zjisti_commit_zdroje(args.zdroj)
 
     polozky_indexu: list[dict[str, Any]] = []
-    for definice in PILOTNI_DOKUMENTY:
-        dok = preved_dokument(args.zdroj, definice, commit_zdroje)
-        cil = args.vystup / f"{dok['slug']}.json"
-        cil.write_text(json.dumps(dok, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        polozky_indexu.append(
-            {
+    polozky_podle_slugu: dict[str, dict[str, Any]] = {}
+
+    def zpracuj_seznam(seznam: list[dict[str, str]]) -> list[dict[str, Any]]:
+        vysledek: list[dict[str, Any]] = []
+        for definice in seznam:
+            dok = preved_dokument(args.zdroj, definice, commit_zdroje)
+            cil = args.vystup / f"{dok['slug']}.json"
+            cil.write_text(json.dumps(dok, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            polozka = {
                 "slug": dok["slug"],
                 "titulek": dok["titulek"],
                 "podtitulek": dok["podtitulek"],
@@ -398,13 +421,17 @@ def main() -> None:
                 "pocetRovnic": dok["pocetRovnic"],
                 "pocetTabulek": dok["pocetTabulek"],
             }
-        )
-        print(
-            f"OK {dok['slug']}: {dok['pocetSekci']} sekcí, "
-            f"{dok['pocetRovnic']} rovnic, {dok['pocetTabulek']} tabulek -> {cil}"
-        )
+            vysledek.append(polozka)
+            polozky_podle_slugu[dok["slug"]] = polozka
+            print(
+                f"OK {dok['slug']}: {dok['pocetSekci']} sekcí, "
+                f"{dok['pocetRovnic']} rovnic, {dok['pocetTabulek']} tabulek -> {cil}"
+            )
+        return vysledek
 
-    index_data = {
+    polozky_indexu = zpracuj_seznam(PILOTNI_DOKUMENTY)
+
+    spolecna_meta = {
         "autor": "zdenekmach",
         "repoUrl": REPO_URL,
         "zipUrl": ZIP_URL,
@@ -415,8 +442,9 @@ def main() -> None:
             "Převedeno z formátu DOCX do webové podoby (HTML5 + MathML) se zachováním odborného textu; "
             "rozvržení nadpisů a tabulek bylo upraveno pro čtení na mobilu a doplněno o vyhledávání."
         ),
-        "dokumenty": polozky_indexu,
     }
+
+    index_data = {**spolecna_meta, "dokumenty": polozky_indexu}
     (args.vystup / "index.json").write_text(
         json.dumps(index_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

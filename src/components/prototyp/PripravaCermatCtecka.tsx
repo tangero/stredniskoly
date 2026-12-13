@@ -10,13 +10,34 @@ function normalizuj(text: string): string {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
+const STITEK_TYPU: Record<PripravaDokument['typ'], string> = {
+  pasti: 'Pasti',
+  tahak: 'Tahák',
+  strategie: 'Strategie',
+  'typove-ulohy': 'Typové úlohy',
+};
+
 export function PripravaCermatCtecka({
   dokument,
   index,
+  zakladniCesta = '/pasti-a-tahaky',
+  cestaTrenazeru,
+  popisekTrenazeru,
 }: {
   dokument: PripravaDokument;
   index: PripravaIndex;
+  zakladniCesta?: string;
+  cestaTrenazeru?: string;
+  popisekTrenazeru?: string;
 }) {
+  const cilTrenazeru =
+    cestaTrenazeru ??
+    (dokument.predmet === 'cestina' ? '/test-z-cestiny' : '/test-z-matematiky');
+  const textTrenazeru =
+    popisekTrenazeru ??
+    (dokument.predmet === 'cestina'
+      ? 'Otevřít test z češtiny →'
+      : 'Otevřít test z matematiky →');
   const [dotaz, setDotaz] = useState('');
   const [sbalenoVse, setSbalenoVse] = useState(false);
   const [rucneRozbalene, setRucneRozbalene] = useState<Record<string, boolean>>({});
@@ -55,10 +76,10 @@ export function PripravaCermatCtecka({
 
   return (
     <div className="space-y-6">
-      {/* Horní navigace: návrat na přehled + propojený segmentový přepínač 4 materiálů */}
+      {/* Horní navigace: návrat na přehled + propojený segmentový přepínač materiálů */}
       <div className="cermat-no-print flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link
-          href="/pasti-a-tahaky"
+          href={zakladniCesta}
           className="trenazer-prechod text-sm font-semibold text-slate-600 hover:text-[#0f1b2d]"
         >
           ← Všechny materiály
@@ -70,12 +91,14 @@ export function PripravaCermatCtecka({
         >
           {index.dokumenty.map((polozka) => {
             const aktivni = polozka.slug === dokument.slug;
+            const vicePredmetu = new Set(index.dokumenty.map((d) => d.predmet)).size > 1;
             const zkracenyPredmet = polozka.predmet === 'matematika' ? 'MAT' : 'ČJ';
-            const stitek = `${zkracenyPredmet}: ${polozka.typ === 'pasti' ? 'Pasti' : 'Tahák'}`;
+            const typNazev = STITEK_TYPU[polozka.typ];
+            const stitek = vicePredmetu ? `${zkracenyPredmet}: ${typNazev}` : typNazev;
             return (
               <Link
                 key={polozka.slug}
-                href={`/pasti-a-tahaky/${polozka.slug}`}
+                href={`${zakladniCesta}/${polozka.slug}`}
                 aria-current={aktivni ? 'page' : undefined}
                 className={`trenazer-prechod rounded-lg px-3 py-1.5 text-sm font-semibold ${
                   aktivni
@@ -294,16 +317,16 @@ export function PripravaCermatCtecka({
             </div>
             <div className="flex flex-wrap items-center gap-4 shrink-0">
               <Link
-                href="/test-z-matematiky"
+                href={cilTrenazeru}
                 className="trenazer-prechod rounded-xl bg-[#0062cc] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#004fa8]"
               >
-                Otevřít test z matematiky →
+                {textTrenazeru}
               </Link>
               <Link
-                href="/simulator"
+                href="/testy-na-prijimacky"
                 className="text-sm font-semibold text-[#0062cc] hover:underline underline-offset-4"
               >
-                Simulátor →
+                Všechny testy →
               </Link>
             </div>
           </div>

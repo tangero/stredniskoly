@@ -24,6 +24,9 @@ export default async function PastiATahakyPage() {
   const index = await nactiPripravaIndex();
   const pasti = index.dokumenty.filter((d) => d.typ === 'pasti');
   const tahaky = index.dokumenty.filter((d) => d.typ === 'tahak');
+  const strategieATypove = index.dokumenty.filter(
+    (d) => d.typ === 'strategie' || d.typ === 'typove-ulohy',
+  );
 
   return (
     <>
@@ -150,22 +153,81 @@ export default async function PastiATahakyPage() {
               </div>
             </section>
 
-            {/* Sekce 3: Stažení a propojení do testu z matematiky */}
+            {/* Sekce 3: Strategie a typové úlohy z češtiny */}
+            {strategieATypove.length > 0 && (
+              <section className="p-6 sm:p-8 space-y-5">
+                <div className="border-l-[3px] border-emerald-600 pl-4 space-y-1">
+                  <h2 className="text-xl font-bold text-[#0f1b2d]">
+                    Strategie a typové úlohy z češtiny
+                  </h2>
+                  <p className="max-w-[62ch] text-base text-slate-600">
+                    Podrobná pravidla, postupy řešení a rozbor typů úloh z českého jazyka pro 9.
+                    ročník.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-1">
+                  {strategieATypove.map((dok) => (
+                    <article
+                      key={dok.slug}
+                      className="flex flex-col justify-between space-y-3 border-t border-slate-100 pt-4"
+                    >
+                      <div className="space-y-1.5">
+                        <p className="text-sm font-semibold text-emerald-800">{dok.typNazev}</p>
+                        <h3 className="text-base font-bold text-[#0f1b2d]">
+                          <Link
+                            href={`/pasti-a-tahaky/${dok.slug}`}
+                            className="trenazer-prechod hover:text-[#0062cc]"
+                          >
+                            {dok.titulek}
+                          </Link>
+                        </h3>
+                        <p className="text-base text-slate-600 leading-relaxed">
+                          {dok.kratkyPopis}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-sm">
+                        <Link
+                          href={`/pasti-a-tahaky/${dok.slug}`}
+                          className="font-semibold text-[#0062cc] hover:underline underline-offset-4"
+                        >
+                          Číst na webu →
+                        </Link>
+                        <span className="trenazer-cisla text-slate-500">
+                          {dok.pocetSekci} kapitol ·{' '}
+                          <a
+                            href={dok.pdfUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-slate-600 underline hover:text-[#0f1b2d]"
+                          >
+                            PDF
+                          </a>
+                        </span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Sekce 4: Stažení a propojení do testů */}
             <section className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
               <div className="space-y-1">
                 <h2 className="text-base font-bold text-[#0f1b2d]">
-                  Hned si matematiku vyzkoušejte v praxi
+                  Hned si učivo vyzkoušejte v testech
                 </h2>
                 <p className="text-sm text-slate-600 max-w-[52ch]">
-                  Ke každému okruhu v testu z matematiky vedou přímé odkazy zpět do těchto pastí a taháků.
+                  Ke každému okruhu v testech z matematiky i češtiny vedou přímé odkazy zpět do
+                  těchto materiálů.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-4 shrink-0">
                 <Link
-                  href="/test-z-matematiky"
+                  href="/testy-na-prijimacky"
                   className="trenazer-prechod rounded-xl bg-[#0062cc] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#004fa8]"
                 >
-                  Spustit test z matematiky →
+                  Otevřít testy na přijímačky →
                 </Link>
                 <a
                   href={index.zipUrl}

@@ -66,6 +66,36 @@
       "pocetSekci": 12,
       "pocetRovnic": 172,
       "pocetTabulek": 9
+    },
+    {
+      "slug": "strategie-cestina",
+      "titulek": "Čeština — zásobník strategií na typy úloh",
+      "podtitulek": "Příprava na jednotnou přijímací zkoušku · 9. třída",
+      "predmet": "cestina",
+      "predmetNazev": "Český jazyk",
+      "typ": "strategie",
+      "typNazev": "Zásobník strategií",
+      "kratkyPopis": "Hlavní studijní materiál z češtiny: pravidla, postupy a řešené příklady ke každé oblasti jednotného testu.",
+      "pdfUrl": "https://github.com/zdenekmach/prijimacky-cermat/raw/main/PDF/01-strategie-cestina.pdf",
+      "docxUrl": "https://github.com/zdenekmach/prijimacky-cermat/raw/main/DOCX/01-strategie-cestina.docx",
+      "pocetSekci": 12,
+      "pocetRovnic": 0,
+      "pocetTabulek": 25
+    },
+    {
+      "slug": "typove-ulohy-cestina",
+      "titulek": "Čeština — typové úlohy a jak na ně",
+      "podtitulek": "Příprava na jednotnou přijímací zkoušku · 9. třída",
+      "predmet": "cestina",
+      "predmetNazev": "Český jazyk",
+      "typ": "typove-ulohy",
+      "typNazev": "Typové úlohy",
+      "kratkyPopis": "Přehled typů úloh z češtiny tak, jak vypadají v testu, včetně postupu řešení, chytáků a bodování.",
+      "pdfUrl": "https://github.com/zdenekmach/prijimacky-cermat/raw/main/PDF/03-typove-ulohy-cestina.pdf",
+      "docxUrl": "https://github.com/zdenekmach/prijimacky-cermat/raw/main/DOCX/03-typove-ulohy-cestina.docx",
+      "pocetSekci": 7,
+      "pocetRovnic": 0,
+      "pocetTabulek": 16
     }
   ]
 }
