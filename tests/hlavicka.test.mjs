@@ -22,9 +22,14 @@ const odkazyVNavigaci = (html, popisek) => {
   return [...nav[1].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
 };
 
-test('hlavní menu má jen přehled škol, simulátor, test z matematiky a kalendář; zvažované obory vedle', () => {
+test('hlavní menu má jen přehled škol, simulátor, testy na přijímačky a kalendář; zvažované obory vedle', () => {
   const { html } = vykresli('/skoly');
-  assert.deepEqual(odkazyVNavigaci(html, 'Hlavní navigace'), ['/skoly', '/simulator', '/test-z-matematiky', '/prijimacky-2027']);
+  assert.deepEqual(odkazyVNavigaci(html, 'Hlavní navigace'), [
+    '/skoly',
+    '/simulator',
+    '/testy-na-prijimacky',
+    '/prijimacky-2027',
+  ]);
   assert.match(html, /href="\/simulator\?vyber=1"[^>]*>Zvažované obory</);
   for (const vypustene of ['/veletrhy', '/dostupnost', '/regiony', '/jak-vybrat-skolu', '/novinky']) {
     assert.ok(!html.includes(`href="${vypustene}"`), `${vypustene} nemá být v hlavičce`);
@@ -33,6 +38,10 @@ test('hlavní menu má jen přehled škol, simulátor, test z matematiky a kalen
   assert.match(html, /<header class="sticky top-0/);
   assert.match(html, /<search /);
   assert.match(html, /aria-current="page"[^>]*>Přehled škol</);
+
+  // Položka Testy na přijímačky je aktivní i na jednotlivých předmětech.
+  assert.match(vykresli('/test-z-matematiky').html, /aria-current="page"[^>]*>Testy na přijímačky</);
+  assert.match(vykresli('/test-z-cestiny').html, /aria-current="page"[^>]*>Testy na přijímačky</);
 });
 
 test('název sekce vedle loga podle adresy, nejdelší předpona vyhrává', () => {
@@ -40,7 +49,9 @@ test('název sekce vedle loga podle adresy, nejdelší předpona vyhrává', () 
   assert.equal(nazevSekce('/skola/600170039-nejaka-skola'), 'Přehled škol');
   assert.equal(nazevSekce('/veletrhy/nahlasit'), 'Veletrhy škol');
   assert.equal(nazevSekce('/simulator'), 'Simulátor přijímaček');
+  assert.equal(nazevSekce('/testy-na-prijimacky'), 'Testy na přijímačky');
   assert.equal(nazevSekce('/test-z-matematiky'), 'Test z matematiky');
+  assert.equal(nazevSekce('/test-z-cestiny'), 'Test z češtiny');
   assert.equal(nazevSekce('/pasti-a-tahaky/pasti-matematika'), 'Pasti a taháky');
   assert.equal(nazevSekce('/skolni'), null);
   assert.equal(nazevSekce('/'), null);
@@ -74,9 +85,11 @@ test('hledání v hlavičce jde odeslat i bez Enteru a výsledky se vejdou do v�
 });
 
 // #632: test z matematiky a pasti a taháky jsou veřejné stránky v sitemapě, prototypy přesměrovávají.
-test('test z matematiky a pasti a taháky jsou veřejné, v sitemapě a prototypy přesměrují', async () => {
+test('testy na přijímačky, čeština, matematika i pasti a taháky jsou veřejné, v sitemapě a prototypy přesměrují', async () => {
   for (const [soubor, adresa] of [
+    ['src/app/testy-na-prijimacky/page.tsx', '/testy-na-prijimacky'],
     ['src/app/test-z-matematiky/page.tsx', '/test-z-matematiky'],
+    ['src/app/test-z-cestiny/page.tsx', '/test-z-cestiny'],
     ['src/app/pasti-a-tahaky/page.tsx', '/pasti-a-tahaky'],
   ]) {
     const stranka = fs.readFileSync(soubor, 'utf8');
@@ -87,9 +100,15 @@ test('test z matematiky a pasti a taháky jsou veřejné, v sitemapě a prototyp
   const detail = fs.readFileSync('src/app/pasti-a-tahaky/[slug]/page.tsx', 'utf8');
   assert.doesNotMatch(detail, /noindex|index:\s*false/);
   assert.match(fs.readFileSync('src/app/prototyp/trenazer/page.tsx', 'utf8'), /permanentRedirect\('\/test-z-matematiky'\)/);
+  assert.match(fs.readFileSync('src/app/prototyp/test-z-cestiny/page.tsx', 'utf8'), /permanentRedirect\('\/test-z-cestiny'\)/);
   assert.match(fs.readFileSync('src/app/prototyp/priprava-cermat/page.tsx', 'utf8'), /permanentRedirect\('\/pasti-a-tahaky'\)/);
+  assert.match(fs.readFileSync('src/app/prototyp/ucebnice-cestiny/page.tsx', 'utf8'), /permanentRedirect\('\/pasti-a-tahaky'\)/);
   assert.match(
     fs.readFileSync('src/app/prototyp/priprava-cermat/[slug]/page.tsx', 'utf8'),
+    /permanentRedirect\(`\/pasti-a-tahaky\//,
+  );
+  assert.match(
+    fs.readFileSync('src/app/prototyp/ucebnice-cestiny/[slug]/page.tsx', 'utf8'),
     /permanentRedirect\(`\/pasti-a-tahaky\//,
   );
   const { buildSitemapPaths } = await import('../scripts/generate-sitemap.mjs');
@@ -98,6 +117,10 @@ test('test z matematiky a pasti a taháky jsou veřejné, v sitemapě a prototyp
     { 2026: [{ id: '100_A', redizo: '100', obor: 'Gymnázium' }] },
     2026, { schools: {} }, [2026],
   );
+  assert.ok(paths.includes('/testy-na-prijimacky'));
+  assert.ok(paths.includes('/test-z-cestiny'));
+  assert.ok(paths.includes('/pasti-a-tahaky/strategie-cestina'));
+  assert.ok(paths.includes('/pasti-a-tahaky/typove-ulohy-cestina'));
   const index = JSON.parse(fs.readFileSync('content/priprava-cermat/index.json', 'utf8'));
   for (const p of ['/test-z-matematiky', '/pasti-a-tahaky', ...index.dokumenty.map((d) => `/pasti-a-tahaky/${d.slug}`)]) {
     assert.ok(paths.includes(p), `${p} chybí v sitemapě`);

@@ -77,13 +77,29 @@ class TestSanitizaceAPrevodu(unittest.TestCase):
         index = json.loads(index_path.read_text(encoding="utf-8"))
         self.assertEqual(index["autor"], "zdenekmach")
         self.assertIn("creativecommons.org/licenses/by-nc/4.0", index["licenceUrl"])
-        self.assertEqual(len(index["dokumenty"]), 4)
+        ocekavane_min_sekce = {
+            "pasti-cestina": 12,
+            "pasti-matematika": 12,
+            "tahak-cestina": 10,
+            "tahak-matematika": 10,
+            "strategie-cestina": 10,
+            "typove-ulohy-cestina": 7,
+        }
+        self.assertEqual(
+            {d["slug"] for d in index["dokumenty"]},
+            set(ocekavane_min_sekce.keys()),
+        )
 
         for polozka in index["dokumenty"]:
-            dok_path = OBSAH_DIR / f"{polozka['slug']}.json"
+            slug = polozka["slug"]
+            dok_path = OBSAH_DIR / f"{slug}.json"
             self.assertTrue(dok_path.exists(), f"Chybí {dok_path}")
             dok = json.loads(dok_path.read_text(encoding="utf-8"))
-            self.assertGreaterEqual(len(dok["sekce"]), 10)
+            self.assertGreaterEqual(
+                len(dok["sekce"]),
+                ocekavane_min_sekce[slug],
+                f"Dokument {slug} má méně kapitol než očekáváno",
+            )
             vsechno_html = dok["uvodHtml"] + "\n" + "\n".join(s["html"] for s in dok["sekce"])
             self.assertIsNone(re.search(r"<h1\b", vsechno_html))
             self.assertIsNone(re.search(r"<script\b", vsechno_html))

@@ -10,7 +10,7 @@ import { HledaniVHlavicce } from './HledaniVHlavicce';
 const NAV_ODKAZY = [
   { href: '/skoly', label: 'Přehled škol' },
   { href: '/simulator', label: 'Simulátor přijímaček' },
-  { href: '/test-z-matematiky', label: 'Test z matematiky' },
+  { href: '/testy-na-prijimacky', label: 'Testy na přijímačky' },
   { href: '/prijimacky-2027', label: 'Kalendář 2027' },
 ] as const;
 
@@ -22,7 +22,9 @@ const SEKCE: readonly { predpona: string; nazev: string }[] = [
   { predpona: '/skoly', nazev: 'Přehled škol' },
   { predpona: '/skola', nazev: 'Přehled škol' },
   { predpona: '/simulator', nazev: 'Simulátor přijímaček' },
+  { predpona: '/testy-na-prijimacky', nazev: 'Testy na přijímačky' },
   { predpona: '/test-z-matematiky', nazev: 'Test z matematiky' },
+  { predpona: '/test-z-cestiny', nazev: 'Test z češtiny' },
   { predpona: '/pasti-a-tahaky', nazev: 'Pasti a taháky' },
   { predpona: '/prijimacky-2027', nazev: 'Kalendář 2027' },
   { predpona: '/vysledky', nazev: 'Výsledky přijímaček' },
@@ -49,6 +51,14 @@ export function nazevSekce(cesta: string | null): string | null {
 function jeAktivni(cesta: string | null, href: string): boolean {
   if (!cesta) return false;
   if (href === '/skoly') return cesta === '/skoly' || cesta.startsWith('/skola/');
+  if (href === '/testy-na-prijimacky') {
+    return (
+      cesta === '/testy-na-prijimacky' ||
+      cesta === '/test-z-matematiky' ||
+      cesta === '/test-z-cestiny' ||
+      cesta.startsWith('/testy-na-prijimacky/')
+    );
+  }
   return cesta === href || cesta.startsWith(`${href}/`);
 }
 
