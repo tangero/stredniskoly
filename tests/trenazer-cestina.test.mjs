@@ -307,4 +307,79 @@ test('regrese: KartaUlohyCestina u prázdné odpovědi a před odevzdáním nepr
   assert.match(htmlRozbor, /<mark/);
   assert.match(htmlRozbor, /Správně: NE\./);
   assert.match(htmlRozbor, /\/pasti-a-tahaky\/pasti-cestina#past-2-letopocty-stoleti-a-desetileti/);
+
+  // Vynechaná B1 po odevzdání (režim rozbor): ukáže Vynecháno a klíč všech 4 tvrzení
+  const htmlVynechana = renderToStaticMarkup(
+    React.createElement(KartaUlohyCestina, {
+      uloha: b1,
+      odpoved: prazdnaOdpovedCestina(),
+      onZmenaOdpovedi: () => {},
+      rezim: 'rozbor',
+      vysledek: vyhodnotOdpovedCestina(b1, prazdnaOdpovedCestina()),
+      zobrazeneNapovedy: b1.krokyReseni.length,
+      zobrazitCelyPostup: true,
+      cestaUcebnice: '/pasti-a-tahaky',
+    }),
+  );
+  assert.match(htmlVynechana, /Vynecháno\./);
+  assert.doesNotMatch(htmlVynechana, /Nejprve zadejte/);
+  assert.match(htmlVynechana, /Vynecháno\. Správně: NE\./);
+  assert.match(htmlVynechana, /Vynecháno\. Správně: ANO\./);
+});
+
+test('regrese: správná C2 ve stavu pomale (čas i nápověda) dostane přesné doporučení', () => {
+  const c2 = BANKA_ULOH_CESTINA.find((u) => u.id === 'cj9-c2-02');
+  assert.ok(c2 && c2.chybyVTextu);
+  const spravneIndexy = c2.chybyVTextu.map((c) => c.indexSlova);
+
+  const pomalyCas = vyhodnotDiagnostikuCestina(
+    '2026-12-13',
+    'diagnostika',
+    [c2],
+    [{ ...prazdnaOdpovedCestina(), oznaceneIndexy: spravneIndexy, casSekundy: 183 }],
+  );
+  assert.equal(pomalyCas.polozky[0].stav, 'pomale');
+  assert.match(pomalyCas.doporuceni[0].duvod, /Správně, ale trvalo 183 s/);
+
+  const sNapovedou = vyhodnotDiagnostikuCestina(
+    '2026-12-13',
+    'diagnostika',
+    [c2],
+    [
+      {
+        ...prazdnaOdpovedCestina(),
+        oznaceneIndexy: spravneIndexy,
+        casSekundy: 45,
+        pouziteNapovedy: 1,
+      },
+    ],
+  );
+  assert.equal(sNapovedou.polozky[0].stav, 'pomale');
+  assert.match(sNapovedou.doporuceni[0].duvod, /Zvládnuto až s nápovědou/);
+});
+
+test('regrese: neúplná B1 s 0 správných odpovědí nehlásí část správně a rozbor nežádá doplnění', () => {
+  const b1 = BANKA_ULOH_CESTINA.find((u) => u.id === 'cj9-b1-01');
+  assert.ok(b1 && b1.tvrzeni);
+
+  const odp = {
+    ...prazdnaOdpovedCestina(),
+    anoNe: { [b1.tvrzeni[0].id]: !b1.tvrzeni[0].spravne },
+  };
+  const diag = vyhodnotDiagnostikuCestina('2026-12-13', 'diagnostika', [b1], [odp]);
+  assert.doesNotMatch(diag.doporuceni[0].duvod, /Část tvrzení seděla/);
+  assert.match(diag.doporuceni[0].duvod, /Žádné z tvrzení nesedělo/);
+
+  const htmlRozbor = renderToStaticMarkup(
+    React.createElement(KartaUlohyCestina, {
+      uloha: b1,
+      odpoved: odp,
+      onZmenaOdpovedi: () => {},
+      rezim: 'rozbor',
+      vysledek: diag.polozky[0].vysledek,
+      zobrazeneNapovedy: b1.krokyReseni.length,
+      zobrazitCelyPostup: true,
+    }),
+  );
+  assert.doesNotMatch(htmlRozbor, /Doplňte zbývající tvrzení/);
 });

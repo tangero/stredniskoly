@@ -200,7 +200,12 @@ export function vyhodnotDiagnostikuCestina(
         'Jedna chyba v krátké sadě je podnět k ověření. Zkuste ještě 2 až 3 další úlohy z tohoto okruhu.';
       if (p.stav === 'vynechano') {
         duvod = 'Úloha zůstala nevyplněná. Vyplatí se vyzkoušet alespoň základní krok.';
-      } else if (p.vysledek.detailSlov) {
+      } else if (p.stav === 'pomale') {
+        duvod =
+          p.odpoved.pouziteNapovedy > 0
+            ? 'Zvládnuto až s nápovědou. Krátké procvičení zpevní samostatný postup.'
+            : `Správně, ale trvalo ${p.odpoved.casSekundy} s. Krátký trénink zrychlí orientaci pro ostrý limit.`;
+      } else if (!p.vysledek.spravne && p.vysledek.detailSlov) {
         const { prehlednute, navicOznacene, spatneOpravene } = p.vysledek.detailSlov;
         if (prehlednute.length === 0 && navicOznacene.length > 0 && spatneOpravene.length === 0) {
           duvod =
@@ -215,14 +220,21 @@ export function vyhodnotDiagnostikuCestina(
           duvod =
             'Chybná slova jste našli, ale v zapsané opravě zůstala chyba. Zkontrolujte správný tvar a pravidlo.';
         }
-      } else if (p.vysledek.kodChyby === 'castecne') {
-        duvod =
-          'Část tvrzení seděla, část ne. U každého tvrzení hledejte přesnou větu v textu, která ho dokládá.';
-      } else if (p.stav === 'pomale') {
-        duvod =
-          p.odpoved.pouziteNapovedy > 0
-            ? 'Zvládnuto až s nápovědou. Krátké procvičení zpevní samostatný postup.'
-            : `Správně, ale trvalo ${p.odpoved.casSekundy} s. Krátký trénink zrychlí orientaci pro ostrý limit.`;
+      } else if (!p.vysledek.spravne && p.vysledek.detailAnoNe) {
+        const pocetSpravnych = p.vysledek.detailAnoNe.filter((d) => d.spravne).length;
+        const pocetNevyplnenych = p.vysledek.detailAnoNe.filter(
+          (d) => d.odpovedUzivatele === null,
+        ).length;
+        if (pocetSpravnych === 0) {
+          duvod =
+            'Žádné z tvrzení nesedělo. U každého tvrzení hledejte přesnou větu v textu, která ho dokládá.';
+        } else if (pocetNevyplnenych > 0) {
+          duvod =
+            'Část tvrzení zůstala nevyplněná. U každého tvrzení ověřte oporu přímo v textu.';
+        } else {
+          duvod =
+            'Část tvrzení seděla, část ne. U každého tvrzení hledejte přesnou větu v textu, která ho dokládá.';
+        }
       }
 
       doporuceni.push({

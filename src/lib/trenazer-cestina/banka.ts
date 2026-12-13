@@ -917,7 +917,7 @@ const ULOHY_D2: UlohaCestina[] = [
     krokyReseni: [
       'A: spisovný tvar pomocného slovesa je „jsem“ (nikoli „sem“).',
       'C: protetické v- („vobálku“) je nespisovné, správně „obálku“.',
-      'D: v 4. pádě mn. č. „krásné hory“, v j. č. stř. rodu „hluboké údolí“.',
+      'D: ve 4. pádě mn. č. „krásné hory“, v j. č. stř. rodu „hluboké údolí“.',
       'B: „kdybychom“ i „stihli bychom“ jsou bezchybně spisovné.',
     ],
     odkazMaterial: {

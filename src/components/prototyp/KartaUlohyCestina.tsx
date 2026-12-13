@@ -269,18 +269,20 @@ export function KartaUlohyCestina({
                       </div>
                     </div>
 
-                    {uzamceno && detail && (
+                    {uzamceno && (detail || rezim === 'rozbor') && (
                       <p
                         className={`text-sm leading-relaxed border-l-2 pl-3 ${
-                          detail.spravne
+                          detail?.spravne
                             ? 'border-emerald-500 text-emerald-900'
                             : 'border-rose-500 text-rose-900'
                         }`}
                       >
                         <strong>
-                          {detail.spravne
+                          {detail?.spravne
                             ? 'Správně.'
-                            : `Správně: ${t.spravne ? 'ANO' : 'NE'}.`}
+                            : detail === undefined || detail.odpovedUzivatele === null
+                              ? `Vynecháno. Správně: ${t.spravne ? 'ANO' : 'NE'}.`
+                              : `Správně: ${t.spravne ? 'ANO' : 'NE'}.`}
                         </strong>{' '}
                         {t.vysvetleni}
                       </p>
@@ -597,7 +599,11 @@ export function KartaUlohyCestina({
                     : 'border-rose-500 text-rose-950'
                 }`}
               >
-                <p className="font-semibold">{vysledek.zprava}</p>
+                <p className="font-semibold">
+                  {vysledek.kodChyby === 'prazdne'
+                    ? 'Vynecháno.'
+                    : vysledek.zprava.replace(/\s*Doplňte zbývající tvrzení\.$/, '')}
+                </p>
               </div>
             )}
             {viditelneKroky.length > 0 && (

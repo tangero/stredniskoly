@@ -182,6 +182,7 @@ export function TrenazerCestiny({
     ]);
     if (!nova) return;
     setPetiVidenoIds((prev) => [...prev, aktualniPetiUloha.id]);
+    setPetiCasSek((s) => Math.max(0, s - aktualniPetiOdpoved.casSekundy));
     setPetiUlohy((prev) => prev.map((u, i) => (i === petiIndex ? nova : u)));
     setPetiOdpovedi((prev) => prev.map((o, i) => (i === petiIndex ? prazdnaOdpovedCestina() : o)));
     setPetiVysledekKroku(null);
