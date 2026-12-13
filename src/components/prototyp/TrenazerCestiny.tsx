@@ -95,13 +95,17 @@ export function TrenazerCestiny({
   const [treninkVysledek, setTreninkVysledek] = useState<VysledekVyhodnoceniCestina | null>(null);
   const [treninkNapovedy, setTreninkNapovedy] = useState(0);
   const [treninkZobrazPostup, setTreninkZobrazPostup] = useState(false);
+  const [rozbaleneRozbory, setRozbaleneRozbory] = useState<Record<string, boolean>>({});
 
   const treninkUlohyOkruhu = useMemo(() => ulohyProOkruhCestina(treninkOkruh), [treninkOkruh]);
   const aktualniTreninkUloha =
     treninkUlohyOkruhu[treninkIndexVOkruhu % treninkUlohyOkruhu.length] ?? treninkUlohyOkruhu[0];
 
   const beziPeti =
-    rezim === 'petiminutovka' && petiSpusteno && !petiDokonceno && petiVysledekKroku === null;
+    rezim === 'petiminutovka' &&
+    petiSpusteno &&
+    !petiDokonceno &&
+    (petiVysledekKroku === null || petiVysledekKroku.kodChyby === 'prazdne');
   const beziDiag = rezim === 'diagnostika' && diagSpusteno && !diagVysledek;
 
   useEffect(() => {
@@ -131,14 +135,25 @@ export function TrenazerCestiny({
 
   function aktualizujPetiOdpoved(nova: OdpovedCestina) {
     setPetiOdpovedi((prev) => prev.map((o, i) => (i === petiIndex ? nova : o)));
+    if (petiVysledekKroku?.kodChyby === 'prazdne') {
+      setPetiVysledekKroku(null);
+    }
   }
 
   function zkontrolujPetiKrok() {
     if (!aktualniPetiUloha) return;
     const vysl = vyhodnotOdpovedCestina(aktualniPetiUloha, aktualniPetiOdpoved);
     setPetiVysledekKroku(vysl);
+    if (vysl.kodChyby === 'prazdne') {
+      return;
+    }
     if (!vysl.spravne) {
       setPetiZobrazPostup(true);
+      setPetiOdpovedi((prev) =>
+        prev.map((o, i) =>
+          i === petiIndex ? { ...o, pouziteNapovedy: Math.max(1, o.pouziteNapovedy + 1) } : o,
+        ),
+      );
     }
   }
 
@@ -174,14 +189,10 @@ export function TrenazerCestiny({
     setPetiZobrazPostup(false);
   }
 
-  function spustSlabaMista(okruhy: OkruhCestinaId[]) {
+  function spustSlabaMista(okruhy: OkruhCestinaId[], vynechatIds: readonly string[]) {
     const dalsiSeed = diagSeed + 31;
     setDiagSeed(dalsiSeed);
-    const nove = sestavSlabaMistaCestina(
-      okruhy,
-      dalsiSeed,
-      diagUlohy.map((u) => u.id),
-    );
+    const nove = sestavSlabaMistaCestina(okruhy, dalsiSeed, vynechatIds);
     setPetiUlohy(nove);
     setPetiOdpovedi(Array.from({ length: nove.length }, () => prazdnaOdpovedCestina()));
     setPetiIndex(0);
@@ -189,6 +200,7 @@ export function TrenazerCestiny({
     setPetiNapovedy(0);
     setPetiZobrazPostup(false);
     setPetiDokonceno(null);
+    setRozbaleneRozbory({});
     setPetiSlabaMistaAktivni(true);
     setPetiCasSek(0);
     setPetiSpusteno(true);
@@ -216,6 +228,7 @@ export function TrenazerCestiny({
   function odevzdejDiagnostiku() {
     const vysl = vyhodnotDiagnostikuCestina(datumDnes, 'diagnostika', diagUlohy, diagOdpovedi);
     setDiagVysledek(vysl);
+    setRozbaleneRozbory({});
   }
 
   function novaDiagnostika() {
@@ -251,6 +264,9 @@ export function TrenazerCestiny({
     if (!aktualniTreninkUloha) return;
     const vysl = vyhodnotOdpovedCestina(aktualniTreninkUloha, treninkOdpoved);
     setTreninkVysledek(vysl);
+    if (vysl.kodChyby === 'prazdne') {
+      return;
+    }
     if (!vysl.spravne) {
       setTreninkZobrazPostup(true);
     }
@@ -326,7 +342,12 @@ export function TrenazerCestiny({
             {souhrn.slabeOkruhy.length > 0 && (
               <button
                 type="button"
-                onClick={() => spustSlabaMista(souhrn.slabeOkruhy)}
+                onClick={() =>
+                  spustSlabaMista(
+                    souhrn.slabeOkruhy,
+                    souhrn.polozky.map((p) => p.uloha.id),
+                  )
+                }
                 className="trenazer-prechod rounded-xl bg-[#0062cc] px-6 py-2.5 text-base font-semibold text-white hover:bg-[#004fa8] cursor-pointer"
               >
                 Procvičit slabá místa →
@@ -342,41 +363,70 @@ export function TrenazerCestiny({
           </div>
         </div>
 
-        {/* Rozpis po úlohách */}
+        {/* Rozpis po úlohách s rozbalitelným rozborem každé odpovědi */}
         <div className="p-6 sm:p-8 space-y-3">
-          <h3 className="text-base font-bold text-[#0f1b2d]">Přehled úloh v sadě</h3>
+          <h3 className="text-base font-bold text-[#0f1b2d]">Přehled a rozbor úloh v sadě</h3>
           <div className="divide-y divide-slate-100">
-            {souhrn.polozky.map((p, idx) => (
-              <div
-                key={p.uloha.id}
-                className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 text-sm"
-              >
-                <div>
-                  <span className="trenazer-cisla font-semibold text-slate-500 mr-2">
-                    {idx + 1}.
-                  </span>
-                  <span className="font-semibold text-[#0f1b2d]">
-                    {p.uloha.kodOkruhu} · {p.uloha.nazevOkruhu}
-                  </span>
+            {souhrn.polozky.map((p, idx) => {
+              const klic = `${jeDiag ? 'd' : 'p'}-${idx}-${p.uloha.id}`;
+              const rozbaleno = Boolean(rozbaleneRozbory[klic]);
+              return (
+                <div key={klic} className="py-3 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 text-sm">
+                    <div>
+                      <span className="trenazer-cisla font-semibold text-slate-500 mr-2">
+                        {idx + 1}.
+                      </span>
+                      <span className="font-semibold text-[#0f1b2d]">
+                        {p.uloha.kodOkruhu} · {p.uloha.nazevOkruhu}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="trenazer-cisla text-slate-500">
+                        {formatCas(p.odpoved.casSekundy)}
+                      </span>
+                      <span
+                        className={`font-semibold ${
+                          p.stav === 'zvladnuto'
+                            ? 'text-emerald-700'
+                            : p.stav === 'pomale'
+                              ? 'text-amber-700'
+                              : 'text-rose-700'
+                        }`}
+                      >
+                        {nazevStavu(p.stav)}
+                      </span>
+                      <button
+                        type="button"
+                        aria-expanded={rozbaleno}
+                        onClick={() =>
+                          setRozbaleneRozbory((prev) => ({ ...prev, [klic]: !prev[klic] }))
+                        }
+                        className="font-semibold text-[#0062cc] hover:underline underline-offset-4 cursor-pointer"
+                      >
+                        {rozbaleno ? 'Skrýt rozbor' : 'Zobrazit rozbor'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {rozbaleno && (
+                    <div className="pt-1">
+                      <KartaUlohyCestina
+                        uloha={p.uloha}
+                        odpoved={p.odpoved}
+                        onZmenaOdpovedi={() => {}}
+                        rezim="rozbor"
+                        vysledek={p.vysledek}
+                        zobrazeneNapovedy={p.uloha.krokyReseni.length}
+                        zobrazitCelyPostup={true}
+                        hlavickaVpravo={`${idx + 1}/${souhrn.polozky.length}`}
+                        cestaUcebnice={cestaUcebnice}
+                      />
+                    </div>
+                  )}
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="trenazer-cisla text-slate-500">
-                    {formatCas(p.odpoved.casSekundy)}
-                  </span>
-                  <span
-                    className={`font-semibold ${
-                      p.stav === 'zvladnuto'
-                        ? 'text-emerald-700'
-                        : p.stav === 'pomale'
-                          ? 'text-amber-700'
-                          : 'text-rose-700'
-                    }`}
-                  >
-                    {nazevStavu(p.stav)}
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -705,7 +755,12 @@ export function TrenazerCestiny({
           <KartaUlohyCestina
             uloha={aktualniTreninkUloha}
             odpoved={treninkOdpoved}
-            onZmenaOdpovedi={setTreninkOdpoved}
+            onZmenaOdpovedi={(nova) => {
+              setTreninkOdpoved(nova);
+              if (treninkVysledek?.kodChyby === 'prazdne') {
+                setTreninkVysledek(null);
+              }
+            }}
             rezim="trenink"
             vysledek={treninkVysledek}
             zobrazeneNapovedy={treninkNapovedy}

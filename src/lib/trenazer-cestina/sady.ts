@@ -200,12 +200,21 @@ export function vyhodnotDiagnostikuCestina(
         'Jedna chyba v krátké sadě je podnět k ověření. Zkuste ještě 2 až 3 další úlohy z tohoto okruhu.';
       if (p.stav === 'vynechano') {
         duvod = 'Úloha zůstala nevyplněná. Vyplatí se vyzkoušet alespoň základní krok.';
-      } else if (p.vysledek.kodChyby === 'neopravnena_oprava') {
-        duvod =
-          'Chyby v textu jste našli, ale označili jste i správné slovo navíc. Pozor na past s domnělou chybou.';
-      } else if (p.vysledek.kodChyby === 'prehlednuta_chyba') {
-        duvod =
-          'Část pravopisných chyb v textu unikla. Pomůže číst text po slovech a hlídat shodu podmětu s přísudkem.';
+      } else if (p.vysledek.detailSlov) {
+        const { prehlednute, navicOznacene, spatneOpravene } = p.vysledek.detailSlov;
+        if (prehlednute.length === 0 && navicOznacene.length > 0 && spatneOpravene.length === 0) {
+          duvod =
+            'Chyby v textu jste našli, ale označili jste i správné slovo navíc. Pozor na past s domnělou chybou.';
+        } else if (prehlednute.length > 0 && navicOznacene.length > 0) {
+          duvod =
+            'Část chyb v textu unikla a zároveň jste označili správné slovo navíc. Čtěte text po slovech a ověřujte pravidlo před označením.';
+        } else if (prehlednute.length > 0) {
+          duvod =
+            'Část pravopisných chyb v textu unikla. Pomůže číst text po slovech a hlídat shodu podmětu s přísudkem.';
+        } else if (spatneOpravene.length > 0) {
+          duvod =
+            'Chybná slova jste našli, ale v zapsané opravě zůstala chyba. Zkontrolujte správný tvar a pravidlo.';
+        }
       } else if (p.vysledek.kodChyby === 'castecne') {
         duvod =
           'Část tvrzení seděla, část ne. U každého tvrzení hledejte přesnou větu v textu, která ho dokládá.';

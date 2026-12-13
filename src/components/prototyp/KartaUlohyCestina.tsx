@@ -15,7 +15,7 @@ interface KartaUlohyCestinaProps {
   uloha: UlohaCestina;
   odpoved: OdpovedCestina;
   onZmenaOdpovedi: (nova: OdpovedCestina) => void;
-  rezim: 'trenink' | 'test';
+  rezim: 'trenink' | 'test' | 'rozbor';
   vysledek: VysledekVyhodnoceniCestina | null;
   zobrazeneNapovedy: number;
   zobrazitCelyPostup: boolean;
@@ -91,11 +91,14 @@ export function KartaUlohyCestina({
   hlavickaVpravo,
   cestaUcebnice = '/pasti-a-tahaky',
 }: KartaUlohyCestinaProps) {
-  const uzamceno = rezim === 'trenink' && vysledek !== null;
+  const jePrazdnaVyzva = vysledek?.kodChyby === 'prazdne';
+  const uzamceno =
+    rezim === 'rozbor' || (rezim === 'trenink' && vysledek !== null && !jePrazdnaVyzva);
   const pocetKroku = uloha.krokyReseni.length;
-  const viditelneKroky = zobrazitCelyPostup
-    ? uloha.krokyReseni
-    : uloha.krokyReseni.slice(0, zobrazeneNapovedy);
+  const viditelneKroky =
+    rezim === 'rozbor' || zobrazitCelyPostup
+      ? uloha.krokyReseni
+      : uloha.krokyReseni.slice(0, zobrazeneNapovedy);
 
   const tokeny = useMemo(
     () => (uloha.typ === 'oznaceni_slov' && uloha.vychoziText ? tokenizujText(uloha.vychoziText) : []),
@@ -496,7 +499,7 @@ export function KartaUlohyCestina({
                 </button>
               )}
 
-              {uzamceno && !vysledek.spravne && onZkusitZnovu && (
+              {uzamceno && vysledek && !vysledek.spravne && onZkusitZnovu && (
                 <button
                   type="button"
                   onClick={onZkusitZnovu}
@@ -506,7 +509,7 @@ export function KartaUlohyCestina({
                 </button>
               )}
 
-              {uzamceno && !vysledek.spravne && onDalsiPodobna && (
+              {uzamceno && vysledek && !vysledek.spravne && onDalsiPodobna && (
                 <button
                   type="button"
                   onClick={onDalsiPodobna}
@@ -516,7 +519,7 @@ export function KartaUlohyCestina({
                 </button>
               )}
 
-              {uzamceno && onDalsiUloha && (
+              {uzamceno && vysledek && onDalsiUloha && (
                 <button
                   type="button"
                   onClick={onDalsiUloha}
@@ -548,7 +551,9 @@ export function KartaUlohyCestina({
                 className={`border-l-[3px] pl-4 py-1 text-base leading-relaxed ${
                   vysledek.spravne
                     ? 'border-emerald-500 text-emerald-950'
-                    : 'border-rose-500 text-rose-950'
+                    : jePrazdnaVyzva
+                      ? 'border-amber-500 text-amber-950'
+                      : 'border-rose-500 text-rose-950'
                 }`}
               >
                 <p className="font-semibold">{vysledek.zprava}</p>
@@ -576,6 +581,41 @@ export function KartaUlohyCestina({
                     </Link>
                   </p>
                 )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Read-only rozbor po odevzdání diagnostiky nebo pětiminutovky */}
+        {rezim === 'rozbor' && (
+          <div className="space-y-4 pt-1">
+            {vysledek && (
+              <div
+                className={`border-l-[3px] pl-4 py-1 text-base leading-relaxed ${
+                  vysledek.spravne
+                    ? 'border-emerald-500 text-emerald-950'
+                    : 'border-rose-500 text-rose-950'
+                }`}
+              >
+                <p className="font-semibold">{vysledek.zprava}</p>
+              </div>
+            )}
+            {viditelneKroky.length > 0 && (
+              <div className="border-t border-slate-100 pt-4 space-y-3">
+                <p className="text-sm font-semibold text-[#0f1b2d]">Vysvětlení</p>
+                <ol className="list-decimal pl-5 space-y-1.5 text-base text-slate-700 leading-relaxed">
+                  {viditelneKroky.map((krok, i) => (
+                    <li key={i}>{krok}</li>
+                  ))}
+                </ol>
+                <p className="text-sm pt-1">
+                  <Link
+                    href={odkazKapitola}
+                    className="font-semibold text-[#0062cc] hover:underline underline-offset-4"
+                  >
+                    Otevřít kapitolu: {uloha.odkazMaterial.popisek} →
+                  </Link>
+                </p>
               </div>
             )}
           </div>

@@ -38,7 +38,7 @@ export const OKRUHY_CESTINY: readonly OkruhCestinaDefinice[] = [
     kod: 'B1',
     nazev: 'Co vyplývá z textu',
     typ: 'ano_ne',
-    vahaVTestu: 'ztráta 1,9 b. (P1)',
+    vahaVTestu: 'klíčový okruh JPZ',
     prioritaDoporuceni: 5,
     doporucenyCasSek: 150,
     odkazMaterial: {
@@ -52,7 +52,7 @@ export const OKRUHY_CESTINY: readonly OkruhCestinaDefinice[] = [
     kod: 'C2',
     nazev: 'Vyhledání chybných slov',
     typ: 'oznaceni_slov',
-    vahaVTestu: 'ztráta 1,1 b. (P1)',
+    vahaVTestu: 'klíčový okruh JPZ',
     prioritaDoporuceni: 5,
     doporucenyCasSek: 130,
     odkazMaterial: {
@@ -66,7 +66,7 @@ export const OKRUHY_CESTINY: readonly OkruhCestinaDefinice[] = [
     kod: 'C1',
     nazev: 'Věta s pravopisnou chybou',
     typ: 'vyber',
-    vahaVTestu: 'ztráta 0,7 b. (P1)',
+    vahaVTestu: 'klíčový okruh JPZ',
     prioritaDoporuceni: 4,
     doporucenyCasSek: 75,
     odkazMaterial: {
@@ -80,7 +80,7 @@ export const OKRUHY_CESTINY: readonly OkruhCestinaDefinice[] = [
     kod: 'D2',
     nazev: 'Spisovné a nespisovné tvary',
     typ: 'vyber',
-    vahaVTestu: 'ztráta 0,6 b. (P2)',
+    vahaVTestu: 'častý okruh JPZ',
     prioritaDoporuceni: 3,
     doporucenyCasSek: 70,
     odkazMaterial: {
@@ -94,7 +94,7 @@ export const OKRUHY_CESTINY: readonly OkruhCestinaDefinice[] = [
     kod: 'D1',
     nazev: 'Slovní druhy v kontextu',
     typ: 'vyber',
-    vahaVTestu: 'ztráta 0,5 b. (P2)',
+    vahaVTestu: 'častý okruh JPZ',
     prioritaDoporuceni: 3,
     doporucenyCasSek: 70,
     odkazMaterial: {
@@ -463,7 +463,7 @@ const ULOHY_C2: UlohaCestina[] = [
     ],
     [
       'Zkontrolujte předložky s/z podle pádu: s kým, s čím (7. pád) → s radostí.',
-      'Projdi vyjmenovaná slova po v: rozvíjet k nim nepatří → rozvíjejí.',
+      'Projděte vyjmenovaná slova po v: rozvíjet k nim nepatří → rozvíjejí.',
       'U každého příčestí minulého najděte podmět: čmeláci (mužský životný) → bzučeli.',
     ],
   ),
@@ -508,13 +508,15 @@ const ULOHY_C2: UlohaCestina[] = [
   ),
   vytvorC2(
     'cj9-c2-05',
-    'Když jsme v létě projížděli jižními Čechami, zastavili jsme se u rybníka, kde hnízdili divoké kachny. Z nedalekého lesíka se ozývalo bubnování datla a na obloze se objevily první bělostné mraky před bouřkou.',
+    'Když jsme v létě projížděli jižními Čechami, zastavili jsme se u rybníka, kde hnízdili divoké kachny. Z nedalekého lesíka se ozývalo ťukání datla a fotograf s sebou přinesl těžký statyv, aby zachytil ranní mlhu.',
     [
       ['hnízdili', 'hnízdily', 'Podmět „divoké kachny“ je rodu ženského → hnízdily.', 1],
-      ['ozývalo', 'ozývalo', '', 1],
-    ].filter((x) => x[0] !== x[1]) as [string, string, string, number?][],
+      ['statyv', 'stativ', 'Přejaté slovo stativ se píše s měkkým i.', 1],
+    ],
     [
-      'Najděte podmět ke každému slovesu: „divoké kachny“ jsou rodu ženského → hnízdily.',
+      'Najděte podmět ke slovesu za ním: „divoké kachny“ (rod ženský) → hnízdily.',
+      'Spojení „s sebou“ je správně (mít něco u sebe).',
+      'Přejaté slovo stativ má měkké i.',
     ],
   ),
   vytvorC2(
@@ -530,21 +532,6 @@ const ULOHY_C2: UlohaCestina[] = [
     ],
   ),
 ];
-
-// Oprava cj9-c2-05: doplníme plnohodnotný druhý překlep, aby každá C2 úloha měla 2–3 jasné chyby
-ULOHY_C2[4] = vytvorC2(
-  'cj9-c2-05',
-  'Když jsme v létě projížděli jižními Čechami, zastavili jsme se u rybníka, kde hnízdili divoké kachny. Z nedalekého lesíka se ozývalo ťukání datla a fotograf s sebou přinesl těžký statyv, aby zachytil ranní mlhu.',
-  [
-    ['hnízdili', 'hnízdily', 'Podmět „divoké kachny“ je rodu ženského → hnízdily.', 1],
-    ['statyv', 'stativ', 'Přejaté slovo stativ se píše s měkkým i.', 1],
-  ],
-  [
-    'Najděte podmět ke slovesu za ním: „divoké kachny“ (rod ženský) → hnízdily.',
-    'Spojení „s sebou“ je správně (mít něco u sebe).',
-    'Přejaté slovo stativ má měkké i.',
-  ],
-);
 
 // ---------------------------------------------------------------------------
 // C1 — Věta s pravopisnou chybou / bez chyby (výběr A–D, 8 úloh)
@@ -668,15 +655,17 @@ const ULOHY_C1: UlohaCestina[] = [
     typ: 'vyber',
     zadani: 'Vyberte větu, která je zapsána bez pravopisné chyby.',
     moznosti: [
-      'Na podzim jsme sledovali hejna tažných ptáků s bílími křídly.',
+      'Na podzim jsme sledovali hejna ptáků s bílími křídly.',
       'Všiml jsem si cizích psů, kteří se toulali kolem hřiště.',
-      'V zoologické zahradě jsme viděli paví pera i lví mláďata.',
-      'Dědeček vyprávěl o dávných příbězích svých předků z horských vsí.',
+      'V parku jsme pozorovali včelý úl u staré lípy.',
+      'O prázdninách jsme potkali známí horolezce z Tater.',
     ],
     spravnyIndex: 1,
     krokyReseni: [
       'A: vzor mladý (7. pád mn. č.) → s bílými křídly.',
-      'C i D jsou také správně? Pozor: zkontrolujme C: „paví pera“ (vzor jarní, správně), „lví mláďata“ (správně) — proto upravme C a D jasně!',
+      'C: přivlastňovací druhové přídavné jméno (vzor jarní) → včelí úl.',
+      'D: 4. pád mn. č. životný → známé horolezce.',
+      'B: „cizích psů“ (vzor jarní) i „toulali“ (mužský životný) jsou správně.',
     ],
     odkazMaterial: {
       slug: 'pasti-cestina',
@@ -697,11 +686,12 @@ const ULOHY_C1: UlohaCestina[] = [
       'V kuchyni příjemně vonělo čerstvě upečené pečivo.',
       'Děti si s nadšením vyprávěly zážitky z letního tábora.',
       'Na vjezdové bráně visela nová informační tabule.',
-      'Po návratu z hor jsme si museli odpočinout od náročné výpravy bez zbytečného spěchu.',
+      'V horském sedle se před námi náhle oběvila kamenná chata.',
     ],
-    spravnyIndex: 0,
+    spravnyIndex: 3,
     krokyReseni: [
-      'Chyba je v A? Ne — zkontrolujme! Tuto úlohu hned níže nahradíme jednoznačnou chybou ve skupině bě/bje/vě/vje.',
+      'Sloveso „objevit se“ vzniklo z předpony ob- a kořene -jevit, proto píšeme bje (objevila).',
+      'Ostatní věty (vonělo, vyprávěly, vjezdové, visela) jsou bez chyby.',
     ],
     odkazMaterial: {
       slug: 'strategie-cestina',
@@ -719,17 +709,17 @@ const ULOHY_C1: UlohaCestina[] = [
     typ: 'vyber',
     zadani: 'Vyberte větu, ve které jsou čárky zapsány správně.',
     moznosti: [
-      'Kniha, kterou jsem včera dočetl byla napínavá až do poslední stránky.',
-      'Nevěděl jsem, jestli stihneme vlak, nebo jestli pojedeme až dalším spojem.',
-      'Přišel včas, ale zapomněl doma sešit, a proto nemohl cvičení odevzdat.',
-      'Chtěl jsem jít ven ale začalo prudce pršet.',
+      'Kniha, kterou jsem včera dočetl byla napínavá až do konce.',
+      'Nevěděl jsem, jestli stihneme vlak, nebo jestli pojedeme dalším spojem.',
+      'Přišel včas ale zapomněl doma sešit, a proto cvičení neodevzdal.',
+      'Chtěl jsem jít ven, a proto jsem si vzal bundu i když nepršelo.',
     ],
     spravnyIndex: 1,
     krokyReseni: [
       'A: chybí druhá čárka za vloženou vedlejší větou („… dočetl, byla…“).',
-      'C: ve spojení „a proto“ se čárka píše před „a proto“ (také správně!) — níže C upravíme tak, aby měla chybu.',
-      'D: před odporovací spojkou „ale“ chybí čárka.',
-      'B: čárky před „jestli“ i před vylučovacím „nebo“ ve dvou závislých větách jsou správně.',
+      'C: před odporovací spojkou „ale“ chybí čárka.',
+      'D: před podřadící spojkou „i když“ chybí čárka.',
+      'B: obě vedlejší věty jsou odděleny čárkami správně.',
     ],
     odkazMaterial: {
       slug: 'pasti-cestina',
@@ -766,92 +756,6 @@ const ULOHY_C1: UlohaCestina[] = [
     stavRedakce: 'navrh',
   },
 ];
-
-// Jednoznačné znění pro C1-05, C1-06 a C1-07 (přesně jedna správná možnost bez dvojznačnosti)
-ULOHY_C1[4] = {
-  id: 'cj9-c1-05',
-  rocnik: 9,
-  okruhId: 'c1-veta-s-chybou',
-  kodOkruhu: 'C1',
-  nazevOkruhu: 'Věta s pravopisnou chybou',
-  typ: 'vyber',
-  zadani: 'Vyberte větu, která je zapsána bez pravopisné chyby.',
-  moznosti: [
-    'Na podzim jsme sledovali hejna ptáků s bílími křídly.',
-    'Všiml jsem si cizích psů, kteří se toulali kolem hřiště.',
-    'V parku jsme pozorovali včelý úl u staré lípy.',
-    'O prázdninách jsme potkali známí horolezce z Tater.',
-  ],
-  spravnyIndex: 1,
-  krokyReseni: [
-    'A: vzor mladý (7. pád mn. č.) → s bílými křídly.',
-    'C: přivlastňovací druhové přídavné jméno (vzor jarní) → včelí úl.',
-    'D: 4. pád mn. č. životný → známé horolezce.',
-    'B: „cizích psů“ (vzor jarní) i „toulali“ (mužský životný) jsou správně.',
-  ],
-  odkazMaterial: {
-    slug: 'pasti-cestina',
-    kotva: 'past-11-koncovky-pridavnych-jmen',
-    popisek: 'Pasti: koncovky přídavných jmen',
-  },
-  stavRedakce: 'navrh',
-};
-
-ULOHY_C1[5] = {
-  id: 'cj9-c1-06',
-  rocnik: 9,
-  okruhId: 'c1-veta-s-chybou',
-  kodOkruhu: 'C1',
-  nazevOkruhu: 'Věta s pravopisnou chybou',
-  typ: 'vyber',
-  zadani: 'Která z následujících vět obsahuje pravopisnou chybu?',
-  moznosti: [
-    'V kuchyni příjemně vonělo čerstvě upečené pečivo.',
-    'Děti si s nadšením vyprávěly zážitky z letního tábora.',
-    'Na vjezdové bráně visela nová informační tabule.',
-    'V horském sedle se před námi náhle oběvila kamenná chata.',
-  ],
-  spravnyIndex: 3,
-  krokyReseni: [
-    'Sloveso „objevit se“ vzniklo z předpony ob- a kořene -jevit, proto píšeme bje (objevila).',
-    'Ostatní věty (vonělo, vyprávěly, vjezdové, visela) jsou bez chyby.',
-  ],
-  odkazMaterial: {
-    slug: 'strategie-cestina',
-    kotva: '12-slovesa-a-pravopis',
-    popisek: 'Strategie: skupiny bě/bje a vě/vje',
-  },
-  stavRedakce: 'navrh',
-};
-
-ULOHY_C1[6] = {
-  id: 'cj9-c1-07',
-  rocnik: 9,
-  okruhId: 'c1-veta-s-chybou',
-  kodOkruhu: 'C1',
-  nazevOkruhu: 'Věta s pravopisnou chybou',
-  typ: 'vyber',
-  zadani: 'Vyberte větu, ve které jsou čárky zapsány správně.',
-  moznosti: [
-    'Kniha, kterou jsem včera dočetl byla napínavá až do konce.',
-    'Nevěděl jsem, jestli stihneme vlak, nebo jestli pojedeme dalším spojem.',
-    'Přišel včas ale zapomněl doma sešit, a proto cvičení neodevzdal.',
-    'Chtěl jsem jít ven, a proto jsem si vzal bundu i když nepršelo.',
-  ],
-  spravnyIndex: 1,
-  krokyReseni: [
-    'A: chybí druhá čárka za vloženou vedlejší větou („… dočetl, byla…“).',
-    'C: před odporovací spojkou „ale“ chybí čárka.',
-    'D: před podřadící spojkou „i když“ chybí čárka.',
-    'B: obě vedlejší věty jsou odděleny čárkami správně.',
-  ],
-  odkazMaterial: {
-    slug: 'pasti-cestina',
-    kotva: 'past-9-carky-ktere-se-pisou-podle-citu',
-    popisek: 'Pasti: čárky v souvětí',
-  },
-  stavRedakce: 'navrh',
-};
 
 // ---------------------------------------------------------------------------
 // D2 — Spisovné a nespisovné tvary (výběr A–D, 8 úloh)
@@ -896,14 +800,14 @@ const ULOHY_D2: UlohaCestina[] = [
     typ: 'vyber',
     zadani: 'Která z následujících vět neobsahuje žádný nespisovný tvar?',
     moznosti: [
-      'Zítra už nebudu moct přijít na trénink.',
+      'Včera sem byl na tréninku poprvé po nemoci.',
       'Kluci říkali, že bysme měli vyrazit o půl hodiny dřív.',
       'Zavři okno, ať se místnost zbytečně neochladí.',
       'Přišel domů a chtěl si hned lehnout na gauč s novou knížkou a čajem bez cukra.',
     ],
     spravnyIndex: 2,
     krokyReseni: [
-      'A: spisovný infinitiv je „moci“ (tvar „moct“ je hovorový/nespisovný).',
+      'A: spisovný tvar pomocného slovesa je „jsem“ (tvar „sem“ je nespisovný).',
       'B: spisovný tvar podmiňovacího způsobu je „bychom“ (nikoli „bysme“).',
       'D: 2. pád slova cukr je „cukru“.',
       'C: všechny tvary jsou plně spisovné.',
@@ -926,13 +830,13 @@ const ULOHY_D2: UlohaCestina[] = [
     moznosti: [
       'Naši sousedi pečou každou neděli jablečný koláč.',
       'Rodiče mi říkají, že moc rychle mluvíš a já ti nerozumim.',
-      'Děti si na hřišti hrajou až do soumraku.',
+      'Děti na hřišti neběhaj po trávníku, když je mokro.',
       'Když si pospíšíme, určitě to stihnem před deštěm.',
     ],
     spravnyIndex: 0,
     krokyReseni: [
       'B: spisovně „nerozumím“.',
-      'C: spisovně „hrají“.',
+      'C: spisovně „neběhají“ (tvar „neběhaj“ je nespisovný).',
       'D: spisovně „stihneme“.',
       'A: „pečou“ je plně spisovný tvar (vedle knižnějšího „pekou“).',
     ],
@@ -1004,14 +908,14 @@ const ULOHY_D2: UlohaCestina[] = [
     typ: 'vyber',
     zadani: 'Která z následujících vět je celá spisovná?',
     moznosti: [
-      'Chtěl jsem ti říct, že zítřejší zkouška začíná v osm.',
+      'Chtěl sem ti říci, že zítřejší zkouška začíná v osm.',
       'Kdybychom vyrazili o chvíli dříve, stihli bychom přímý vlak.',
       'Nechci tě otravovat, ale nemáš náhodou vobálku?',
       'Na výletě jsme viděli krásný hory a hluboký údolí.',
     ],
     spravnyIndex: 1,
     krokyReseni: [
-      'A: spisovný infinitiv je „říci“ (hovorové „říct“).',
+      'A: spisovný tvar pomocného slovesa je „jsem“ (nikoli „sem“).',
       'C: protetické v- („vobálku“) je nespisovné, správně „obálku“.',
       'D: v 4. pádě mn. č. „krásné hory“, v j. č. stř. rodu „hluboké údolí“.',
       'B: „kdybychom“ i „stihli bychom“ jsou bezchybně spisovné.',
@@ -1059,15 +963,15 @@ const ULOHY_D2: UlohaCestina[] = [
     zadani: 'Která věta používá spisovný tvar předložky nebo spojky?',
     moznosti: [
       'Nepřišel na schůzku, poněvadž onemocněl.',
-      'Udělal to jenom kvůli tomu, aby měl klid.',
-      'Díky silnému dešti byl fotbalový zápas zrušen.',
+      'Udělal to jenom proto, žeby měl klid.',
+      'Skrz silný déšť byl fotbalový zápas zrušen.',
       'Šel se podívat za oknem, co se venku děje, akorát nic neviděl.',
     ],
     spravnyIndex: 0,
     krokyReseni: [
-      'C: předložka „díky“ patří jen k pozitivní příčině; u nepříznivé události se užívá „kvůli“ nebo „v důsledku“.',
-      'D: „akorát“ ve významu „jenže“ je hovorové/nespisovné.',
-      'B: spojení „kvůli tomu, aby“ je stylisticky nevhodná nadbytečná vazba (stačí „aby“).',
+      'B: spojka „žeby“ (místo spisovného „aby“) je nespisovná.',
+      'C: příčinná předložka „skrz“ (místo spisovného „kvůli“ nebo „pro“) je nespisovná.',
+      'D: spojka „akorát“ ve významu „jenže“ je nespisovná.',
       'A: „poněvadž“ je spisovná příčinná spojka.',
     ],
     odkazMaterial: {

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { zavadec } from './_zavadec.mjs';
 
 const load = zavadec(React);
@@ -16,6 +17,7 @@ const {
 } = load('src/lib/trenazer-cestina/sady.ts');
 const { prazdnaOdpovedCestina } = load('src/lib/trenazer-cestina/typy.ts');
 const { tokenizujText, vyhodnotOdpovedCestina } = load('src/lib/trenazer-cestina/vyhodnoceni.ts');
+const { KartaUlohyCestina } = load('src/components/prototyp/KartaUlohyCestina.tsx');
 
 test('banka češtiny: 36 unikátních úloh, platné opory, indexy slov i kotvy v učebnici', () => {
   assert.equal(OKRUHY_CESTINY.length, 5);
@@ -179,4 +181,130 @@ test('sady, podobná úloha a diagnostika z češtiny', () => {
   assert.equal(vysl.vynechano, 5);
   assert.equal(vysl.doporuceni.length, 3);
   assert.equal(vysl.anonymniSouhrn.predmet, 'cestina');
+});
+
+test('regrese: C2 doporučení nehlásí nalezené chyby při nulové úspěšnosti', () => {
+  const c2 = BANKA_ULOH_CESTINA.find((u) => u.id === 'cj9-c2-01');
+  assert.ok(c2 && c2.chybyVTextu);
+
+  // Smíšený případ: označena jen první 4 správná slova (indexy 0..3), všechny chyby přehlédnuté
+  const smisene = vyhodnotDiagnostikuCestina(
+    '2026-12-13',
+    'diagnostika',
+    [c2],
+    [{ ...prazdnaOdpovedCestina(), oznaceneIndexy: [0, 1, 2, 3] }],
+  );
+  assert.equal(smisene.doporuceni.length, 1);
+  assert.doesNotMatch(smisene.doporuceni[0].duvod, /Chyby v textu jste našli/);
+  assert.match(smisene.doporuceni[0].duvod, /unikla.*navíc/);
+
+  // Všechny chyby nalezeny + 1 správné slovo navíc
+  const vsechnyPlusJedno = vyhodnotDiagnostikuCestina(
+    '2026-12-13',
+    'diagnostika',
+    [c2],
+    [
+      {
+        ...prazdnaOdpovedCestina(),
+        oznaceneIndexy: [...c2.chybyVTextu.map((c) => c.indexSlova), 0],
+      },
+    ],
+  );
+  assert.match(vsechnyPlusJedno.doporuceni[0].duvod, /Chyby v textu jste našli/);
+});
+
+test('regrese: procvičení slabých míst po pětiminutovce vyloučí úlohy z právě dokončené sady', () => {
+  const peti = sestavPetiminutovkuCestina('2026-12-13');
+  const petiC1 = peti.find((u) => u.okruhId === 'c1-veta-s-chybou');
+  assert.ok(petiC1);
+
+  const slabe = sestavSlabaMistaCestina(
+    ['c1-veta-s-chybou'],
+    48,
+    peti.map((u) => u.id),
+  );
+  assert.ok(slabe.length >= 4);
+  assert.notEqual(slabe[0].id, petiC1.id);
+});
+
+test('regrese: oprava po nápovědě/odhalení klíče není samostatné Zvládnuto', () => {
+  const c1 = BANKA_ULOH_CESTINA.find((u) => u.id === 'cj9-c1-01');
+  assert.ok(c1 && typeof c1.spravnyIndex === 'number');
+
+  const primo = vyhodnotDiagnostikuCestina(
+    '2026-12-13',
+    'petiminutovka',
+    [c1],
+    [{ ...prazdnaOdpovedCestina(), vybranaMoznost: c1.spravnyIndex, pouziteNapovedy: 0 }],
+  );
+  assert.equal(primo.polozky[0].stav, 'zvladnuto');
+
+  const poOdhaleni = vyhodnotDiagnostikuCestina(
+    '2026-12-13',
+    'petiminutovka',
+    [c1],
+    [{ ...prazdnaOdpovedCestina(), vybranaMoznost: c1.spravnyIndex, pouziteNapovedy: 1 }],
+  );
+  assert.equal(poOdhaleni.polozky[0].stav, 'pomale');
+});
+
+test('regrese: KartaUlohyCestina u prázdné odpovědi a před odevzdáním neprozradí klíč, v rozboru ano', () => {
+  const b1 = BANKA_ULOH_CESTINA.find((u) => u.id === 'cj9-b1-01');
+  assert.ok(b1);
+
+  // Prázdná odpověď v tréninku: jen výzva, žádné vysvětlení ani tlačítko Opravit odpověď
+  const prazdnaVysl = vyhodnotOdpovedCestina(b1, prazdnaOdpovedCestina());
+  const htmlPrazdna = renderToStaticMarkup(
+    React.createElement(KartaUlohyCestina, {
+      uloha: b1,
+      odpoved: prazdnaOdpovedCestina(),
+      onZmenaOdpovedi: () => {},
+      rezim: 'trenink',
+      vysledek: prazdnaVysl,
+      zobrazeneNapovedy: 0,
+      zobrazitCelyPostup: false,
+      onZkontrolovat: () => {},
+      onZkusitZnovu: () => {},
+    }),
+  );
+  assert.match(htmlPrazdna, /Nejprve zadejte nebo vyberte odpověď/);
+  assert.doesNotMatch(htmlPrazdna, /Opravit odpověď/);
+  assert.doesNotMatch(htmlPrazdna, /<mark/);
+
+  // Režim test (diagnostika před odevzdáním): bez klíče a bez vysvětlení
+  const htmlTest = renderToStaticMarkup(
+    React.createElement(KartaUlohyCestina, {
+      uloha: b1,
+      odpoved: prazdnaOdpovedCestina(),
+      onZmenaOdpovedi: () => {},
+      rezim: 'test',
+      vysledek: null,
+      zobrazeneNapovedy: 0,
+      zobrazitCelyPostup: false,
+    }),
+  );
+  assert.doesNotMatch(htmlTest, /Vysvětlení/);
+  assert.doesNotMatch(htmlTest, /<mark/);
+
+  // Režim rozbor (po odevzdání diagnostiky): zobrazí vysvětlení, oporu v textu i odkaz do kapitoly
+  const spatnaOdp = {
+    ...prazdnaOdpovedCestina(),
+    anoNe: { t1: true, t2: true, t3: false, t4: true },
+  };
+  const htmlRozbor = renderToStaticMarkup(
+    React.createElement(KartaUlohyCestina, {
+      uloha: b1,
+      odpoved: spatnaOdp,
+      onZmenaOdpovedi: () => {},
+      rezim: 'rozbor',
+      vysledek: vyhodnotOdpovedCestina(b1, spatnaOdp),
+      zobrazeneNapovedy: b1.krokyReseni.length,
+      zobrazitCelyPostup: true,
+      cestaUcebnice: '/pasti-a-tahaky',
+    }),
+  );
+  assert.match(htmlRozbor, /Vysvětlení/);
+  assert.match(htmlRozbor, /<mark/);
+  assert.match(htmlRozbor, /Správně: NE\./);
+  assert.match(htmlRozbor, /\/pasti-a-tahaky\/pasti-cestina#past-2-letopocty-stoleti-a-desetileti/);
 });
