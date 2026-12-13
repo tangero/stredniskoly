@@ -370,6 +370,9 @@ Před merge se dělá review přes `codex review --base origin/main`, nejvýš 1
   (`ModuleNotFoundError`), což je chyba prostředí, ne kódu. `npm run test:mesto` workflow `Testy` spouští od kroku
   „Testy přehledu města“; pod novějším tsx musí testy tras nastavovat pool přes `createRequire`
   (viz komentář v `tests/veletrhy-api-trasy.test.mjs`).
+- **Politika Actions „Skoly“** (Settings → Actions → Policies) povoluje `pull_request_target` pro Bránu sloučení,
+  Review, Tabuli a Oblasti PR. Bez ní je GitHub ve veřejném repozitáři od 2. 12. 2026 blokuje (`startup_failure`
+  bez jobů). Nový trigger v těchto workflow je potřeba přidat i do politiky; podrobnosti v `docs/gotchas.md` (#628).
 - **Saved replies** jsou osobní pro každý účet (Settings → Saved replies), přes API se nastavit nedají.
 
 ## 5a. Kontrolní situace pro pravidla AI (#468)
