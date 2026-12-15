@@ -255,6 +255,18 @@ potřeba přidat i do politiky, jinak se workflow na tu událost tiše přestane
 **Po obnově:** štítek `schvaleno` přidaný během výpadku se bráně nezapsal (workflow na událost štítku neběželo).
 Štítek je potřeba odebrat a přidat znovu.
 
+## GitHub Actions: `ubuntu-latest` je Ubuntu 26.04, Playwright 1.56.1 na něm neběží (#626)
+
+**Příznak:** od 30. 11. 2026 končilo Ověření v produkci chybou v kroku „Playwright a Chromium“ (`Playwright does not
+support chromium on ubuntu26.04-x64`) ještě před ověřením, takže regrese po nasazení nezakládaly issue `rutina`.
+
+**Příčina:** runner `ubuntu-latest` přešel na Ubuntu 26.04 a připnutá verze `playwright@1.56.1` pro něj Chromium
+nenainstaluje.
+
+**Co s tím:** joby s Playwright v `overeni-produkce.yml` a `overeni-nahledu.yml` mají `runs-on: ubuntu-24.04`. Při přechodu
+na novější Playwright (samostatné zadání) je lze vrátit na `ubuntu-latest`. Nové workflow s Playwright 1.56.1 připni
+taky na `ubuntu-24.04`.
+
 ## Plynulé posouvání a přechod mezi stránkami: `data-scroll-behavior` na `<html>` (#638)
 
 `globals.css` dává `html` `scroll-behavior: smooth` a `scroll-padding-top: 4.5rem` (lepivá hlavička). Next.js 16 vypne
