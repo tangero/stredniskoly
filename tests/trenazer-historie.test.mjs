@@ -120,3 +120,25 @@ test('série dnů, dnešní pětiminutovka a smazání jednoho předmětu', () =
   // Neplatný JSON vrátí čistou prázdnou historii
   assert.deepEqual(parsujHistorii('{rozbite'), prazdnaHistorie());
 });
+
+test('série cvičení přežije ořez relací na 60 záznamů', () => {
+  let h = prazdnaHistorie();
+  let den = '2026-01-01';
+  for (let i = 0; i < 31; i++) {
+    for (const predmet of ['matematika', 'cestina']) {
+      h = zaznamenejRelaci(h, {
+        datum: den,
+        predmet,
+        rocnik: 9,
+        rezim: 'petiminutovka',
+        spravne: 3,
+        celkem: 5,
+        casSekundy: 60,
+      });
+    }
+    den = pridejDnyIso(den, 1);
+  }
+  assert.equal(h.relace.length, 60);
+  assert.equal(spocitejSeriiDnu(h, '2026-01-31'), 31);
+  assert.equal(spocitejSeriiDnu(h, '2026-01-31', 'matematika'), 31);
+});

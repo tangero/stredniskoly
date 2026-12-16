@@ -312,7 +312,7 @@ export function TrenazerCestiny({
         okruhId: aktualniTreninkUloha.okruhId,
         nazevOkruhu: `${aktualniTreninkUloha.kodOkruhu} · ${aktualniTreninkUloha.nazevOkruhu}`,
         ulohaId: aktualniTreninkUloha.id,
-        spravneNapoprve: vysl.spravne && treninkNapovedy === 0,
+        spravneNapoprve: vysl.spravne && treninkNapovedy === 0 && !treninkZobrazPostup,
         duvod: !vysl.spravne ? vysl.zprava : undefined,
       },
     ]);

@@ -14,6 +14,7 @@ export const KLIC_HISTORIE = 'prijimacky-trenazer-historie-v1';
 export const UDALOST_HISTORIE = 'prijimacky-trenazer-historie-zmena';
 export const DNY_DO_OPAKOVANI = 3;
 const MAX_RELACI = 60;
+const MAX_DNU = 800;
 
 export interface PolozkaSesituChyb {
   klic: string;
@@ -54,6 +55,8 @@ export interface HistorieTrenazeru {
   sesitChyb: PolozkaSesituChyb[];
   relace: ZaznamRelace[];
   statistikyOkruhu: Record<string, StatistikaOkruhu>;
+  /** Dny s dokončenou sadou ve tvaru `predmet:RRRR-MM-DD`; slouží k sérii nezávisle na ořezu `relace`. */
+  dnyCviceni?: string[];
 }
 
 export interface VstupPokusu {
@@ -119,6 +122,9 @@ export function parsujHistorii(surovy: string | null): HistorieTrenazeru {
         data.statistikyOkruhu && typeof data.statistikyOkruhu === 'object'
           ? data.statistikyOkruhu
           : {},
+      dnyCviceni: Array.isArray(data.dnyCviceni)
+        ? data.dnyCviceni.filter((d): d is string => typeof d === 'string')
+        : [],
     };
   } catch {
     return prazdnaHistorie();
@@ -194,6 +200,7 @@ export function zaznamenejPokus(
       ...historie.statistikyOkruhu,
       [klic]: novaStat,
     },
+    dnyCviceni: historie.dnyCviceni,
   };
 }
 
@@ -203,9 +210,12 @@ export function zaznamenejRelaci(
 ): HistorieTrenazeru {
   const id = `${relace.datum}-${relace.predmet}-${relace.rocnik}-${relace.rezim}-${historie.relace.length + 1}`;
   const nova: ZaznamRelace = { id, ...relace };
+  const dny = new Set(historie.dnyCviceni ?? []);
+  dny.add(`${relace.predmet}:${relace.datum}`);
   return {
     ...historie,
     relace: [nova, ...historie.relace].slice(0, MAX_RELACI),
+    dnyCviceni: [...dny].sort((a, b) => a.split(':')[1].localeCompare(b.split(':')[1])).slice(-MAX_DNU),
   };
 }
 
@@ -256,6 +266,10 @@ export function spocitejSeriiDnu(
       .filter((r) => predmet === undefined || r.predmet === predmet)
       .map((r) => r.datum),
   );
+  for (const z of historie.dnyCviceni ?? []) {
+    const [p, d] = z.split(':');
+    if (predmet === undefined || p === predmet) dny.add(d);
+  }
   if (dny.size === 0) return 0;
 
   let kurzor = dny.has(dnesIso) ? dnesIso : pridejDnyIso(dnesIso, -1);
@@ -283,6 +297,7 @@ export function smazPredmetZHistorie(
     sesitChyb: historie.sesitChyb.filter((p) => p.predmet !== predmet),
     relace: historie.relace.filter((r) => r.predmet !== predmet),
     statistikyOkruhu: noveStatistiky,
+    dnyCviceni: (historie.dnyCviceni ?? []).filter((z) => !z.startsWith(`${predmet}:`)),
   };
 }
 
@@ -342,6 +357,7 @@ export function smazUlozenouHistorii(predmet?: PredmetTrenazeru): void {
       if (
         zbytek.sesitChyb.length === 0 &&
         zbytek.relace.length === 0 &&
+        (zbytek.dnyCviceni ?? []).length === 0 &&
         Object.keys(zbytek.statistikyOkruhu).length === 0
       ) {
         localStorage.removeItem(KLIC_HISTORIE);

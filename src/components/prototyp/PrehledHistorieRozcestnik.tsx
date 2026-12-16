@@ -41,7 +41,13 @@ export function PrehledHistorieRozcestnik() {
     if (h.relace.length === 0 && h.sesitChyb.length === 0) return null;
 
     const serie = spocitejSeriiDnu(h, dnes);
-    const matZrale = vyberKOpakovani(h, 'matematika', dnes).zrale.length;
+    const matZraleSeznam = vyberKOpakovani(h, 'matematika', dnes).zrale;
+    const matZrale = matZraleSeznam.length;
+    // Odkaz otevře ročník s nejvíce zralými chybami (stránka matematiky ho převezme z adresy).
+    const poctyRocniku = new Map<number, number>();
+    for (const p of matZraleSeznam) poctyRocniku.set(p.rocnik, (poctyRocniku.get(p.rocnik) ?? 0) + 1);
+    const matRocnik =
+      [...poctyRocniku.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 9;
     const cjZrale = vyberKOpakovani(h, 'cestina', dnes).zrale.length;
     const matDnes = jeDnesSplnenaPetiminutovka(h, 'matematika', dnes);
     const cjDnes = jeDnesSplnenaPetiminutovka(h, 'cestina', dnes);
@@ -49,6 +55,7 @@ export function PrehledHistorieRozcestnik() {
     return {
       serie,
       matZrale,
+      matRocnik,
       cjZrale,
       matDnes,
       cjDnes,
@@ -87,7 +94,7 @@ export function PrehledHistorieRozcestnik() {
       <div className="flex flex-wrap items-center gap-4">
         {stav.matZrale > 0 && (
           <Link
-            href="/test-z-matematiky"
+            href={`/test-z-matematiky?rocnik=${stav.matRocnik}`}
             className="font-semibold text-[#0062cc] hover:underline underline-offset-4"
           >
             Zopakovat matematiku ({stav.matZrale}) →

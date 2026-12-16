@@ -1,6 +1,6 @@
 # Slovník ukazatelů
 
-Verze 1.68 · 28. 11. 2026 · **Závazný soupis. Nový ukazatel se nezavádí bez zápisu sem.**
+Verze 1.69 · 16. 12. 2026 · **Závazný soupis. Nový ukazatel se nezavádí bez zápisu sem.**
 
 Každý ukazatel má jeden název, jednu definici a jeden způsob výpočtu. Když se veličina objeví na webu, v datech, v API nebo v dokumentaci, používá se jméno z tohoto soupisu. Když se způsob výpočtu změní, změní se tady a zároveň se přepíše verze.
 
@@ -845,6 +845,19 @@ Výsledky 1. kola konzervatoří v balíčku a na stránce jsou ukazatele z odd�
 
 **Neříká,** které obory konzervatoř pro nové přijímací řízení otevře ani kolik přijme; rejstřík říká, co škola smí učit.
 
+## 6c. Lokální historie testů (jen v prohlížeči)
+
+Čísla v panelu „Sešit chyb a lokální historie“ a v přehledu na rozcestníku testů. Počítají se z `localStorage` prohlížeče (`src/lib/trenazer-historie.ts`); na server se nic neodesílá, nejde o data o školách ani o hodnocení uchazeče.
+
+### Série cvičení
+Počet po sobě jdoucích kalendářních dnů, v nichž byla v prohlížeči dokončena aspoň jedna sada (pětiminutovka, diagnostika nebo opakování). Jednotka: dny. Vzorec: od dneška (nebo od včerejška, když dnes ještě nic hotové není) se jde zpět po dnech, dokud den v seznamu dokončených dnů je. Dny se ukládají zvlášť (`dnyCviceni`, nejvýše 800 záznamů), takže série nezávisí na ořezu seznamu posledních 60 sad. V panelu předmětu se počítá jen z toho předmětu, na rozcestníku ze všech. **Neříká,** kolik se uchazeč naučil ani jak mu sady dopadly; po smazání historie nebo výmazu dat prohlížeče začíná od nuly.
+
+### Úlohy k zopakování
+Počet okruhů (položek Sešitu chyb), jejichž `opakovatOdDatum` (poslední chyba + 3 dny) není později než dnešek. Jednotka: okruhy, ne jednotlivé úlohy. V panelu se počítá pro vybraný předmět a ročník, na rozcestníku pro předmět přes všechny ročníky. **Neříká,** že uchazeč okruh neumí; je to jen připomenutí po třech dnech od chyby nebo řešení s nápovědou.
+
+### Úlohy v Sešitu chyb
+Počet všech okruhů v Sešitu chyb pro daný předmět (zralé i čekající). Okruh se přidá po chybě nebo řešení s nápovědou či zobrazeným postupem a odebere po samostatném správném řešení jiné úlohy z téhož okruhu, když je opakování zralé nebo se opakuje. **Neříká** nic o úspěšnosti v testu.
+
 ## 7. Ukazatele bez doloženého výpočtu
 
 ### Index obtížnosti (`obtiznost`)
@@ -885,6 +898,7 @@ Například „Vyvážený obor“. Způsob zařazení není dohledaný. Platí 
 
 | Verze | Změna |
 |---|---|
+| 1.69 | Oddíl 6c: *Série cvičení*, *Úlohy k zopakování* a *Úlohy v Sešitu chyb* (lokální historie testů v prohlížeči, PR #650). |
 | 1.68 | *Kapacita míst*, *Přihlášky celkem*, *Přijatí* a ukazatele 2. kola platí i pro nedenní nabídky za jednu nabídku; jiné ukazatele se u nich nepočítají (28. 11. 2026, projekt #593, E1). Definice a výpočet beze změny, mění se jen rozsah platnosti. |
 | 1.67 | Nový ukazatel **Stav maturity po podzimním období** (soubor CERMAT `jap`, sada `cermat-maturita-podzim`, klíč `stav_po_podzimu` v `public/maturita_skoly.json`), na stránce školy odděleně od jara (13. 11. 2026, issue #584, rozhodnutí vlastníka vyčlenit K5 z #370). Jarní ukazatele beze změny. |
 | 1.66 | Nový ukazatel **Body talentové zkoušky konzervatoře** (13. 11. 2026, issue #504, etapy 2 a 3): opsané maximum a minimum bodů částí talentové zkoušky z kritérií konzervatoří, zkontrolované proti dokumentu školy. |

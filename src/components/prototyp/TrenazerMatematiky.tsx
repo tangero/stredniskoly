@@ -82,6 +82,15 @@ export function TrenazerMatematiky() {
   const [rocnik, setRocnik] = useState<Rocnik>(9);
   const [rezim, setRezim] = useState<Rezim>('petiminutovka');
   const datum = useDnesniDatum();
+  useEffect(() => {
+    // Odkaz z rozcestníku (?rocnik=N) otevře opakování ve správném ročníku.
+    const r = Number(new URLSearchParams(window.location.search).get('rocnik'));
+    if (r === 5 || r === 7 || r === 9) {
+      const id = window.setTimeout(() => zmenRocnik(r), 0);
+      return () => window.clearTimeout(id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [meritCas, setMeritCas] = useState<boolean>(true);
 
   const generatory = useMemo(() => generatoryProRocnik(rocnik), [rocnik]);
@@ -181,8 +190,8 @@ export function TrenazerMatematiky() {
     setVolneNapovedy(0);
   }
 
-  function spustSlabaMista(generatorIds: string[]) {
-    const sada = sestavSlabaMista(rocnik, generatorIds, diagSeed + 47);
+  function spustSlabaMista(generatorIds: string[], vynechatUlohyIds: readonly string[] = []) {
+    const sada = sestavSlabaMista(rocnik, generatorIds, diagSeed + 47, vynechatUlohyIds);
     setDiagSeed((s) => s + 47);
     setVolnaFronta(sada);
     setVolnaFrontaIdx(0);
@@ -634,7 +643,7 @@ export function TrenazerMatematiky() {
         predmet="matematika"
         rocnik={rocnik}
         dnes={datum ?? ''}
-        onSpustitOpakovani={(okruhIds) => spustSlabaMista(okruhIds)}
+        onSpustitOpakovani={(okruhIds, vynechatIds) => spustSlabaMista(okruhIds, vynechatIds)}
       />
 
       {/* REŽIM 1: DNEŠNÍ PĚTIMINUTOVKA */}
