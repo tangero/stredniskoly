@@ -47,8 +47,9 @@ export default function OchranaOsobnichUdajuPage() {
 
             <h2 className="text-2xl font-bold mt-8 mb-3">Bez přihlášení nic neukládáme</h2>
             <p className="text-slate-700">
-              Prohlížení webu, vyhledávání škol ani simulátor nepotřebují žádné údaje o vás. Co si
-              v simulátoru uložíte, zůstává ve vašem prohlížeči.
+              Prohlížení webu, vyhledávání škol, simulátor ani testy na přijímačky nepotřebují
+              žádné údaje o vás. Co si v simulátoru nebo v historii a sešitu chyb u testů uložíte,
+              zůstává výhradně ve vašem prohlížeči a kdykoli to můžete jedním kliknutím smazat.
             </p>
 
             <h2 className="text-2xl font-bold mt-8 mb-3">Odběr termínů e-mailem</h2>

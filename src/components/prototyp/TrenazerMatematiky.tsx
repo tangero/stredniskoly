@@ -18,8 +18,13 @@ import {
 } from '@/lib/trenazer/sady';
 import type { Rocnik, Uloha, VysledekVyhodnoceni } from '@/lib/trenazer/typy';
 import { vyhodnotOdpoved } from '@/lib/trenazer/vyhodnoceni';
+import {
+  zapisPokusyARelaciDoUloziste,
+  type VstupPokusu,
+} from '@/lib/trenazer-historie';
 import { KartaUlohy } from './KartaUlohy';
 import { TextSMatematikou } from './MatematikaVyraz';
+import { PanelHistorieTrenazeru } from './PanelHistorieTrenazeru';
 import './trenazer.css';
 
 type Rezim = 'petiminutovka' | 'diagnostika' | 'volne';
@@ -235,13 +240,45 @@ export function TrenazerMatematiky() {
     }
   }
 
+  function ulozVysledekSadyMatematika(
+    souhrn: VysledekDiagnostiky,
+    typRezimu: 'petiminutovka' | 'diagnostika',
+  ) {
+    const d = datum ?? dnesIso();
+    const pokusy: VstupPokusu[] = souhrn.polozky.map((p) => ({
+      datum: d,
+      predmet: 'matematika',
+      rocnik,
+      okruhId: p.uloha.generatorId,
+      nazevOkruhu: p.uloha.nazevOkruhu,
+      ulohaId: `${p.uloha.generatorId}:${p.uloha.seed}`,
+      spravneNapoprve: p.vysledek.spravne && p.odpoved.pouziteNapovedy === 0,
+      duvod: !p.vysledek.spravne ? p.vysledek.zprava : undefined,
+    }));
+    zapisPokusyARelaciDoUloziste(pokusy, {
+      datum: d,
+      predmet: 'matematika',
+      rocnik,
+      rezim: typRezimu,
+      spravne: souhrn.spravne,
+      celkem: souhrn.celkem,
+      casSekundy: souhrn.celkovyCasSek,
+    });
+  }
+
   function dalsiPetiUloha() {
     setPetiOpravnaUloha(null);
     setPetiOpravnyVysl(null);
     if (petiIndex + 1 >= petiSada.length) {
-      setPetiSouhrn(
-        vyhodnotDiagnostiku(datum ?? dnesIso(), rocnik, 'petiminutovka', petiSada, petiOdpovedi),
+      const souhrn = vyhodnotDiagnostiku(
+        datum ?? dnesIso(),
+        rocnik,
+        'petiminutovka',
+        petiSada,
+        petiOdpovedi,
       );
+      setPetiSouhrn(souhrn);
+      ulozVysledekSadyMatematika(souhrn, 'petiminutovka');
       return;
     }
     setPetiIndex((i) => i + 1);
@@ -270,7 +307,15 @@ export function TrenazerMatematiky() {
   const aktualniDiagOdp = diagOdpovedi[diagIndex];
 
   function odevzdejDiagnostiku() {
-    setDiagSouhrn(vyhodnotDiagnostiku(datum ?? dnesIso(), rocnik, 'diagnostika', diagSada, diagOdpovedi));
+    const souhrn = vyhodnotDiagnostiku(
+      datum ?? dnesIso(),
+      rocnik,
+      'diagnostika',
+      diagSada,
+      diagOdpovedi,
+    );
+    setDiagSouhrn(souhrn);
+    ulozVysledekSadyMatematika(souhrn, 'diagnostika');
   }
 
   // --- Volné procvičování ---
@@ -298,12 +343,25 @@ export function TrenazerMatematiky() {
     const vysl = vyhodnotOdpoved(volnaUloha, vstup);
     setVolnyVysl(vysl);
     const klic = `${volnaUloha.generatorId}:${volnaUloha.seed}`;
-    if (volneZaznamenano !== klic) {
+    if (volneZaznamenano !== klic && vysl.kodChyby !== 'prazdne') {
       setVolneZaznamenano(klic);
       setVolnaStatistika((s) => ({
         spravne: s.spravne + (vysl.spravne ? 1 : 0),
         celkem: s.celkem + 1,
       }));
+      zapisPokusyARelaciDoUloziste([
+        {
+          datum: datum ?? dnesIso(),
+          predmet: 'matematika',
+          rocnik,
+          okruhId: volnaUloha.generatorId,
+          nazevOkruhu: volnaUloha.nazevOkruhu,
+          ulohaId: klic,
+          spravneNapoprve: vysl.spravne && volneNapovedy === 0,
+          duvod: !vysl.spravne ? vysl.zprava : undefined,
+          jeOpakovani: volnaFronta !== null,
+        },
+      ]);
     }
   }
 
@@ -570,6 +628,14 @@ export function TrenazerMatematiky() {
           </label>
         </div>
       </div>
+
+      {/* Kompaktní Sešit chyb a lokální historie */}
+      <PanelHistorieTrenazeru
+        predmet="matematika"
+        rocnik={rocnik}
+        dnes={datum ?? ''}
+        onSpustitOpakovani={(okruhIds) => spustSlabaMista(okruhIds)}
+      />
 
       {/* REŽIM 1: DNEŠNÍ PĚTIMINUTOVKA */}
       {rezim === 'petiminutovka' && (
