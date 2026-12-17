@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
+import { PrehledHistorieRozcestnik } from '@/components/prototyp/PrehledHistorieRozcestnik';
 import '@/components/prototyp/trenazer.css';
 
 // Rozcestník pro procvičování přijímaček z matematiky a češtiny + navazující materiály.
@@ -42,6 +43,8 @@ export default function TestyNaPrijimackyPage() {
               krocích. Zdarma a bez registrace.
             </p>
           </header>
+
+          <PrehledHistorieRozcestnik />
 
           {/* Jednotný pracovní list: Matematika a Čeština + Pasti a taháky */}
           <div className="rounded-2xl border border-[#dce4ef] bg-white shadow-[0_10px_30px_-18px_rgba(15,27,45,0.18)] divide-y divide-slate-100">

@@ -1,6 +1,6 @@
 # Slovník pojmů
 
-Verze 1.58 · 29. 11. 2026 · **Závazný pro všechny texty na webu.** Nový pojem se na stránce nepoužije bez zápisu sem.
+Verze 1.59 · 16. 12. 2026 · **Závazný pro všechny texty na webu.** Nový pojem se na stránce nepoužije bez zápisu sem.
 
 Slovník pojmů říká, **jakými slovy mluvíme k rodičům a uchazečům**, aby tatáž věc nezněla na každé stránce jinak. Doplňuje [slovník ukazatelů](slovnik-ukazatelu.md), který říká, **jak se veličina jmenuje v datech a jak se počítá**. Kde se oba liší, platí: v datech, kódu a API název ze slovníku ukazatelů, v textu stránky pojem odsud.
 
@@ -144,6 +144,9 @@ Slovník pojmů říká, **jakými slovy mluvíme k rodičům a uchazečům**, a
 | **zdroj naposledy ověřen *datum*** | kdy se naposled podařilo přečíst kanál novinek školy | vždy u sklizeného údaje | aktualizováno (nejde o aktualizaci údaje), ověřeno školou |
 | **Čím školy žijí** | název přehledu zpráv z webů škol podle kraje a obce (zatím jen nezalistovaný prototyp) | nadpis stránky s názvem oblasti; pod ním vždy věta o pokrytí: u kolika škol zprávy čteme a že o ostatních nic nevíme | novinky ze škol, aktuality škol, život škol (zní jako úplný přehled) |
 | **výpis aktualit** | stránka na webu školy se seznamem jejích zpráv, ze které je čteme u škol bez kanálu novinek | u zpráv z tohoto zdroje vždy s datem čtení („naposledy přečteno …“) a větou, že titulky i data mohou být přečtené chybně; platí to, co je na webu školy (odkaz nemusí vést na článek, u výpisu bez odkazů vede na výpis sám) | RSS, kanál (to je jiný zdroj), oficiální zprávy |
+| **Sešit chyb** | seznam okruhů úloh z testů z matematiky a češtiny, ve kterých se uchazeč spletl nebo potřeboval nápovědu; uložený jen v tomto prohlížeči | „Sešit chyb je uložený jen ve vašem prohlížeči, na server se neodesílá; k okruhu se vrátíte po třech dnech“ | deník chyb, historie chyb |
+| **série cvičení** | počet dnů v řadě, ve kterých uchazeč v tomto prohlížeči dokončil aspoň jednu sadu úloh; viz ukazatel *Série cvičení* | „Série cvičení: počet dnů v řadě, kdy jste v tomto prohlížeči dokončili aspoň jednu sadu“ | streak, skóre |
+| **k zopakování** | okruhy ze Sešitu chyb, od jejichž poslední chyby uplynuly aspoň tři dny | „K zopakování: okruhy, ve kterých jste se před třemi a více dny spletli“ | zapomenuté, nedostatky |
 
 ## 5. Slova, která se nepoužívají vůbec
 
@@ -164,6 +167,7 @@ Slovník pojmů říká, **jakými slovy mluvíme k rodičům a uchazečům**, a
 
 | Verze | Změna |
 |---|---|
+| 1.59 | Pojmy **Sešit chyb**, **série cvičení** a **k zopakování** pro lokální historii testů (16. 12. 2026, PR #650). |
 | 1.58 | Pojem **zkrácené studium** pro nedenní nabídky na stránce školy; délka oboru se u něj neukazuje (29. 11. 2026, projekt #593, E2, review PR #613). |
 | 1.57 | Pojmy **studium při práci a pro dospělé** (název oddílu na stránce školy, rozhodnutí vlastníka 28. 11. 2026) a formy studia **dálková, kombinovaná, distanční, večerní** (projekt #593, E1). |
 | 1.56 | U pojmu **hlídání škol** doplněna místa nabídky: tlačítko na stránce školy a v simulátoru „Hlídat školy ze zvažovaných oborů“ (19. 11. 2026, issue #523, E6b). |

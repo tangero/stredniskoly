@@ -22,7 +22,7 @@ export const metadata = {
     'Jaké údaje web Přijímačky na školu zpracovává, proč, jak dlouho je drží a jak svá práva uplatnit.',
 };
 
-const POSLEDNI_ZMENA = '5. 10. 2026';
+const POSLEDNI_ZMENA = '16. 12. 2026';
 
 export default function OchranaOsobnichUdajuPage() {
   return (
@@ -47,8 +47,11 @@ export default function OchranaOsobnichUdajuPage() {
 
             <h2 className="text-2xl font-bold mt-8 mb-3">Bez přihlášení nic neukládáme</h2>
             <p className="text-slate-700">
-              Prohlížení webu, vyhledávání škol ani simulátor nepotřebují žádné údaje o vás. Co si
-              v simulátoru uložíte, zůstává ve vašem prohlížeči.
+              Prohlížení webu, vyhledávání škol, simulátor ani testy na přijímačky nepotřebují
+              žádné údaje o vás. Co si v simulátoru nebo v historii a sešitu chyb u testů uložíte,
+              zůstává výhradně ve vašem prohlížeči. Historii a sešit chyb u testů smažete tlačítkem
+              „Smazat historii“ s následným potvrzením; data simulátoru smažete v nastavení
+              prohlížeče (smazání dat webu).
             </p>
 
             <h2 className="text-2xl font-bold mt-8 mb-3">Odběr termínů e-mailem</h2>

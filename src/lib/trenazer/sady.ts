@@ -101,7 +101,9 @@ export function sestavSlabaMista(
   rocnik: Rocnik,
   generatorIds: readonly string[],
   zakladniSeed: number,
+  vynechatUlohyIds: readonly string[] = [],
 ): Uloha[] {
+  const vynechat = new Set(vynechatUlohyIds);
   const platne = generatorIds
     .map((id) => najdiGenerator(id))
     .filter((g): g is NonNullable<typeof g> => Boolean(g && g.rocnik === rocnik));
@@ -111,7 +113,11 @@ export function sestavSlabaMista(
 
   for (let i = 0; i < pocet; i++) {
     const def = zdroj[i % zdroj.length];
-    const s = ((zakladniSeed + (i + 1) * 541) >>> 0) % 100000 + 1;
+    let s = ((zakladniSeed + (i + 1) * 541) >>> 0) % 100000 + 1;
+    // Původní varianta úlohy ze Sešitu chyb se nesmí vrátit; posuň seed na jinou.
+    for (let pokus = 0; pokus < 20 && vynechat.has(`${def.id}:${s}`); pokus++) {
+      s = (s % 100000) + 1;
+    }
     ulohy.push(vygenerujUlohu(def.id, s));
   }
   return ulohy;

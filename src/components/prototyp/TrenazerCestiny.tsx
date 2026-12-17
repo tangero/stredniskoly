@@ -20,7 +20,12 @@ import {
   type VysledekVyhodnoceniCestina,
 } from '@/lib/trenazer-cestina/typy';
 import { jePrazdnaOdpovedCestina, vyhodnotOdpovedCestina } from '@/lib/trenazer-cestina/vyhodnoceni';
+import {
+  zapisPokusyARelaciDoUloziste,
+  type VstupPokusu,
+} from '@/lib/trenazer-historie';
 import { KartaUlohyCestina } from './KartaUlohyCestina';
+import { PanelHistorieTrenazeru } from './PanelHistorieTrenazeru';
 import './trenazer.css';
 
 type Rezim = 'petiminutovka' | 'diagnostika' | 'trenink';
@@ -157,6 +162,32 @@ export function TrenazerCestiny({
     }
   }
 
+  function ulozVysledekSadyCestina(
+    souhrn: VysledekDiagnostikyCestina,
+    typRezimu: 'petiminutovka' | 'diagnostika' | 'opakovani',
+  ) {
+    const pokusy: VstupPokusu[] = souhrn.polozky.map((p) => ({
+      datum: datumDnes,
+      predmet: 'cestina',
+      rocnik: 9,
+      okruhId: p.uloha.okruhId,
+      nazevOkruhu: `${p.uloha.kodOkruhu} · ${p.uloha.nazevOkruhu}`,
+      ulohaId: p.uloha.id,
+      spravneNapoprve: p.vysledek.spravne && p.odpoved.pouziteNapovedy === 0,
+      duvod: !p.vysledek.spravne ? p.vysledek.zprava : undefined,
+      jeOpakovani: typRezimu === 'opakovani',
+    }));
+    zapisPokusyARelaciDoUloziste(pokusy, {
+      datum: datumDnes,
+      predmet: 'cestina',
+      rocnik: 9,
+      rezim: typRezimu,
+      spravne: souhrn.spravne,
+      celkem: souhrn.celkem,
+      casSekundy: souhrn.celkovyCasSek,
+    });
+  }
+
   function posunPetiKrok() {
     if (petiIndex + 1 < petiUlohy.length) {
       setPetiIndex(petiIndex + 1);
@@ -171,6 +202,7 @@ export function TrenazerCestiny({
         petiOdpovedi,
       );
       setPetiDokonceno(souhrn);
+      ulozVysledekSadyCestina(souhrn, petiSlabaMistaAktivni ? 'opakovani' : 'petiminutovka');
     }
   }
 
@@ -230,6 +262,7 @@ export function TrenazerCestiny({
     const vysl = vyhodnotDiagnostikuCestina(datumDnes, 'diagnostika', diagUlohy, diagOdpovedi);
     setDiagVysledek(vysl);
     setRozbaleneRozbory({});
+    ulozVysledekSadyCestina(vysl, 'diagnostika');
   }
 
   function novaDiagnostika() {
@@ -271,6 +304,18 @@ export function TrenazerCestiny({
     if (!vysl.spravne) {
       setTreninkZobrazPostup(true);
     }
+    zapisPokusyARelaciDoUloziste([
+      {
+        datum: datumDnes,
+        predmet: 'cestina',
+        rocnik: 9,
+        okruhId: aktualniTreninkUloha.okruhId,
+        nazevOkruhu: `${aktualniTreninkUloha.kodOkruhu} · ${aktualniTreninkUloha.nazevOkruhu}`,
+        ulohaId: aktualniTreninkUloha.id,
+        spravneNapoprve: vysl.spravne && treninkNapovedy === 0 && !treninkZobrazPostup,
+        duvod: !vysl.spravne ? vysl.zprava : undefined,
+      },
+    ]);
   }
 
   const pocetVyplnenychDiag = diagUlohy.filter(
@@ -486,6 +531,16 @@ export function TrenazerCestiny({
           </Link>
         </div>
       </div>
+
+      {/* Kompaktní Sešit chyb a lokální historie */}
+      <PanelHistorieTrenazeru
+        predmet="cestina"
+        rocnik={9}
+        dnes={datumDnes}
+        onSpustitOpakovani={(okruhIds, vynechatIds) =>
+          spustSlabaMista(okruhIds as OkruhCestinaId[], vynechatIds)
+        }
+      />
 
       {/* REŽIM 1: DNEŠNÍ PĚTIMINUTOVKA */}
       {rezim === 'petiminutovka' && (
@@ -781,8 +836,8 @@ export function TrenazerCestiny({
 
       {/* Poznámka k soukromí */}
       <p className="text-sm text-slate-500 leading-relaxed">
-        Test z češtiny pro 9. ročník (36 vlastních úloh z hlavních okruhů). Odpovědi se nikam
-        neukládají ani neodesílají.
+        Test z češtiny pro 9. ročník (36 vlastních úloh z hlavních okruhů). Výsledky a sešit chyb se
+        ukládají jen v tomto prohlížeči, na server se nic neodesílá.
       </p>
     </div>
   );

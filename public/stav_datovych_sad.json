@@ -1206,7 +1206,10 @@
   "Jak zavést nový ukazatel": "Postup.",
   "Historie": "Záznam změn.",
   "Percentil ve srovnatelné skupině": "Metoda nad ukazatelem jedné sady; období určuje sada ukazatele.",
-  "Změna mezi ročníky": "Metoda: rozdíl zobrazeného a předchozího období téže sady; období určuje sada ukazatele."
+  "Změna mezi ročníky": "Metoda: rozdíl zobrazeného a předchozího období téže sady; období určuje sada ukazatele.",
+  "Série cvičení": "Lokální počítadlo v prohlížeči (localStorage) z vlastního procvičování uchazeče; není datová sada.",
+  "Úlohy k zopakování": "Lokální počítadlo v prohlížeči (localStorage) z vlastního Sešitu chyb; není datová sada.",
+  "Úlohy v Sešitu chyb": "Lokální počítadlo v prohlížeči (localStorage) z vlastního Sešitu chyb; není datová sada."
  },
  "historie_prepnuti": [
   {
