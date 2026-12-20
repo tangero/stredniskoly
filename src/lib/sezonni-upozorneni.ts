@@ -120,7 +120,7 @@ export function textKonzervatore(kalendar: Kalendar, dnes: string): string | nul
 export function zobrazeniUdalosti(u: { id: string; title: string; note: string }, kalendar: Kalendar, dnes: string): { title: string; note: string } {
   const prihlasky = udalost(kalendar, 'kon-prihlasky');
   if (u.id === 'kon-prihlasky' && prihlasky && dnes > konec(prihlasky)) {
-    return { title: 'Přihlášky na konzervatoře skončily', note: 'Samostatný podzimní termín pro nástup v září 2027 už proběhl.' };
+    return { title: 'Přihlášky na konzervatoře skončily', note: 'Samostatný podzimní termín pro nástup v nadcházejícím školním roce už proběhl.' };
   }
   return { title: u.title, note: u.note };
 }
