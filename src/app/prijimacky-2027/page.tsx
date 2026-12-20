@@ -7,7 +7,7 @@ import { KriteriaKonzervatori } from '@/components/KriteriaKonzervatori';
 import calendar from '@/data/admissions-2027.json';
 import { formatujDen } from '@/lib/veletrhy-pocty';
 import veletrhy from '@/data/veletrhy-2027.json';
-import { nadpisKonzervatore, textKonzervatore, terminUdalosti, veletrhyProbihaji } from '@/lib/sezonni-upozorneni';
+import { nadpisKonzervatore, textKonzervatore, terminUdalosti, veletrhyProbihaji, zobrazeniUdalosti, uvodSkupiny } from '@/lib/sezonni-upozorneni';
 
 export const metadata: Metadata = {
   title: 'Termíny přijímaček 2027: přihlášky, JPZ a výsledky',
@@ -86,12 +86,12 @@ export default function Admissions2027Page() {
           {calendar.groups.map(group => (
             <section key={group.id} id={group.id} className="pt-12 scroll-mt-24">
               <h2 className="text-2xl font-bold mb-2">{group.title}</h2>
-              <p className="text-slate-600 mb-5">{group.intro}</p>
+              <p className="text-slate-600 mb-5">{uvodSkupiny(group.id, group.intro, calendar, dnes)}</p>
               <ol className="space-y-3">
-                {group.events.map(event => <li key={event.id} className={`rounded-xl border p-5 grid gap-2 md:grid-cols-[190px_1fr] ${'important' in event && event.important ? 'border-blue-200 bg-blue-50' : 'border-slate-200 bg-white'}`}>
+                {group.events.map(event => { const zobr = zobrazeniUdalosti(event, calendar, dnes); return <li key={event.id} className={`rounded-xl border p-5 grid gap-2 md:grid-cols-[190px_1fr] ${'important' in event && event.important ? 'border-blue-200 bg-blue-50' : 'border-slate-200 bg-white'}`}>
                   <div className="font-semibold text-blue-800"><time dateTime={event.start}>{event.date}</time></div>
-                  <div><h3 className="font-semibold">{event.title}</h3><p className="text-sm text-slate-600 mt-1">{event.note}</p></div>
-                </li>)}
+                  <div><h3 className="font-semibold">{zobr.title}</h3><p className="text-sm text-slate-600 mt-1">{zobr.note}</p></div>
+                </li>; })}
               </ol>
               {group.id === 'konzervatore' && <KriteriaKonzervatori />}
             </section>

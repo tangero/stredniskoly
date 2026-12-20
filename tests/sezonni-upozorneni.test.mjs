@@ -8,6 +8,8 @@ import {
   textKonzervatore,
   terminUdalosti,
   veletrhyProbihaji,
+  zobrazeniUdalosti,
+  uvodSkupiny,
 } from '../src/lib/sezonni-upozorneni.ts';
 
 // Sezónní upozornění na titulce a /prijimacky-2027 (#651): termíny i viditelnost z kalendáře MŠMT.
@@ -62,6 +64,19 @@ test('po konci přihlášek nevyzývá žádný text k podání přihlášky na 
   assert.match(vetaPrihlasky(kalendar, dnes), /konzervatoře už skončily/);
   assert.match(nadpisKonzervatore(kalendar, dnes), /talentové zkoušky jsou/);
   assert.equal(textKonzervatore(kalendar, den(konecKon, 1)), null);
+});
+
+test('po konci přihlášek nevyzývá k podání přihlášky ani kalendář na /prijimacky-2027', () => {
+  const dnes = den(konecPrihlasekKon, 1);
+  const skupina = kalendar.groups.find((g) => g.id === 'konzervatore');
+  const texty = [uvodSkupiny(skupina.id, skupina.intro, kalendar, dnes)];
+  for (const e of skupina.events) {
+    const z = zobrazeniUdalosti(e, kalendar, dnes);
+    texty.push(z.title, z.note);
+  }
+  for (const text of texty) assert.doesNotMatch(text, /[Pp]odej|Nečekej/);
+  const pred = zobrazeniUdalosti(udalost('kon-prihlasky'), kalendar, konecPrihlasekKon);
+  assert.match(pred.title, /Podej přihlášky/);
 });
 
 test('před koncem přihlášek nadpis k podání přihlášky na konzervatoř vyzývá', () => {

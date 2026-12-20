@@ -113,6 +113,27 @@ export function textKonzervatore(kalendar: Kalendar, dnes: string): string | nul
   return `Talentová zkouška, tedy zkouška nadání, kterou konzervatoř koná místo jednotné přijímací zkoušky: náhradní termín ${terminUdalosti(nahradni)}, výsledky ${terminUdalosti(vysledky)}. Přihlášky se podávaly ${terminUdalosti(prihlasky)}.`;
 }
 
+/**
+ * Zobrazený název a poznámka události v kalendáři. Po skončení přihlášek na konzervatoře se výzva
+ * „Podej přihlášky“ změní na oznámení, že přihlášky skončily; ostatní události zůstávají beze změny.
+ */
+export function zobrazeniUdalosti(u: { id: string; title: string; note: string }, kalendar: Kalendar, dnes: string): { title: string; note: string } {
+  const prihlasky = udalost(kalendar, 'kon-prihlasky');
+  if (u.id === 'kon-prihlasky' && prihlasky && dnes > konec(prihlasky)) {
+    return { title: 'Přihlášky na konzervatoře skončily', note: 'Samostatný podzimní termín pro nástup v září 2027 už proběhl.' };
+  }
+  return { title: u.title, note: u.note };
+}
+
+/** Úvod skupiny konzervatoří: po skončení přihlášek bez výzvy, aby nic nevyzývalo k podání přihlášky. */
+export function uvodSkupiny(skupinaId: string, uvod: string, kalendar: Kalendar, dnes: string): string {
+  const prihlasky = udalost(kalendar, 'kon-prihlasky');
+  if (skupinaId === 'konzervatore' && prihlasky && dnes > konec(prihlasky)) {
+    return 'Přihlášky se podávaly na podzim 2026. Teď následují talentové zkoušky a výsledky prvního kola.';
+  }
+  return uvod;
+}
+
 /** Probíhá ještě sezóna veletrhů, tedy končí některá potvrzená akce dnes nebo později? */
 export function veletrhyProbihaji(akce: { start: string | null; end?: string | null }[], dnes: string): boolean {
   return akce.some((a) => {
