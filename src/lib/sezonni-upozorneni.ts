@@ -129,7 +129,13 @@ export function zobrazeniUdalosti(u: { id: string; title: string; note: string }
 export function uvodSkupiny(skupinaId: string, uvod: string, kalendar: Kalendar, dnes: string): string {
   const prihlasky = udalost(kalendar, 'kon-prihlasky');
   if (skupinaId === 'konzervatore' && prihlasky && dnes > konec(prihlasky)) {
-    return 'Přihlášky se podávaly na podzim 2026. Teď následují talentové zkoušky a výsledky prvního kola.';
+    const nahradni = udalost(kalendar, 'kon-nahradni');
+    const vysledky = udalost(kalendar, 'kon-vysledky');
+    const zaklad = `Přihlášky se podávaly ${terminUdalosti(prihlasky)}.`;
+    if (nahradni && dnes <= konec(nahradni)) return `${zaklad} Teď následují talentové zkoušky a výsledky prvního kola.`;
+    if (vysledky && dnes < vysledky.start) return `${zaklad} Talentové zkoušky proběhly, výsledky prvního kola se zveřejní ${terminUdalosti(vysledky)}.`;
+    if (vysledky) return `${zaklad} Talentové zkoušky proběhly a výsledky prvního kola jsou zveřejněné.`;
+    return zaklad;
   }
   return uvod;
 }

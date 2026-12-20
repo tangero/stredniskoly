@@ -79,6 +79,17 @@ test('po konci přihlášek nevyzývá k podání přihlášky ani kalendář na
   assert.match(pred.title, /Podej přihlášky/);
 });
 
+test('úvod skupiny konzervatoří po zkouškách netvrdí, že zkoušky teprve následují', () => {
+  const skupina = kalendar.groups.find((g) => g.id === 'konzervatore');
+  const vysledky = udalost('kon-vysledky');
+  const poZkouskach = den(konecKon, 1);
+  const uvod = (dnes) => uvodSkupiny(skupina.id, skupina.intro, kalendar, dnes);
+  assert.match(uvod(den(konecPrihlasekKon, 1)), /Teď následují talentové zkoušky/);
+  assert.doesNotMatch(uvod(poZkouskach), /Teď následují/);
+  assert.doesNotMatch(uvod(den(vysledky.end ?? vysledky.start, 1)), /Teď následují|se zveřejní/);
+  assert.match(uvod(den(vysledky.end ?? vysledky.start, 1)), /jsou zveřejněné/);
+});
+
 test('před koncem přihlášek nadpis k podání přihlášky na konzervatoř vyzývá', () => {
   assert.match(nadpisKonzervatore(kalendar, konecPrihlasekKon), /Přihlášku podej/);
 });
