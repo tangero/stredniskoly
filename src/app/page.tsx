@@ -7,6 +7,7 @@ import { OdberBlok } from '@/components/novinky/OdberBlok';
 import { getPolozkyHledani, getAllKraje } from '@/lib/data';
 import { zobrazeneObdobi } from '@/lib/stav-datovych-sad';
 import calendar from '@/data/admissions-2027.json';
+import { talentoveZkousky, vetaPrihlasky } from '@/lib/sezonni-upozorneni';
 
 export const metadata = {
   alternates: { canonical: '/' },
@@ -143,6 +144,9 @@ export default async function HomePage() {
   const totalKraje = kraje.length;
   const upozorneniNabidka = await nabidkaOboru();
   const terminyJpz = terminyJednotneZkousky();
+  const dnes = new Date().toISOString().slice(0, 10);
+  const prihlasky = vetaPrihlasky(calendar, dnes);
+  const talentove = talentoveZkousky(calendar, dnes);
   const rokPasem = await zobrazeneObdobi('cermat-uchazeci-kolo1');
   const vRoce = rokPasem ? ` v roce ${rokPasem}` : '';
 
@@ -160,8 +164,38 @@ export default async function HomePage() {
           <div className="mb-8 rounded-xl bg-slate-900 p-6 text-left text-white">
             <p className="text-blue-300 text-sm mb-2">PŘIJÍMAČKY 2027</p>
             <h2 className="text-2xl font-bold mb-3">Termíny už známe. Výběr školy může začít.</h2>
-            <p className="text-slate-300 mb-2">Přihlášky na SŠ: 1.–22. února 2027. Konzervatoře už 1.–30. listopadu 2026.</p>
+            {prihlasky && <p className="text-slate-300 mb-2">{prihlasky}</p>}
             {terminyJpz && <p className="text-slate-300 mb-5">{terminyJpz}</p>}
+            {/* Talentové zkoušky (#651): konzervatoře a ostatní školy zvlášť, viditelnost řídí kalendář */}
+            {talentove && (
+              <div className="mb-5 rounded-lg border border-violet-300/40 bg-violet-300/10 px-4 py-3 text-sm leading-relaxed text-violet-50">
+                <p className="mb-2 font-semibold text-white">
+                  Talentové zkoušky: konzervatoře a ostatní střední školy mají jiné termíny
+                </p>
+                {talentove.konzervatore && (
+                  <p className={talentove.ostatni ? 'mb-2' : undefined}>
+                    <strong>Konzervatoře:</strong> talentová zkouška, tedy zkouška nadání, kterou konzervatoř
+                    koná místo jednotné přijímací zkoušky, je {talentove.konzervatore.zkousky}, náhradní
+                    termín {talentove.konzervatore.nahradni}, výsledky {talentove.konzervatore.vysledky}.
+                    Přihlášky na konzervatoře už skončily.{' '}
+                    <Link href="/prijimacky-2027#konzervatore" className="font-semibold text-white underline underline-offset-4">
+                      Termíny konzervatoří
+                    </Link>
+                  </p>
+                )}
+                {talentove.ostatni && (
+                  <p>
+                    <strong>Ostatní střední školy s talentovou zkouškou</strong> (umělecké obory, sportovní
+                    gymnázia): talentová zkouška, tedy zkouška nadání, kterou škola vyhlásí v kritériích
+                    přijetí. Kritéria {talentove.ostatni.kriteria}, přihlášky {talentove.ostatni.prihlasky},
+                    talentové zkoušky {talentove.ostatni.zkousky}, náhradní termín {talentove.ostatni.nahradni}.{' '}
+                    <Link href="/prijimacky-2027#stredni-skoly" className="font-semibold text-white underline underline-offset-4">
+                      Termíny středních škol
+                    </Link>
+                  </p>
+                )}
+              </div>
+            )}
             {/* Upozornění, z jakého roku jsou obory (větev titulky) */}
             {upozorneniNabidka && (
               <p className="mb-5 rounded-lg border border-amber-300/40 bg-amber-300/10 px-4 py-3 text-sm leading-relaxed text-amber-50">

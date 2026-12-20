@@ -6,6 +6,8 @@ import { OdberBlok } from '@/components/novinky/OdberBlok';
 import { KriteriaKonzervatori } from '@/components/KriteriaKonzervatori';
 import calendar from '@/data/admissions-2027.json';
 import { formatujDen } from '@/lib/veletrhy-pocty';
+import veletrhy from '@/data/veletrhy-2027.json';
+import { nadpisKonzervatore, textKonzervatore, terminUdalosti, veletrhyProbihaji } from '@/lib/sezonni-upozorneni';
 
 export const metadata: Metadata = {
   title: 'Termíny přijímaček 2027: přihlášky, JPZ a výsledky',
@@ -17,7 +19,32 @@ export const metadata: Metadata = {
 // vykreslila jednou při sestavení a formulář by se do dalšího nasazení neobjevil ani nezmizel.
 export const revalidate = 3600;
 
+/** Blok veletrhů (#651): během sezóny nahoře jako aktuální akce, po ní pod kalendářem v minulém čase. */
+function VeletrhyBlok({ probihaji }: { probihaji: boolean }) {
+  return (
+    <div className={`${probihaji ? 'mt-4' : 'mt-12'} rounded-xl border border-blue-200 bg-blue-50 p-5 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between`}>
+      <div>
+        <h2 className="font-semibold">Kde školy potkáte osobně: veletrhy středních škol</h2>
+        <p className="text-sm text-slate-700 mt-1">
+          {probihaji
+            ? 'Na podzim se konají veletrhy středních škol, tedy akce, kde se na jednom místě představí školy z kraje najednou. Za jedno odpoledne porovnáte školy, které byste jinak objížděli po jedné.'
+            : 'Podzimní veletrhy středních škol, tedy akce, kde se na jednom místě představí školy z kraje najednou, už proběhly. Přehled akcí podle krajů zůstává na stránce veletrhů.'}
+        </p>
+      </div>
+      <Link href="/veletrhy" className="shrink-0 rounded-lg bg-blue-700 text-white px-5 py-3 font-semibold text-center no-underline hover:bg-blue-800">
+        Veletrhy podle krajů
+      </Link>
+    </div>
+  );
+}
+
 export default function Admissions2027Page() {
+  // Upozornění se řídí dnešním datem a kalendářem; stránka se obnovuje každou hodinu (revalidate).
+  const dnes = new Date().toISOString().slice(0, 10);
+  const nadpisKon = nadpisKonzervatore(calendar, dnes);
+  const textKon = textKonzervatore(calendar, dnes);
+  const ssPrihlasky = calendar.groups.flatMap((g) => g.events).find((e) => e.id === 'ss-prihlasky');
+  const veletrhyTed = veletrhyProbihaji(veletrhy.akce.filter((a) => a.terminPotvrzen), dnes);
   return (
     <>
       <Header />
@@ -45,28 +72,17 @@ export default function Admissions2027Page() {
         </section>
         <div className="max-w-4xl mx-auto px-4 py-8 md:py-12">
           <aside className="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6">
-            <h2 className="font-bold mb-2">Konzervatoř? Přihlášku podej už v listopadu 2026.</h2>
-            <p className="text-sm">Na ostatní střední školy je termín 1.–22. února 2027. Kritéria a kapacity jednotlivých škol pro rok 2027 zatím postupně přibudou. Výsledky 2026 na tomto webu popisují minulý ročník.</p>
+            {nadpisKon && <h2 className="font-bold mb-2">{nadpisKon}</h2>}
+            {textKon && <p className="text-sm mb-2">{textKon}</p>}
+            <p className="text-sm">{ssPrihlasky && <>Na ostatní střední školy je termín přihlášek {terminUdalosti(ssPrihlasky)}. </>}Kritéria a kapacity jednotlivých škol pro rok 2027 zatím postupně přibudou. Výsledky 2026 na tomto webu popisují minulý ročník.</p>
             <p className="text-sm mt-2"><a href="#kriteria-konzervatori" className="font-semibold text-blue-700 underline underline-offset-4">Kritéria přijetí jednotlivých konzervatoří</a></p>
           </aside>
           <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
             <div><h2 className="font-semibold">Ulož si termíny</h2><p className="text-sm text-slate-600 mt-1">Soubor obsahuje všechny tři skupiny. Po importu si ponech relevantní události; stažená kopie se sama neaktualizuje.</p></div>
             <a href="/prijimacky-2027.ics" download className="shrink-0 rounded-lg bg-blue-700 text-white px-5 py-3 font-semibold text-center hover:bg-blue-800">Stáhnout kalendář (.ics)</a>
           </div>
-          {/* Veletrhy se konají teď na podzim, termíny kalendáře přijdou až
-              v zimě; proto stojí nahoře, ne pod kalendářem. */}
-          <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-5 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-semibold">Kde školy potkáte osobně: veletrhy středních škol</h2>
-              <p className="text-sm text-slate-700 mt-1">
-                Na podzim se konají veletrhy středních škol, tedy akce, kde se na jednom místě představí
-                školy z kraje najednou. Za jedno odpoledne porovnáte školy, které byste jinak objížděli po jedné.
-              </p>
-            </div>
-            <Link href="/veletrhy" className="shrink-0 rounded-lg bg-blue-700 text-white px-5 py-3 font-semibold text-center no-underline hover:bg-blue-800">
-              Veletrhy podle krajů
-            </Link>
-          </div>
+          {/* Během sezóny veletrhů stojí blok nahoře, termíny kalendáře přijdou až v zimě; po ní jde pod kalendář. */}
+          {veletrhyTed && <VeletrhyBlok probihaji />}
           {calendar.groups.map(group => (
             <section key={group.id} id={group.id} className="pt-12 scroll-mt-24">
               <h2 className="text-2xl font-bold mb-2">{group.title}</h2>
@@ -80,6 +96,7 @@ export default function Admissions2027Page() {
               {group.id === 'konzervatore' && <KriteriaKonzervatori />}
             </section>
           ))}
+          {!veletrhyTed && <VeletrhyBlok probihaji={false} />}
           <section id="zatim-nezverejneno" className="pt-10 scroll-mt-24">
             <h2 className="text-xl font-bold mb-2">Zatím nezveřejněno</h2>
             <p className="text-slate-600 mb-3">Tyhle údaje pro tento ročník oficiální zdroje ke dni ověření ještě neuvádějí. Nedoplňujeme je odhadem.</p>
