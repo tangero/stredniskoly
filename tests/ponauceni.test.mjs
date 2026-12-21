@@ -5,7 +5,7 @@ import yaml from 'js-yaml';
 import {
   sberSignalu, podleDruhu, overNavrhy, pripravPonauceni, ulozEvidenci, prevezmiRozhodnuti, zapisNavrhy,
   novaEvidence, bezpecnyUryvek, klasifikujKontrolu, sestavZpravy, oddilPonauceni, kratkaPonauceni,
-  NAZEV_EVIDENCE, ZNACKA_EVIDENCE, MAX_NAVRHU,
+  souhrnTydne, NAZEV_EVIDENCE, ZNACKA_EVIDENCE, MAX_NAVRHU,
 } from '../scripts/prehled/ponauceni.mjs';
 import { sestavPrehled } from '../scripts/prehled/tydenni.mjs';
 
@@ -41,6 +41,13 @@ const KOMENTARE = [
   kom(523, 'cizi-ucet', 'Odpověď vlastníka', den(17), 'issues'), // cizí účet: není signál
   kom(703, 'automatika-test[bot]', '## Review\n\nVerdikt: Nálezy k opravě (P2)\nCommit: abc\n<!-- review:test -->'), // PR od bota: není signál
 ];
+const REGRESE = [
+  { number: 730, title: 'Regrese v produkci: PR #701 (K1 /skola/x)', created_at: den(16), user: { login: 'github-actions[bot]' } },
+  { number: 731, title: 'Regrese v produkci: PR #600 (K2 /x)', created_at: '2026-10-01T00:00:00Z', user: { login: 'github-actions[bot]' } }, // mimo týden
+  { number: 732, title: 'Regrese v produkci: vymyšlené', created_at: den(16), user: { login: 'cizi-ucet' } }, // cizí účet: není signál
+  { number: 733, title: 'Výpadek webu', created_at: den(16), user: { login: 'github-actions[bot]' } }, // jiná rutina
+  { number: 734, title: 'Regrese v produkci: PR', created_at: den(16), user: { login: 'github-actions[bot]' }, pull_request: {} },
+];
 const KONTROLY = {
   sha701: [{ name: 'TypeScript', conclusion: 'success', output: {} }, { name: 'Build na GitHubu a nasazení na Vercel', conclusion: 'failure', output: {} }],
   sha703: [{ name: 'TypeScript', conclusion: 'failure', output: { title: 'chyba typů' } }],
@@ -64,6 +71,7 @@ function fixtureApi({ evidence = null, evidenceKomentare = [] } = {}) {
     if (cesta.startsWith(`${R}/pulls?state=closed`)) return ZAVRENE;
     if (cesta.startsWith(`${R}/pulls?state=open`)) return OTEVRENE;
     if (cesta.startsWith(`${R}/issues/comments?since=`)) return KOMENTARE;
+    if (cesta.startsWith(`${R}/issues?state=all&labels=rutina&since=`)) return REGRESE;
     const sha = cesta.match(/commits\/(\w+)\/check-runs/)?.[1];
     if (sha) return { check_runs: KONTROLY[sha] || [] };
     if (cesta.startsWith(`${R}/issues?state=open&labels=oblast:provoz`)) {
@@ -92,6 +100,7 @@ test('K1: sběr signálů z fixture odpovědí API vrátí selhání podle druhu
     'odpoved-vlastnika': [520, 521],
     'kontrola-neprosla': [702, 711],
     'review-nalezy': [711],
+    'regrese-produkce': [730],
   });
   assert.equal(signaly.find((s) => s.druh === 'kola-oprav').kol, 3);
   assert.equal(signaly.find((s) => s.druh === 'odpoved-vlastnika' && s.cislo === 520).pr, false);
@@ -252,4 +261,41 @@ test('P1: modul zapisuje jen stavový komentář evidence, nemění soubory ani 
   assert.ok(Object.values(wf.jobs).every((j) => !j.permissions), 'jobs nepřidávají oprávnění');
   const kroky = JSON.stringify(wf.jobs);
   assert.doesNotMatch(kroky, /git push|gh pr create|git commit/);
+});
+
+// #559 E4: opakované nálezy review a souhrn týdne do #559
+const nalez = (pr, datum, popis = 'Text používá slovo letos místo roku z registru.') => ({ pr, datum, popis, kategorie: 'text', pravidla: [] });
+
+test('E4: opakovaný nález je signál jen s nálezem v týdnu; chyba zdroje signály nezastaví', async () => {
+  const { api } = fixtureApi();
+  const skupiny = [
+    [nalez(650, '2026-09-20T10:00:00Z'), nalez(711, den(17))], // nový nález v týdnu
+    [nalez(640, '2026-09-01T10:00:00Z'), nalez(645, '2026-09-10T10:00:00Z')], // jen starší nálezy
+  ];
+  const { signaly, chybyZdroju } = await sberSignalu(api, TED, { ...UCTY, opakovane: async () => skupiny });
+  const op = signaly.filter((s) => s.druh === 'opakovany-nalez');
+  assert.deepEqual(op.map((s) => [s.cislo, s.prs]), [[711, [650, 711]]]);
+  assert.deepEqual(chybyZdroju, []);
+  const chyba = await sberSignalu(api, TED, { ...UCTY, opakovane: async () => { throw new Error('GitHub API: 502'); } });
+  assert.ok(chyba.signaly.some((s) => s.druh === 'regrese-produkce'));
+  assert.match(chyba.chybyZdroju[0], /opakované nálezy/);
+});
+
+test('E4: souhrn týdne pro #559 vypíše selhání a poučení s místem; týden bez selhání nic', async () => {
+  const { api } = fixtureApi();
+  const tyden = await sberSignalu(api, TED, { ...UCTY, opakovane: async () => [[nalez(650, '2026-09-20T10:00:00Z'), nalez(711, den(17))]] });
+  const evidence = { verze: 1, navrhy: {
+    'over-data': { stav: 'navrzeno', nazev: 'Ověřit v datech před převzetím', navrzeno: '2026-10-19' },
+    stare: { stav: 'navrzeno', nazev: 'Staré', navrzeno: '2026-09-01' },
+  } };
+  const text = souhrnTydne(tyden, { evidence, cisloEvidence: 525 });
+  assert.match(text, /^## Poučení týdne 2026-10-12 až 2026-10-19/);
+  assert.match(text, /regrese z ověření v produkci: #730/);
+  assert.match(text, /Opakovaný nález \(#650, #711\).*scripts\/pravidla\/.*#559/);
+  assert.match(text, /Ověřit v datech .*`over-data`.*#525/);
+  assert.ok(!text.includes('Staré'));
+  assert.ok(!/example\.cz|777 123|vlastnik-test|asistent-test/.test(text));
+  assert.equal(souhrnTydne({ od: TED - 7 * 864e5, ted: TED, signaly: [] }), '');
+  const bez = souhrnTydne({ od: TED - 7 * 864e5, ted: TED, signaly: [{ druh: 'zavreno-bez-slouceni', cislo: 702, pr: true }] });
+  assert.match(bez, /doplní AI/);
 });

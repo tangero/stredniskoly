@@ -99,4 +99,12 @@ Pravidla: `CLAUDE.md` (pravidla 1 a 4) a `docs/navrh-rizeni-vyvoje-2027.md`, odd
     zapiš ho tamtéž jako zamítnutý s důvodem. Kandidáta, který už v `## Etapy` je, znovu nezapisuj. Kontrola, která
     by měnila cesty K nebo H2, je samostatné zadání. Bez kandidátů se nic nezapisuje.
 
+15. **Poučení týdne (#559, E4).** Jednou týdně ve středu spusť `node scripts/prehled/ponauceni.mjs --souhrn`. Vypíše
+    selhání za 7 dní (signály týdenního ponaučení včetně regresí v produkci a nových opakovaných nálezů review) a
+    poučení, která k nim už jsou: kandidáty na kontrolu a návrhy z evidence ponaučení. Prázdný výstup je týden bez
+    selhání: nic nepiš. Jinak ke každému selhání bez poučení doplň poučení a kde: nová kontrola v `scripts/pravidla/`
+    jako položka `## Etapy` v #559 (bod 14), nebo úprava skillu či pravidla; úprava v cestách H2 jde do čtvrteční
+    dávky (bod 13) s odkazem na selhání. Selhání, ze kterého poučení neplyne (jednorázová chyba, prostředí), označ
+    jednou větou proč. Výsledek vlož jako jeden komentář do #559 s patičkou. Skript nic nezapisuje.
+
 Štítky `schvaleno` a `zamitnuto` nepřidávej nikdy, `stop` nikoho jiného neodebírej.

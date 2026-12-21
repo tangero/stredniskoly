@@ -2,6 +2,13 @@
 
 Záznam změn chování systému: požadavek, co se změnilo a proč, datum. Nejnovější nahoře.
 
+## 2026-12-21: Poučení týdne v #559 (#559, etapa E4)
+
+- **Požadavek:** projekt #559, etapa E4; vlastník 21. 12. 2026 zvolil variantu A (rozšíření ponaučení z #521).
+- **Co:** týdenní ponaučení (`scripts/prehled/ponauceni.mjs`) bere navíc regrese v produkci a nové opakované nálezy
+  review. Režim `--souhrn` skládá středeční souhrn týdne (co selhalo, jaké poučení a kde), který rutina vloží do #559.
+- **Proč:** jeden sběr signálů o selhání místo dvou; poučení z regresí a opakovaných nálezů má své místo.
+
 ## 2026-12-03: Plánovač opravdu spouští cron-job.org (#461, #620)
 
 - **Požadavek:** vlastník 3. 12. 2026 (chodila upozornění z Better Stacku); bez nového issue.
