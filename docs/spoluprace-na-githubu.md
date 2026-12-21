@@ -401,6 +401,8 @@ převzatá z Harness² (rozhodnutí vlastníka 18. 10. 2026); samotný nástroj 
 | `odpoved-vlastnika` | komentář vlastníka bez patičky AI, nebo zápis s nadpisem „Odpověď vlastníka“ od vlastníka či asistenta (stejné pravidlo jako u štítku `otazka`) |
 | `kontrola-neprosla` | neúspěšná kontrola práce na poslední hlavě PR s věcnou chybou: joby Testy (Python testy a kontroly dat, TypeScript, Integrace katalogu) a Brána sloučení. Nasazení náhledu na Vercel a Tabule se nepočítají (nasazení padá i po smazání větve sloučeného PR) |
 | `review-nalezy` | automatické review s verdiktem „Nálezy k opravě“ |
+| `regrese-produkce` | issue „Regrese v produkci“ od workflow Ověření v produkci (`github-actions[bot]`, štítek `rutina`) založené v týdnu (#559, E4) |
+| `opakovany-nalez` | skupina opakovaných nálezů review ze sloučených PR za 60 dní (`scripts/review/opakovane-nalezy.mjs`), do které v týdnu přibyl nález (#559, E4). Když se nálezy načíst nepodaří, oddíl to vypíše jako „nenačteno“ a ostatní signály platí |
 
 **Selhání prostředí se nepočítá** jako selhání agenta a vypíše se zvlášť: review „Review se nepodařilo“, kontrola
 s vypršeným časem nebo s textem o limitu, kvótě, odpovědi 429/5xx, výpadku či nedostupnosti. Brána, která čeká
@@ -425,6 +427,12 @@ zamítnutý ani přijatý klíč se už nenavrhne. Evidence se ukládá až po o
 **Co se nemění:** workflow nemá `contents: write` ani `pull-requests: write`, nemění `CLAUDE.md`, `.claude/` ani
 skills a nezakládá PR. Přijatý návrh realizuje AI na pokyn vlastníka jako běžné zadání přes bránu (změna
 `CLAUDE.md` je cesta H2). `issues: write` je jen na stavový komentář evidence.
+
+**Poučení týdne v #559** (etapa E4, varianta A podle rozhodnutí vlastníka 21. 12. 2026): rutina ve středu spustí
+`node scripts/prehled/ponauceni.mjs --souhrn` (skill `trideni-issues`, bod 15). Skript model nevolá a nic nezapisuje:
+vypíše selhání za 7 dní podle druhů a poučení, která k nim už jsou (opakované nálezy jako kandidáti kontroly
+v `scripts/pravidla/`, návrhy zapsané do evidence za posledních 7 dní). AI doplní poučení k ostatním selháním
+a souhrn vloží komentářem do #559; úprava v cestách H2 jde do čtvrteční dávky. Týden bez selhání se nekomentuje.
 
 **Vyhodnocení:** když vlastník do konce roku 2026 nepřijme žádný návrh, oddíl se zruší nebo zúží na výpis signálů
 (odebráním volání `pripravPonauceni` z `nactiData` v `tydenni.mjs`, případně jen modelu).

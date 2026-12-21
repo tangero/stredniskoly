@@ -192,12 +192,19 @@ async function vsechnyStrany(api, cesta, max = 20) {
   return vse;
 }
 
-async function nactiNalezy(api, { dni, ted = new Date() }) {
-  const yaml = (await import('js-yaml')).default;
-  const rezimy = yaml.load(Buffer.from((await api(`repos/${REPO}/contents/.github/rezimy.yml?ref=main`)).content, 'base64').toString('utf8'));
-  const znacka = rezimy.review?.znacka_automatiky;
-  if (!znacka || !rezimy.automatika) throw new Error('rezimy.yml nemá automatiku ani značku automatického review');
-  const jeReview = (k) => k.autor === rezimy.automatika && (k.telo || '').includes(znacka) && /^#{1,6}\s*Review\b/m.test(k.telo || '');
+/**
+ * Nálezy automatického review ze sloučených PR za `dni` dní. Účet automatiky a značku review lze předat
+ * (týdenní ponaučení, #559 E4); jinak se čtou z `rezimy.yml` na `main`.
+ */
+export async function nactiNalezy(api, { dni = OBDOBI_DNI, ted = new Date(), automatika, znacka } = {}) {
+  if (!automatika || !znacka) {
+    const yaml = (await import('js-yaml')).default;
+    const rezimy = yaml.load(Buffer.from((await api(`repos/${REPO}/contents/.github/rezimy.yml?ref=main`)).content, 'base64').toString('utf8'));
+    znacka = rezimy.review?.znacka_automatiky;
+    automatika = rezimy.automatika;
+  }
+  if (!znacka || !automatika) throw new Error('rezimy.yml nemá automatiku ani značku automatického review');
+  const jeReview = (k) => k.autor === automatika && (k.telo || '').includes(znacka) && /^#{1,6}\s*Review\b/m.test(k.telo || '');
   const od = new Date(ted.getTime() - dni * DEN);
   const sloucene = (await vsechnyStrany(api, `repos/${REPO}/pulls?state=closed&sort=updated&direction=desc`, 5))
     .filter((p) => p.merged_at && new Date(p.merged_at) >= od);
