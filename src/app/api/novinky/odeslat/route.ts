@@ -16,6 +16,7 @@ import { dovezServisni } from '@/lib/novinky-servisni';
 import { uklid } from '@/lib/novinky-odber';
 import { denniObdobi, kvotaTarifu, limitRozpoctu, mesicniObdobi } from '@/lib/novinky-rozpocet';
 import { zobrazeneObdobi } from '@/lib/stav-datovych-sad';
+import { SITE_URL } from '@/lib/site.mjs';
 
 // ============================================================================
 // Odesílač jako Vercel Cron (docs/novinky-k-prijimackam-2027.md, krok 6).
@@ -53,7 +54,9 @@ export async function GET(request: NextRequest) {
   }
 
   const kvota = kvotaTarifu();
-  const base = `https://${request.headers.get('host') ?? 'www.prijimackynaskolu.cz'}`;
+  // Vždy veřejná adresa: Vercel volá cron na adrese nasazení, která je za přihlášením,
+  // takže by se místo manifestu načetla přihlašovací stránka.
+  const base = SITE_URL;
 
   try {
     // Řádky zakládá i rezervace sama; tady se zajistí předem, aby byl strop
