@@ -581,6 +581,10 @@ export async function najdiNedokonceneUcinky(
     `select event_id, typ, email_otisk from webhook_udalost
       where zpracovano is not null and ucinek_hotov is null
         and typ in ('email.bounced', 'email.complained', 'suppression.added')
+        and not (
+          typ = 'email.bounced'
+          and coalesce(telo_bez_adresy->'data'->'bounce'->>'type', 'Permanent') <> 'Permanent'
+        )
       order by prijato
       limit $1`,
     [max],

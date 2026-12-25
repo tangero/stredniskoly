@@ -12,7 +12,8 @@ async function posli(typ, data) {
   process.env.NOVINKY_SECRET = 'zkusebni';
   const zapsane = [];
   const zrusene = [];
-  const s = { dotaz: async () => ({ rowCount: 1, rows: [] }) };
+  const dotazy = [];
+  const s = { dotaz: async (sql, parametry) => { dotazy.push([sql, parametry]); return { rowCount: 1, rows: [] }; } };
   const { POST } = zavadec(null, {
     'next/server': { NextResponse: { json: (telo, init) => ({ telo, status: init?.status ?? 200 }) } },
     '@/lib/novinky-db': { jeDbNastavena: () => true, dotaz: s.dotaz, vTransakci: (prace) => prace(s) },
@@ -27,12 +28,12 @@ async function posli(typ, data) {
     headers: new Map([['svix-id', 'udalost'], ['svix-timestamp', cas], ['svix-signature', `v1,${podpis}`]]),
     text: async () => telo,
   });
-  return { status: odpoved.status, zapsane, zrusene };
+  return { status: odpoved.status, zapsane, zrusene, dotazy };
 }
 
 test('značky chodí jako objekt a událost se podle nich spáruje s položkou', async () => {
   const v = await posli('email.delivered', { tags: { polozka: POLOZKA } });
-  assert.deepEqual(v, { status: 200, zapsane: [[POLOZKA, 'delivered']], zrusene: [] });
+  assert.deepEqual({ status: v.status, zapsane: v.zapsane, zrusene: v.zrusene }, { status: 200, zapsane: [[POLOZKA, 'delivered']], zrusene: [] });
 });
 
 test('událost bez značek nebo se značkami jako pole projde také', async () => {
@@ -46,5 +47,21 @@ test('trvalá nedoručitelnost a stížnost odběr ruší, dočasná ne', async 
   assert.deepEqual((await posli('email.bounced', { tags, bounce: { type: 'Permanent' } })).zrusene, ['rodic@example.cz']);
   assert.deepEqual((await posli('email.complained', { tags })).zrusene, ['rodic@example.cz']);
   const docasna = await posli('email.bounced', { tags, bounce: { type: 'Temporary' } });
-  assert.deepEqual(docasna, { status: 200, zapsane: [[POLOZKA, 'bounced']], zrusene: [] });
+  assert.deepEqual({ status: docasna.status, zapsane: docasna.zapsane, zrusene: docasna.zrusene }, { status: 200, zapsane: [[POLOZKA, 'bounced']], zrusene: [] });
+});
+
+test('dočasný bounce označí účinek za hotový už v transakci, trvalý ne', async () => {
+  const tags = { polozka: POLOZKA };
+  const oznaceni = (v) => v.dotazy.find(([sql]) => sql.includes('set zpracovano'));
+  const docasna = oznaceni(await posli('email.bounced', { tags, bounce: { type: 'Temporary' } }));
+  assert.equal(docasna[1][1], false, 'bez rušení se účinek značí hotový hned');
+  const trvala = oznaceni(await posli('email.bounced', { tags, bounce: { type: 'Permanent' } }));
+  assert.equal(trvala[1][1], true, 'rušení zůstává nedokončené do provedení');
+});
+
+test('obnova účinků vyřazuje dočasné bouncy podle typu v těle', async () => {
+  const { readFileSync } = await import('node:fs');
+  const zdroj = readFileSync('src/lib/novinky-fronta.ts', 'utf8');
+  const dotaz = zdroj.slice(zdroj.indexOf('export async function najdiNedokonceneUcinky'));
+  assert.ok(dotaz.includes("telo_bez_adresy->'data'->'bounce'->>'type'"));
 });

@@ -137,7 +137,14 @@ export async function POST(request: NextRequest) {
       // nedojde (insert narazil na konflikt a funkce se vrátila dřív), takže
       // opožděný přehraný `email.bounced` nemůže zrušit nově založený odběr.
       zrusitAdresu = TRVALE_ZRUSENI.includes(typ) && !jeDocasnaNedorucitelnost(typ, data) && Boolean(adresa);
-      await s.dotaz(`update webhook_udalost set zpracovano = now() where event_id = $1`, [eventId]);
+      // Když není co rušit, je účinek hotový hned; jinak by ho obnova mohla
+      // vybrat dřív, než transakce skončí, nebo po pádu před zápisem níže.
+      await s.dotaz(
+        `update webhook_udalost
+            set zpracovano = now(), ucinek_hotov = case when $2::boolean then null else now() end
+          where event_id = $1`,
+        [eventId, zrusitAdresu],
+      );
     });
 
     // Potlačení adresy a trvalá nedoručitelnost ruší odběr podle adresy,
@@ -147,8 +154,6 @@ export async function POST(request: NextRequest) {
     if (zrusitAdresu && adresa) {
       const zrusene = await zrusPodleAdresy(adresa);
       console.log(`✉️ Webhook ${typ}: zrušeno ${zrusene} odběrů podle adresy.`);
-      await dotaz(`update webhook_udalost set ucinek_hotov = now() where event_id = $1`, [eventId]);
-    } else {
       await dotaz(`update webhook_udalost set ucinek_hotov = now() where event_id = $1`, [eventId]);
     }
   } catch (chyba) {
