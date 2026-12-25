@@ -291,3 +291,10 @@ změně spusť produkční nasazení a ověř výsledek v HTML simulátoru (`"hl
 Hlavička `host` je u cronu `stredniskoly-….vercel.app` a ta je za přihlášením do Vercelu. Odesílač novinek z ní do
 25. 12. 2026 skládal adresu manifestu, dostal přihlašovací stránku a každý běh spadl na `Unexpected token '<'`. V cronu
 proto adresu webu ber ze `SITE_URL` (`src/lib/site.mjs`), nikdy z požadavku. Zastavený odesílač hlásí `/api/health`.
+
+## Webhook Resendu vrací značky jako objekt, ne jako pole
+
+Při odesílání se značky zadávají jako pole `{ name, value }`, událost webhooku je ale nese jako objekt
+`{ polozka: '…' }`. `/api/novinky/resend-webhook` čekal do 25. 12. 2026 pole, takže každá událost našeho e-mailu spadla
+na `find is not a function` a nedoručitelné adresy ani stížnosti se neodhlašovaly. `email.bounced` navíc může být i dočasný
+(`data.bounce.type` jiný než `Permanent`); ten odběr neruší.

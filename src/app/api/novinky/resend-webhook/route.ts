@@ -59,6 +59,23 @@ function bezAdresy(telo: Record<string, unknown>): Record<string, unknown> {
   return kopie;
 }
 
+/**
+ * Značka `polozka` z události. Při odesílání se značky zadávají jako pole
+ * `{ name, value }`, webhook je ale vrací jako objekt `{ polozka: '…' }`.
+ */
+function znackaPolozky(tags: unknown): string | null {
+  const hodnota = Array.isArray(tags)
+    ? tags.find((z) => z?.name === 'polozka')?.value
+    : (tags as Record<string, unknown> | null | undefined)?.polozka;
+  return typeof hodnota === 'string' ? hodnota : null;
+}
+
+/** Plná schránka nebo výpadek serveru příjemce: odběr zůstává. Bez udaného typu platí nedoručitelnost za trvalou. */
+function jeDocasnaNedorucitelnost(typ: string, data: Record<string, unknown>): boolean {
+  const druh = (data.bounce as { type?: string } | undefined)?.type;
+  return typ === 'email.bounced' && Boolean(druh) && druh !== 'Permanent';
+}
+
 export async function POST(request: NextRequest) {
   const secret = process.env.RESEND_WEBHOOK_SECRET;
   if (!jeDbNastavena() || !secret || !process.env.NOVINKY_SECRET) {
@@ -83,8 +100,7 @@ export async function POST(request: NextRequest) {
 
   const resendId = typeof data.email_id === 'string' ? data.email_id : null;
   const adresa = Array.isArray(data.to) ? String(data.to[0]) : typeof data.email === 'string' ? data.email : null;
-  const znacky = (data.tags as Array<{ name?: string; value?: string }> | undefined) ?? [];
-  const polozkaZeZnacky = znacky.find((z) => z.name === 'polozka')?.value ?? null;
+  const polozkaZeZnacky = znackaPolozky(data.tags);
 
   try {
     let zrusitAdresu = false;
@@ -120,7 +136,7 @@ export async function POST(request: NextRequest) {
       // Účinek se rozhoduje **uvnitř** stráže: duplicitní doručení sem vůbec
       // nedojde (insert narazil na konflikt a funkce se vrátila dřív), takže
       // opožděný přehraný `email.bounced` nemůže zrušit nově založený odběr.
-      zrusitAdresu = TRVALE_ZRUSENI.includes(typ) && Boolean(adresa);
+      zrusitAdresu = TRVALE_ZRUSENI.includes(typ) && !jeDocasnaNedorucitelnost(typ, data) && Boolean(adresa);
       await s.dotaz(`update webhook_udalost set zpracovano = now() where event_id = $1`, [eventId]);
     });
 
