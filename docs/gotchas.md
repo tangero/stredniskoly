@@ -285,3 +285,9 @@ pulled“). Proměnná, kterou čte statická stránka při buildu, pak platí j
 (ISR) tlačítko ukazovaly. Přepínače `NOVINKY_ZAPNUTO` a `HLIDANI_ZAPNUTO` proto nastav jako Config (ne Sensitive), po
 změně spusť produkční nasazení a ověř výsledek v HTML simulátoru (`"hlidani":true`). Citlivé nech jen tajné údaje, které
 čte server za běhu. Hodnotu bez vypsání ověříš přes `vercel env pull <soubor mimo repozitář> --environment=production`.
+
+## Vercel Cron volá adresu nasazení, ne veřejnou doménu
+
+Hlavička `host` je u cronu `stredniskoly-….vercel.app` a ta je za přihlášením do Vercelu. Odesílač novinek z ní do
+25. 12. 2026 skládal adresu manifestu, dostal přihlašovací stránku a každý běh spadl na `Unexpected token '<'`. V cronu
+proto adresu webu ber ze `SITE_URL` (`src/lib/site.mjs`), nikdy z požadavku. Zastavený odesílač hlásí `/api/health`.
