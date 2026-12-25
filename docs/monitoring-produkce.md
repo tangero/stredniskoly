@@ -61,6 +61,21 @@ pozastavit heartbeat v Better Stacku (Uptime → Heartbeats) a smazat secret.
 Když upozornění chodí a běhy Dostupnosti jsou přitom zelené, web nespadl: nejspíš nevolá cron-job.org (postup je
 v `docs/gotchas.md`). Interval 5 minut neprodlužuj na 10: po jednom vynechaném běhu by mezera přesáhla 20 minut.
 
+### Kontrola zdraví `/api/health`
+
+Stránky mohou fungovat, i když databáze nebo odesílač novinek stojí. Adresu `/api/health` čte zvenčí přehled webů
+vlastníka každých 15 minut a při stavu `unhealthy` mu pošle e-mail.
+
+| stav | kód | kdy |
+|---|---|---|
+| `healthy` | 200 | databáze odpovídá a odesílač běžel |
+| `degraded` | 200 | potvrzení nebo uvítání čeká na odeslání déle než 24 hodin |
+| `unhealthy` | 503 | databáze neodpověděla do 8 s, nebo od 8 h UTC chybí dnešní běh odesílače |
+
+Běh odesílače se pozná podle řádku `hlidani-RRRR-MM-DD` v `zprava_verze`, který zapisuje každý běh. Odpověď je
+veřejná, proto nenese počty ani adresy; podrobnosti chyby jsou jen v logu. Stav `healthy` drží CDN hodinu, aby
+kontrola nebudila Neon, takže problém se může ukázat až o hodinu později. Kód: `src/lib/kontrola-zdravi.ts`.
+
 ### Co etapa 1 nedělá
 
 Nečte 5xx z log drainu (otázka O2, potřebovala by nový secret), nesleduje chyby v prohlížeči (O7) a nemá stavovou
